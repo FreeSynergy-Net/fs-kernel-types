@@ -13,6 +13,7 @@ Not here: the `TypeCatalog` server (transport, goes to `fs-rpc`), the provider r
 | Part | Pattern | Why |
 |---|---|---|
 | `BasicValue` and one file per kind (`text`, `contact`, `language`, `iri`, `datetime`, `place`, `key`, `keywords`, `name`, `address`, `image`, `choice`) | Value object + Template method (`parse`/`canonical` per type, `check`/`suggest` provided) | valid on construction, equal values have equal canonical text; the trait is the interface (ADR 0043) |
+| `secret_id` (`SecretId`) | Newtype (a reference that says nothing about the value) | a module row and a contract hold the id; the value stays in the vault and in a `Secret<T>` |
 | `moment` (`Utc`, `LocalDateTime`, `Zone`), `person` (`PersonRef`, `Attendee`, `ContactAddress`), `ids` (`ObjectId`, `Revision`, `MediaType`, `FileRef`), `paging` (`PageCursor`, `Page`, `Capabilities`, `Problem`) | Value object (no `BasicType` kind, so not `BasicValue`) | the types the topic crates share (ADR 0085); `TypeProblem` is the union of their stand-ins |
 | `language`, `iri`, `datetime`, `place`, `contact` | Adapter over a free crate (`oxilangtag`, `iri-string`, `chrono`, `geo-uri`, `idna`) | do not rebuild what exists (ADR 0015, `coding.md` §4) |
 | `rule.rs` `Rule`, `BasicRules` | Registry of Strategy objects | a generated frontend knows only a field's `BasicType`; it reaches check/normalise/suggest by kind |
@@ -82,6 +83,10 @@ every answer, log and export has to be the same type everywhere to be searched f
 doctests here; in a program the `disallowed-methods` entry named in the CHANGELOG, `#[allow]` only in named modules; and the canary test of
 `fs-mcp` (a marker planted in a `Secret` must not come out of any answer, error text or log). What it does not do: stop a copy made
 before (`expose_secret().clone()`), or a swap to disk.
+
+## SecretId (unreleased)
+
+`SecretId` is a Newtype over `ObjectId` (`UUIDv7`): what a module keeps instead of a credential. It stands next to `Secret<T>`: `SecretId` = which entry (safe to log, store, show), `Secret<T>` = the value in memory (never printed, wiped on drop). `Display`/`Debug` print only the id. No `serde`, like `ObjectId`: on the wire it is the capnp struct `SecretId { id :Uuid }` of `vault.capnp` (fs-interfaces).
 
 ## Interface name and version (unreleased)
 
