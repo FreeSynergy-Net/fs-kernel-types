@@ -58,6 +58,13 @@ pub enum TypeProblem {
     /// Not a time zone id: an IANA name has no leading `/` and no space; a custom zone starts with `/` (RFC 8984
     /// section 4.7.2).
     BadZone,
+    /// Not the form of an IANA time zone name: letters, digits, `/`, `_`, `-`, `+` only, no leading `/`, at most 64
+    /// characters (`Europe/Berlin`).
+    BadTimeZone,
+    /// A well-formed zone name that the IANA tz database does not have (`Mars/Olympus`).
+    UnknownTimeZone,
+    /// The zone exists but is written differently from the database (`europe/berlin` for `Europe/Berlin`).
+    TimeZoneSpelling,
     /// A number outside what the type holds (an instant that no calendar can show, a count of zero).
     OutOfRange,
     /// Not an identifier of letters, digits and the characters the type allows (package or source id).
@@ -107,6 +114,9 @@ impl TypeProblem {
             Self::BadNumber => "number.bad",
             Self::BadDuration => "duration.bad",
             Self::BadFlag => "flag.bad",
+            Self::BadTimeZone => "time-zone.bad",
+            Self::UnknownTimeZone => "time-zone.unknown",
+            Self::TimeZoneSpelling => "time-zone.spelling",
             Self::BadTimeOfDay => "time-of-day.bad",
             Self::BadColor => "color.bad",
         }

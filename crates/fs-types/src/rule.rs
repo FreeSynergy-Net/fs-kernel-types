@@ -12,8 +12,8 @@ use crate::values::{EmailAddress, PhoneNumber};
 
 use crate::{
     Address, BasicValue, Choice, Color, Date, DateTime, Duration, Flag, Image, Integer, Key,
-    Keywords, Language, Link, MultilineText, Name, Place, Reference, Text, Time, TypeProblem,
-    Whole,
+    Keywords, Language, Link, MultilineText, Name, Place, Reference, Text, Time, TimeZoneName,
+    TypeProblem, Whole,
 };
 
 /// The rules of one basic type, object safe.
@@ -103,6 +103,7 @@ impl BasicRules {
             boxed::<Whole>(),
             boxed::<Time>(),
             boxed::<Color>(),
+            boxed::<TimeZoneName>(),
         ];
         Self {
             text: boxed::<Text>(),

@@ -50,7 +50,8 @@ enum BasicType {
   whole         @20;   # whole number from 0 up (not negative), canonical decimal
   time          @21;   # RFC 3339 partial-time (HH:MM:SS, optional fraction of 1-9 digits), no zone; canonical without trailing zeros
   color         @22;   # CSS Color Level 4 hex, sRGB: #rgb #rgba #rrggbb #rrggbbaa; canonical lower case, long form, alpha only if not opaque
-  # Append new kinds here (onlineService, timeZone, recurrence, quantity, money, sound, video,
+  timeZone      @23;   # IANA tz database name, strict spelling (`Europe/Berlin`, `UTC`), checked against jiff-tzdb
+  # Append new kinds here (onlineService, recurrence, quantity, money, sound, video,
   # formatted text ... are in map.md and still to come).
 }
 

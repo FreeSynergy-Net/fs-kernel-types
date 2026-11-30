@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## Unreleased
+
+- New basic type `timeZone` (`BasicType::TimeZone @23`, append only) and the value `TimeZoneName`: an IANA time zone name (IANA Time Zone Database, RFC 6557; `Europe/Berlin`, `UTC`), checked against `jiff-tzdb` 0.1, the same crate and database that `fs-jscalendar` uses (ADR 0026), so there is no second zone list. Strict: the name must exist and be spelled as the database writes it; causes are named: `BadTimeZone` (`time-zone.bad`, wrong form), `UnknownTimeZone` (`time-zone.unknown`, not in the database), `TimeZoneSpelling` (`time-zone.spelling`, case differs). Link names (`US/Pacific`) are kept as written. In `BasicRules::standard()`. Additive only; the older `Zone` (form check, custom zones) is unchanged. A reader of an older schema reads the new kind as plain text.
+- Auf Deutsch: Neuer Grundtyp `timeZone` (`BasicType::TimeZone @23`, nur angehängt) und Wert `TimeZoneName`: IANA-Zonenname (IANA Time Zone Database), geprüft gegen `jiff-tzdb` 0.1 (dasselbe Crate wie `fs-jscalendar`, ADR 0026; keine zweite Zonenliste). Streng: der Name muss existieren und genau so geschrieben sein wie in der Datenbank; benannte Ursachen: falsche Form, unbekannt, falsche Schreibweise. Nur additiv, `Zone` bleibt unverändert.
+
 ## 0.0.7
 
 - `Duration` reads the full RFC 8984 section 1.4.6 grammar `dur-cal [dur-time]`: `P1W2D` and `P1WT1H` are now accepted (a week was refused together with days or a time part; that was stricter than the RFC). Still refused: signs (`-P1D`), years and months (`P1Y`, `P1M`), empty or incomplete forms. Checked: jiff 0.2.46 accepts signs, years and months, so the own parser stays. Users that pin fs-types must re-pin to get this: fs-interfaces `rules_values.rs` (`ValueKind::Estimated`), fs-modules-planning `check.rs`.

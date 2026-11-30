@@ -28,6 +28,7 @@ fn every_known_kind_has_its_own_rule() {
         BasicType::Whole,
         BasicType::Time,
         BasicType::Color,
+        BasicType::TimeZone,
     ] {
         assert_eq!(rules.rule(k).kind(), k);
     }

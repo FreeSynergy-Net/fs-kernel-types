@@ -8,6 +8,8 @@
 //!
 //! * Since 0.0.5: [`Time`] (time of day, RFC 3339 `partial-time`) and [`Color`] (CSS Color Level 4 hex, sRGB with alpha).
 //!
+//! * Next version (unreleased): [`TimeZoneName`] (IANA tz database name, checked against `jiff-tzdb`; basic type `timeZone`).
+//!
 //! * Shared types of the topic crates (ADR 0085): [`Utc`], [`LocalDateTime`], [`Zone`], [`PersonRef`], [`PersonArt`], [`Attendee`],
 //!   [`ContactAddress`], [`ObjectId`], [`Revision`], [`MediaType`], [`FileRef`], [`Page`], [`PageCursor`],
 //!   [`Capabilities`], [`Problem`] (DESIGN.md, "Shared types").
@@ -66,6 +68,7 @@ mod rule;
 mod secret;
 mod text;
 mod time_of_day;
+mod time_zone;
 mod value;
 
 pub use address::Address;
@@ -99,6 +102,7 @@ pub use rule::{BasicRules, Rule};
 pub use secret::Secret;
 pub use text::{MultilineText, Text};
 pub use time_of_day::Time;
+pub use time_zone::TimeZoneName;
 pub use types_capnp::BasicType;
 pub use value::BasicValue;
 pub use values::{ContactValue, EmailAddress, PhoneNumber, ValueProblem};
