@@ -8,7 +8,7 @@ What is different here: the values and their wire schema are one library with no
 
 ## What it can do today
 
-Version: `0.0.7` (see the tags of this repository for the released states).
+Version: `0.0.8` (see the tags of this repository for the released states).
 
 - Check, normalise and suggest for the basic types of ADR 0066 (`BasicValue`, `BasicRules`), with problem codes instead of sentences.
 - Shared value types of the topic crates: `Utc`, `LocalDateTime`, `Zone`, `PersonRef`, `Attendee`, `ContactAddress`, `ObjectId`, `Revision`, `MediaType`, `FileRef`, `Page`, `PageCursor`, `GeoPoint`, `PositionFix`, `Location`.
@@ -20,7 +20,7 @@ Version: `0.0.7` (see the tags of this repository for the released states).
 
 ## What is not there yet
 
-- Not published on crates.io; use it from the registry `freesynergy` (see "For developers"). Until the first registry entry exists, 0.0.7 cannot be fetched.
+- Not published on crates.io; use it from the registry `freesynergy` (see "For developers"). Version 0.0.7 and later are in the registry.
 - The `TypeCatalog` server is not here (it is transport and moves to fs-rpc) and the provider rule `Capabilities` stays in fs-interfaces (the plain list `Capabilities` in this crate stays for now; how the two relate is open).
 - The shared stand-ins for actor kind, bot reference and word code come in a later tag.
 
