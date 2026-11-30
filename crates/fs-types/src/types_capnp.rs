@@ -7,6 +7,7 @@
 
 #[repr(u16)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum BasicType {
     Unknown = 0,
     Text = 1,
@@ -1561,6 +1562,7 @@ pub mod image {
 
 #[repr(u16)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum CommandKind {
     Unknown = 0,
     Create = 1,

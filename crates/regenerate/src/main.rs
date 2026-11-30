@@ -19,5 +19,22 @@ fn main() {
         .output_directory("crates/fs-types/src")
         .run(&request[..])
         .expect("code generation failed");
+    mark_non_exhaustive(
+        "crates/fs-types/src/types_capnp.rs",
+        &["BasicType", "CommandKind"],
+    );
     println!("regenerated crates/fs-types/src/types_capnp.rs");
+}
+
+/// The generated enums grow (a new basic type, a new command kind): readers outside the crate must not match them
+/// exhaustively (`coding.md`, public enums are `#[non_exhaustive]`; ADR 0093). capnpc has no switch for the
+/// attribute, so it is put in front of the named enums after generation.
+fn mark_non_exhaustive(path: &str, names: &[&str]) {
+    let mut text = std::fs::read_to_string(path).expect("read generated file");
+    for name in names {
+        let head = format!("pub enum {name} {{");
+        assert!(text.contains(&head), "enum {name} not found");
+        text = text.replace(&head, &format!("#[non_exhaustive]\n{head}"));
+    }
+    std::fs::write(path, text).expect("write generated file");
 }

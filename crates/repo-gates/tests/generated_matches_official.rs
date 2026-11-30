@@ -24,7 +24,12 @@ fn assert_same(dir: &Path, who: &str) {
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../fs-types/src/types_capnp.rs"),
     )
     .unwrap();
-    let fresh = std::fs::read_to_string(dir.join("types_capnp.rs")).unwrap();
+    let mut fresh = std::fs::read_to_string(dir.join("types_capnp.rs")).unwrap();
+    // `regenerate` puts `#[non_exhaustive]` on these enums after generation (capnpc has no switch for it).
+    for name in ["BasicType", "CommandKind"] {
+        let head = format!("pub enum {name} {{");
+        fresh = fresh.replace(&head, &format!("#[non_exhaustive]\n{head}"));
+    }
     let same = committed == fresh;
     let _ = std::fs::remove_dir_all(dir);
     assert!(same, "types_capnp.rs differs from the output of {who}");
