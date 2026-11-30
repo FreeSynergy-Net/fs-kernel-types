@@ -8,7 +8,12 @@
 //! Strict: the name must exist in the database and be written exactly as the database writes it (the lookup of
 //! `jiff-tzdb` ignores case; we do not, so equal zones have equal text). Link names of the database (`US/Pacific`,
 //! `Asia/Calcutta`) are valid and kept as written: mapping them to a "main" name is a decision of the database, not
-//! ours. The form check of [`crate::Zone`] (no database) stays as it is; this type is the one that says "exists".
+//! ours. Standard for the JSCalendar `timeZone` property: RFC 8984 section 4.7.1 (an IANA name or a custom zone).
+//! This type is the IANA half and says "exists"; [`crate::Zone`] checks the form only and also holds a custom zone
+//! (`/...`, section 4.7.2): take `TimeZoneName` for a setting or a field the person picks, `Zone` for what a JSCalendar
+//! object carries. Leading and trailing white space is trimmed (like `Color` and `Time`). Mind the sign of the
+//! `Etc/GMT` zones: they follow POSIX, so `Etc/GMT+1` is UTC-01, one hour BEHIND UTC. The database is the bundled copy
+//! of `jiff-tzdb`; `fs-jscalendar` may prefer the system copy, so a very new zone can differ between the two.
 
 use crate::types_capnp::BasicType;
 

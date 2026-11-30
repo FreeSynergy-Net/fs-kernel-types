@@ -16,6 +16,8 @@ fn a_name_from_the_database_is_read_and_kept() {
         "Etc/GMT+5",
         "Asia/Kolkata",
         "US/Pacific",
+        "America/Port-au-Prince",
+        "Etc/GMT-14",
     ] {
         let z = TimeZoneName::parse(name).unwrap();
         assert_eq!(z.canonical(), name);
@@ -24,6 +26,19 @@ fn a_name_from_the_database_is_read_and_kept() {
     assert_eq!(
         TimeZoneName::parse("  Europe/Berlin ").unwrap().canonical(),
         "Europe/Berlin"
+    );
+}
+
+#[test]
+fn the_length_limit_is_exactly_64() {
+    // 64 characters pass the form check (then the database does not know them); 65 are the wrong form
+    assert_eq!(
+        bad(&format!("Europe/{}", "a".repeat(57))),
+        TypeProblem::UnknownTimeZone
+    );
+    assert_eq!(
+        bad(&format!("Europe/{}", "a".repeat(58))),
+        TypeProblem::BadTimeZone
     );
 }
 
