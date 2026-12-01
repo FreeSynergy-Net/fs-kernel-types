@@ -6,6 +6,7 @@ use crate::types_capnp::BasicType;
 
 /// One field. Mirrors `FieldDescription` of `types.capnp`.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct FieldDescription {
     /// Machine name, lower camel case, unique in its type or command.
     pub name: String,

@@ -11,11 +11,7 @@ use fs_types::{
 use support::Contact;
 
 fn issue(field: &str, index: usize, problem: RecordProblem) -> RecordIssue {
-    RecordIssue {
-        field: field.to_owned(),
-        index,
-        problem,
-    }
+    RecordIssue::new(field, index, problem)
 }
 
 fn record(pairs: &[(&str, &[&str])]) -> BTreeMap<String, Vec<String>> {

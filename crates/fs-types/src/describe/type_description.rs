@@ -6,6 +6,7 @@ use super::{CommandDescription, FieldDescription};
 
 /// What a program tells the world about one data type it owns. Mirrors `TypeDescription` of `types.capnp`.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct TypeDescription {
     /// Name, unique across programs: `Person`.
     pub name: String,

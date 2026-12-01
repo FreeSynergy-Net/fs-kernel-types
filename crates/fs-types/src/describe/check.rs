@@ -34,6 +34,7 @@ pub enum RecordProblem {
 
 /// One finding: which field, which value (0-based; 0 for field-wide findings), what.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct RecordIssue {
     /// The field name.
     pub field: String,
@@ -41,6 +42,18 @@ pub struct RecordIssue {
     pub index: usize,
     /// What is wrong.
     pub problem: RecordProblem,
+}
+
+impl RecordIssue {
+    /// A finding at `field`, value `index` (0 for the whole field). The struct is `non_exhaustive`, so other crates build it here.
+    #[must_use]
+    pub fn new(field: &str, index: usize, problem: RecordProblem) -> Self {
+        Self {
+            field: field.to_owned(),
+            index,
+            problem,
+        }
+    }
 }
 
 impl TypeDescription {

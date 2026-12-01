@@ -7,6 +7,7 @@ use fs_types::coded::Code;
 
 /// One failed rule (or a frame check about a rule id) with the code unchanged.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Failure {
     /// The rule.
     pub rule: RuleId,
@@ -16,6 +17,7 @@ pub struct Failure {
 
 /// One rule that did not run, and why.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Skip {
     /// The rule.
     pub rule: RuleId,
@@ -25,6 +27,7 @@ pub struct Skip {
 
 /// The result of one run of one suite. Empty `failures` means conformant; `skipped` is not proven either.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Report {
     /// The suite.
     pub suite: SuiteId,
@@ -63,6 +66,7 @@ impl Report {
 
 /// The result of proving a suite with mutants.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct MutantReport {
     /// The suite.
     pub suite: SuiteId,

@@ -9,6 +9,7 @@ use super::FieldDescription;
 
 /// A command: name, kind, input and result.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct CommandDescription {
     /// Machine name, unique in its type: `create`, `patch`, `find` …
     pub name: String,
