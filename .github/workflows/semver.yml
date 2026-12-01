@@ -34,17 +34,17 @@ jobs:
         uses: FreeSynergy-Net/fs-release/actions/semver-baseline@7659dcc1074c81c8197af1d204b3425f0d78e6fe
         with:
           package: fs-types
-          version: "0.0.8"
+          version: "0.1.0"
       - name: semver fs-conformance
         uses: FreeSynergy-Net/fs-release/actions/semver-baseline@7659dcc1074c81c8197af1d204b3425f0d78e6fe
         with:
           package: fs-conformance
-          version: "0.0.8"
+          version: "0.1.0"
       - name: semver fs-records
         uses: FreeSynergy-Net/fs-release/actions/semver-baseline@7659dcc1074c81c8197af1d204b3425f0d78e6fe
         with:
           package: fs-records
-          version: "0.0.8"
+          version: "0.1.0"
 
   selftest:
     runs-on: ubuntu-24.04
