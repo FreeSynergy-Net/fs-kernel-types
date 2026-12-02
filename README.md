@@ -8,10 +8,11 @@ What is different here: the values and their wire schema are one library with no
 
 ## What it can do today
 
-Version: `0.1.0` (see the tags of this repository for the released states).
+Version: `0.1.1` (see the tags of this repository for the released states).
 
 - Check, normalise and suggest for the basic types of ADR 0066 (`BasicValue`, `BasicRules`), with problem codes instead of sentences.
 - Shared value types of the topic crates: `Utc`, `LocalDateTime`, `Zone`, `PersonRef`, `Attendee`, `ContactAddress`, `ObjectId`, `Revision`, `MediaType`, `FileRef`, `Page`, `PageCursor`, `GeoPoint`, `PositionFix`, `Location`.
+- Exact numbers and quantities: `Decimal` (adapter over `rust_decimal`), `Measure` with `UnitRef` (`CurrencyCode`, `EceCode`), `TimeSpec` and `TimeSpan`. New in `0.1.1`.
 - Contact values `values::{EmailAddress, PhoneNumber}` with the trait `ContactValue` (international domains, IDNA).
 - Type descriptions (`TypeDescription`, `TypeRegistry`, `Edit`) with record checks, readable and writable on the wire.
 - Codes with typed parameters instead of sentences (`coded`: `ErrorCode`, `Coded`, `Code`, `Param`), the shared form of every failure report (ADR 0057). New in `v0.0.2`.
