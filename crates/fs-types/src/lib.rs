@@ -16,6 +16,8 @@
 //! * Positions (v0.0.24): [`GeoPoint`] (the coordinate), [`PositionFix`] with [`FixSource`] and [`AccuracyLevel`] (origin, time, blur).
 //! * Named place (v0.0.25): [`Location`] (JSCalendar `Location`: optional name, description, types, coordinates, relativeTo, timeZone, address, links) with [`LocationParts`].
 //!
+//! * Next version (unreleased): [`Decimal`] (exact decimal, `i64` and scale, `rust_decimal` inside), [`Measure`] (number and [`UnitRef`]; money is a currency unit), [`TimeSpec`] and [`TimeSpan`], with [`Rounding`] and [`MathProblem`] for calculating.
+//!
 //! * Interface name and version (`name@x.y.z`, `name@<req>`; `semver` reads the numbers): [`interface`].
 //! * Contact values: [`values`] ([`EmailAddress`], [`PhoneNumber`], [`ValueProblem`], trait [`ContactValue`]), valid on construction.
 //! * Failures as codes (first change after `v0.0.1`): [`coded`] ([`coded::ErrorCode`], [`coded::Coded`], [`coded::Code`], [`coded::Param`]); a code with typed parameters, never a sentence (ADR 0057).
@@ -44,6 +46,8 @@ mod choice;
 mod color;
 mod contact;
 mod datetime;
+mod decimal;
+mod decimal_math;
 pub mod describe;
 mod duration;
 mod fix;
@@ -57,6 +61,8 @@ mod kind;
 mod language;
 mod location;
 mod location_parts;
+mod math_problem;
+mod measure;
 mod moment;
 mod name;
 mod number;
@@ -69,13 +75,17 @@ mod secret;
 mod secret_id;
 mod text;
 mod time_of_day;
+mod time_spec;
 mod time_zone;
+mod unit;
 mod value;
 
 pub use address::Address;
 pub use choice::Choice;
 pub use color::Color;
 pub use datetime::{Date, DateTime};
+pub use decimal::Decimal;
+pub use decimal_math::Rounding;
 pub use describe::{
     CommandDescription, CommandKind, DescribesType, DescriptionProblem, Edit, FieldDescription,
     FieldEdit, RecordIssue, RecordProblem, TypeDescription, TypeRegistry,
@@ -92,6 +102,8 @@ pub use kind::{AddressKind, NameKind};
 pub use language::Language;
 pub use location::{Location, RelativeTo};
 pub use location_parts::LocationParts;
+pub use math_problem::MathProblem;
+pub use measure::Measure;
 pub use moment::{LocalDateTime, Utc, Zone, ZoneKind};
 pub use name::Name;
 pub use number::{Flag, Integer, Whole};
@@ -104,7 +116,9 @@ pub use secret::Secret;
 pub use secret_id::SecretId;
 pub use text::{MultilineText, Text};
 pub use time_of_day::Time;
+pub use time_spec::{TimeSpan, TimeSpec};
 pub use time_zone::TimeZoneName;
 pub use types_capnp::BasicType;
+pub use unit::UnitRef;
 pub use value::BasicValue;
 pub use values::{ContactValue, EmailAddress, PhoneNumber, ValueProblem};
