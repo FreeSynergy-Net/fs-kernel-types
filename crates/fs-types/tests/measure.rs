@@ -74,3 +74,14 @@ fn parts_round_trip() {
     let (v, u) = m.to_parts();
     assert_eq!(Measure::from_parts(&v, &u), Ok(m));
 }
+
+#[test]
+fn a_unit_cannot_be_built_around_the_check() {
+    // The code types have no public constructor; the only way in is `currency()` / `ece()` / `parse()`.
+    assert_eq!(UnitRef::currency("eur"), Err(TypeProblem::BadUnit));
+    assert_eq!(UnitRef::ece("kg"), Err(TypeProblem::BadUnit));
+    match UnitRef::currency("EUR").unwrap() {
+        UnitRef::Currency(c) => assert_eq!(c.as_str(), "EUR"),
+        _ => panic!("not a currency"),
+    }
+}

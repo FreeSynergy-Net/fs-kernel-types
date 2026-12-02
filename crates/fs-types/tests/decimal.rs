@@ -178,3 +178,47 @@ fn rust_decimal_is_the_bridge() {
     assert_eq!(Decimal::try_from(big), Err(MathProblem::Overflow));
     assert_eq!(MathProblem::Overflow.code(), "math.overflow");
 }
+
+#[test]
+fn short_forms_of_xsd_decimal_are_read() {
+    assert_eq!(d(".5").to_string(), "0.5");
+    assert_eq!(d("-.25").to_string(), "-0.25");
+    assert_eq!(d("5.").to_string(), "5");
+    assert_eq!(d("007.50").to_string(), "7.50");
+    assert_eq!(d("-0"), Decimal::ZERO);
+    assert_eq!(d("-0.00").to_string(), "0.00");
+}
+
+#[test]
+fn division_cuts_the_powers_of_ten_first() {
+    let one = d("1.000000000000000000");
+    assert_eq!(
+        one.div(&one, 18, Rounding::Down).unwrap().to_string(),
+        "1.000000000000000000"
+    );
+    assert_eq!(
+        d("9.000000000000000000")
+            .div(&d("3.000000000000000000"), 2, Rounding::Down)
+            .unwrap()
+            .to_string(),
+        "3.00"
+    );
+    // A result that really does not fit is still an error.
+    assert_eq!(
+        Decimal::from_i64(i64::MAX).div(&d("0.000000000000000001"), 18, Rounding::Down),
+        Err(MathProblem::Overflow)
+    );
+}
+
+#[test]
+fn half_even_and_negative_edges() {
+    assert_eq!(
+        d("-2.5").round(0, Rounding::HalfEven).unwrap().to_string(),
+        "-2"
+    );
+    assert_eq!(
+        d("-3.5").round(0, Rounding::HalfEven).unwrap().to_string(),
+        "-4"
+    );
+    assert_eq!(d("-0.4").round(0, Rounding::HalfUp).unwrap(), Decimal::ZERO);
+}

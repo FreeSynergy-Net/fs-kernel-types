@@ -119,6 +119,6 @@ pub use time_of_day::Time;
 pub use time_spec::{TimeSpan, TimeSpec};
 pub use time_zone::TimeZoneName;
 pub use types_capnp::BasicType;
-pub use unit::UnitRef;
+pub use unit::{CurrencyCode, EceCode, UnitRef};
 pub use value::BasicValue;
 pub use values::{ContactValue, EmailAddress, PhoneNumber, ValueProblem};

@@ -7,7 +7,7 @@
 //! and is the bridge for programs that already use it ([`Decimal::to_rust_decimal`]).
 //!
 //! Text form (XML Schema `xsd:decimal`, so it fits AS2 and JSON-LD as a string, never as a JSON number that a reader
-//! may turn into a float): optional sign, digits, optional `.` and digits (`-12.50`). No exponent, no spaces. The
+//! may turn into a float): optional sign, digits with an optional `.` and digits (`-12.50`, also `.5` and `5.`). No exponent, no spaces. The
 //! scale as written is kept (`12.50` stays `12.50`, money); [`Decimal::normalized`] drops trailing zeros. Equality,
 //! order and hash compare the number, not the scale: `1.0 == 1.00`.
 
@@ -112,15 +112,20 @@ impl Decimal {
         let body = t.strip_prefix(['-', '+']).unwrap_or(t);
         let (int, frac) = body.split_once('.').unwrap_or((body, ""));
         let digits = |s: &str| s.bytes().all(|c| c.is_ascii_digit());
-        let shape_ok = !int.is_empty()
-            && digits(int)
-            && digits(frac)
-            && !(body.contains('.') && frac.is_empty());
-        if !shape_ok {
+        // xsd:decimal: `([0-9]+ (\. [0-9]*)?) | (\. [0-9]+)`, so `.5` and `5.` are numbers.
+        if !(digits(int) && digits(frac)) || (int.is_empty() && frac.is_empty()) {
             return Err(TypeProblem::BadDecimal);
         }
+        // `rust_decimal` wants digits on both sides of the point; the value is the same.
+        let sign = if t.starts_with('-') { "-" } else { "" };
+        let int = if int.is_empty() { "0" } else { int };
+        let text = if frac.is_empty() {
+            format!("{sign}{int}")
+        } else {
+            format!("{sign}{int}.{frac}")
+        };
         let exact =
-            rust_decimal::Decimal::from_str_exact(t).map_err(|_| TypeProblem::OutOfRange)?;
+            rust_decimal::Decimal::from_str_exact(&text).map_err(|_| TypeProblem::OutOfRange)?;
         Self::try_from(exact).map_err(|_| TypeProblem::OutOfRange)
     }
 }

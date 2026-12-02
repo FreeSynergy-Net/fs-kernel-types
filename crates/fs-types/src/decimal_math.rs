@@ -103,9 +103,10 @@ impl Decimal {
         if places > Self::MAX_SCALE {
             return Err(MathProblem::Scale);
         }
-        // value = (ma / 10^sa) / (mb / 10^sb); the result is q / 10^places, q = ma * 10^(places + sb) / (mb * 10^sa).
-        let up = u32::from(places) + u32::from(rhs.scale);
-        let down = u32::from(self.scale);
+        // value = (ma / 10^sa) / (mb / 10^sb); the result is q / 10^places with q = ma * 10^e / mb, e = places + sb - sa
+        // (the powers of ten are cut against each other first, so an overflow means the result does not fit).
+        let e = i32::from(places) + i32::from(rhs.scale) - i32::from(self.scale);
+        let (up, down) = (e.max(0).unsigned_abs(), (-e).max(0).unsigned_abs());
         let num = i128::from(self.mantissa)
             .checked_mul(pow10(up).ok_or(MathProblem::Overflow)?)
             .ok_or(MathProblem::Overflow)?;

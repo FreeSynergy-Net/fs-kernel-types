@@ -10,13 +10,39 @@
 
 use crate::{BasicValue, Reference, TypeProblem};
 
-/// Which list a unit comes from.
+/// An ISO 4217 alphabetic currency code; only [`UnitRef::currency`] builds one, so it is always three capital letters.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct CurrencyCode(String);
+
+impl CurrencyCode {
+    /// The code (`EUR`).
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+/// A UN/ECE Recommendation 20 common code; only [`UnitRef::ece`] builds one, so it is always one to three capital
+/// letters or digits.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct EceCode(String);
+
+impl EceCode {
+    /// The code (`KGM`).
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+/// Which list a unit comes from. More lists may follow (`non_exhaustive`); every value is checked on construction.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum UnitRef {
     /// A currency, ISO 4217 alphabetic code (`EUR`).
-    Currency(String),
+    Currency(CurrencyCode),
     /// A unit of measure, UN/ECE Recommendation 20 common code (`KGM`, `HUR`, `C62`).
-    Ece(String),
+    Ece(EceCode),
     /// A unit named by an absolute IRI.
     Own(Reference),
 }
@@ -31,7 +57,7 @@ impl UnitRef {
     /// [`TypeProblem::BadUnit`] unless it is three capital ASCII letters.
     pub fn currency(code: &str) -> Result<Self, TypeProblem> {
         let ok = code.len() == 3 && code.bytes().all(|c| c.is_ascii_uppercase());
-        ok.then(|| Self::Currency(code.to_owned()))
+        ok.then(|| Self::Currency(CurrencyCode(code.to_owned())))
             .ok_or(TypeProblem::BadUnit)
     }
 
@@ -44,7 +70,7 @@ impl UnitRef {
             && code
                 .bytes()
                 .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit());
-        ok.then(|| Self::Ece(code.to_owned()))
+        ok.then(|| Self::Ece(EceCode(code.to_owned())))
             .ok_or(TypeProblem::BadUnit)
     }
 
@@ -77,8 +103,8 @@ impl UnitRef {
     #[must_use]
     pub fn canonical(&self) -> String {
         match self {
-            Self::Currency(c) => format!("{CURRENCY}{c}"),
-            Self::Ece(c) => format!("{ECE}{c}"),
+            Self::Currency(c) => format!("{CURRENCY}{}", c.as_str()),
+            Self::Ece(c) => format!("{ECE}{}", c.as_str()),
             Self::Own(r) => r.canonical(),
         }
     }
