@@ -19,7 +19,7 @@ fn text_keeps_the_scale_as_written() {
 #[test]
 fn bad_text_is_refused_with_a_code() {
     for t in [
-        "1e3", "1,5", ".5", "5.", "--1", "1 2", "abc", "0x10", "1.2.3",
+        "1e3", "1,5", ".", "-.", "--1", "1 2", "abc", "0x10", "1.2.3",
     ] {
         assert_eq!(Decimal::parse(t), Err(TypeProblem::BadDecimal), "{t}");
     }
