@@ -22,6 +22,8 @@ zeroize = { version = "1.9", default-features = false, features = ["alloc"] }
 semver = "1.0.28"
 # The IANA tz database (the one `fs-jscalendar` uses, ADR 0026): `TimeZoneName` checks a name against it. No second zone list.
 jiff-tzdb = "0.1"
+# The one reader of UUID text (`ObjectId` as a basic type); no second parser. Same crate as fs-object-model.
+uuid = { version = "1", default-features = false }
 unicode-normalization = "0.1"
 # The one reader and writer of the registry words (`NameKind`, `AddressKind`, `RelativeTo`): `EnumString` with a default variant keeps an unknown word as `Other`.
 strum = { version = "0.28", default-features = false, features = ["derive"] }

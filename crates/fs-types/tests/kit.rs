@@ -151,11 +151,17 @@ fn new_basic_types_have_rules() {
         id
     );
     assert_eq!(ObjectId::parse(id).unwrap().canonical(), id);
+    // The `uuid` crate also reads the plain 32-digit form; the canonical text is always hyphenated.
+    assert_eq!(
+        ObjectId::parse("0190f2c07b1e7abc8def0123456789ab")
+            .unwrap()
+            .canonical(),
+        id
+    );
     for bad in [
         "",
         "x",
         "0190f2c0-7b1e-4abc-8def-0123456789ab",
-        "0190f2c07b1e7abc8def0123456789ab",
         "0190f2c0-7b1e-7abc-8def-0123456789a-",
     ] {
         assert!(r.check(BasicType::ObjectId, bad, &[]).is_err(), "{bad}");

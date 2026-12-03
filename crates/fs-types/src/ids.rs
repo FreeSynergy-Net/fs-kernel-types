@@ -13,42 +13,22 @@ pub struct ObjectId(pub [u8; 16]);
 impl BasicValue for ObjectId {
     const KIND: BasicType = BasicType::ObjectId;
 
-    /// Reads the hyphenated text (`8-4-4-4-12` hex digits, either case) of a `UUIDv7`: the version digit must be 7.
+    /// Reads the text of a `UUIDv7` with the `uuid` crate (`Uuid::try_parse`); the version digit must be 7. The
+    /// canonical text is the hyphenated lower-case form.
     fn parse(typed: &str) -> Result<Self, TypeProblem> {
         let t = typed.trim();
         if t.is_empty() {
             return Err(TypeProblem::Empty);
         }
-        let b = t.as_bytes();
-        if b.len() != 36 || [8, 13, 18, 23].iter().any(|&i| b[i] != b'-') {
+        let u = uuid::Uuid::try_parse(t).map_err(|_| TypeProblem::BadId)?;
+        if u.get_version_num() != 7 {
             return Err(TypeProblem::BadId);
         }
-        let mut out = [0u8; 16];
-        let mut nibbles = b
-            .iter()
-            .filter(|&&c| c != b'-')
-            .map(|&c| char::from(c).to_digit(16));
-        for byte in &mut out {
-            let hi = nibbles.next().flatten().ok_or(TypeProblem::BadId)?;
-            let lo = nibbles.next().flatten().ok_or(TypeProblem::BadId)?;
-            *byte = u8::try_from(hi * 16 + lo).map_err(|_| TypeProblem::BadId)?;
-        }
-        if out[6] >> 4 != 7 {
-            return Err(TypeProblem::BadId);
-        }
-        Ok(Self(out))
+        Ok(Self(*u.as_bytes()))
     }
 
     fn canonical(&self) -> String {
-        use std::fmt::Write;
-        let mut s = String::with_capacity(36);
-        for (i, byte) in self.0.iter().enumerate() {
-            if matches!(i, 4 | 6 | 8 | 10) {
-                s.push('-');
-            }
-            let _ = write!(s, "{byte:02x}");
-        }
-        s
+        uuid::Uuid::from_bytes(self.0).hyphenated().to_string()
     }
 }
 
