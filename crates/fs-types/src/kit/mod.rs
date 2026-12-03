@@ -1,0 +1,16 @@
+//! `kit`: reusable groups of fields (person reference, wall-clock time, measure) described once (ADR 0098).
+//!
+//! Pattern: Value Object – a kit is a `const` description (fields, basic type, required, standard); every kit is its own
+//! object, a new kit is a new `const`, and the existing code stays unchanged. No trait: kits differ in data, not in
+//! behaviour. Left open on purpose: when sub-table kits (address) come, the storage form differs and a `KitForm`
+//! strategy is added then (see the cut `SCHNITT-t1c-kit-t2`).
+//!
+//! This file only names the parts: the types are in `model.rs`, the three kits in `catalog.rs`, the description in
+//! `describe.rs`.
+
+mod catalog;
+mod describe;
+mod model;
+
+pub use catalog::{ALL, MEASURE, PERSON_REF, WALL_TIME, WALL_TIME_KINDS};
+pub use model::{Kit, KitField};

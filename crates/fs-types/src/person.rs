@@ -20,6 +20,22 @@ pub enum PersonArt {
     Organization,
 }
 
+/// The words of [`PersonArt`] in the order of the enum (the choice list of the person-reference kit).
+pub const PERSON_ART_WORDS: &[&str] = &["profile", "person", "group", "organization"];
+
+impl PersonArt {
+    /// The word of this kind, one of [`PERSON_ART_WORDS`].
+    #[must_use]
+    pub const fn word(self) -> &'static str {
+        match self {
+            Self::Profile => PERSON_ART_WORDS[0],
+            Self::Person => PERSON_ART_WORDS[1],
+            Self::Group => PERSON_ART_WORDS[2],
+            Self::Organization => PERSON_ART_WORDS[3],
+        }
+    }
+}
+
 /// A reference to a person. `abzug` only for issued documents (a booking), otherwise `None`.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct PersonRef {

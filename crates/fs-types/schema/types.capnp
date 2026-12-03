@@ -51,6 +51,8 @@ enum BasicType {
   time          @21;   # RFC 3339 partial-time (HH:MM:SS, optional fraction of 1-9 digits), no zone; canonical without trailing zeros
   color         @22;   # CSS Color Level 4 hex, sRGB: #rgb #rgba #rrggbb #rrggbbaa; canonical lower case, long form, alpha only if not opaque
   timeZone      @23;   # IANA tz database name, strict spelling (`Europe/Berlin`, `UTC`), checked against jiff-tzdb
+  localDateTime @24;   # RFC 8984 LocalDateTime (`YYYY-MM-DDTHH:MM:SS`, no zone, no fraction)
+  objectId      @25;   # UUIDv7 text (hyphenated, lower case) of a local object (ADR 0085)
   # Append new kinds here (onlineService, recurrence, quantity, money, sound, video,
   # formatted text ... are in map.md and still to come).
 }

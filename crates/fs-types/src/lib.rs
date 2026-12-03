@@ -18,6 +18,8 @@
 //!
 //! * Next version (unreleased): [`Decimal`] (exact decimal, `i64` and scale, `rust_decimal` inside), [`Measure`] (number and [`UnitRef`]; money is a currency unit), [`TimeSpec`] and [`TimeSpan`], with [`Rounding`] and [`MathProblem`] for calculating.
 //!
+//! * Kits (ADR 0098): [`kit`] ([`kit::Kit`], [`kit::KitField`], the kits `PERSON_REF`, `WALL_TIME`, `MEASURE`).
+//!
 //! * Interface name and version (`name@x.y.z`, `name@<req>`; `semver` reads the numbers): [`interface`].
 //! * Contact values: [`values`] ([`EmailAddress`], [`PhoneNumber`], [`ValueProblem`], trait [`ContactValue`]), valid on construction.
 //! * Failures as codes (first change after `v0.0.1`): [`coded`] ([`coded::ErrorCode`], [`coded::Coded`], [`coded::Code`], [`coded::Param`]); a code with typed parameters, never a sentence (ADR 0057).
@@ -58,6 +60,7 @@ mod iri;
 mod key;
 mod keywords;
 mod kind;
+pub mod kit;
 mod language;
 mod location;
 mod location_parts;
@@ -108,7 +111,7 @@ pub use moment::{LocalDateTime, Utc, Zone, ZoneKind};
 pub use name::Name;
 pub use number::{Flag, Integer, Whole};
 pub use paging::{Capabilities, Page, PageCursor, Problem};
-pub use person::{Attendee, ContactAddress, PersonArt, PersonRef};
+pub use person::{Attendee, ContactAddress, PERSON_ART_WORDS, PersonArt, PersonRef};
 pub use place::Place;
 pub use problem::TypeProblem;
 pub use rule::{BasicRules, Rule};

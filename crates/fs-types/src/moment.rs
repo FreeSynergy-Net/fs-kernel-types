@@ -1,12 +1,13 @@
 //! `Utc`, `LocalDateTime`, `Zone`: the time forms of ADR 0085 (instant, wall clock, zone).
 //!
 //! Pattern: Value object (valid on construction, equal values equal text). An instant is stored as UTC milliseconds,
-//! a wall-clock time as its parts with no zone and no fraction, a zone as its kind and id. They are not
-//! [`crate::BasicValue`]s (no `BasicType` kind yet; appending one is a schema change of its own), so `parse` and the
-//! canonical text are methods of the types themselves.
+//! a wall-clock time as its parts with no zone and no fraction, a zone as its kind and id. `LocalDateTime` is also
+//! a [`crate::BasicValue`] (`BasicType::LocalDateTime`, so a kit field can name it); `Utc` and `Zone` keep `parse` and
+//! the canonical text as methods of the types themselves.
 
 use chrono::{DateTime as ChronoDateTime, SecondsFormat, Timelike};
 
+use crate::types_capnp::BasicType;
 use crate::{BasicValue, Date, TypeProblem};
 
 /// An instant in UTC: milliseconds since 1970-01-01T00:00:00Z (ADR 0085). Compared and sorted as numbers.
@@ -144,6 +145,18 @@ impl LocalDateTime {
             self.minute,
             self.second
         )
+    }
+}
+
+impl BasicValue for LocalDateTime {
+    const KIND: BasicType = BasicType::LocalDateTime;
+
+    fn parse(typed: &str) -> Result<Self, TypeProblem> {
+        Self::parse(typed)
+    }
+
+    fn canonical(&self) -> String {
+        Self::canonical(self)
     }
 }
 
