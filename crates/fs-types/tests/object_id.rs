@@ -40,5 +40,5 @@ fn stored_form_is_that_of_uuid() {
 #[test]
 fn a_new_id_is_version_7() {
     assert_eq!(ObjectId::new().as_uuid().get_version_num(), 7);
-    assert_ne!(ObjectId::default(), ObjectId::default());
+    assert_ne!(ObjectId::new(), ObjectId::new());
 }

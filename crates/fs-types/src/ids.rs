@@ -9,7 +9,8 @@
 use crate::types_capnp::BasicType;
 use crate::{BasicValue, Reference, TypeProblem};
 
-/// The id of an object: a `UUIDv7` (ADR 0027), 16 bytes.
+/// The id of an object: a `UUIDv7` (ADR 0027), 16 bytes. `new`, `from_uuid` and reading text make only version 7;
+/// the public field and `Deserialize` do not check the version.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct ObjectId(pub [u8; 16]);
 
@@ -34,16 +35,10 @@ impl ObjectId {
     /// A fresh, time-ordered id.
     #[cfg(feature = "v7")]
     #[must_use]
+    // No `Default`: a derive or `unwrap_or_default` would silently invent an identity.
+    #[allow(clippy::new_without_default)]
     pub fn new() -> Self {
         Self(*uuid::Uuid::now_v7().as_bytes())
-    }
-}
-
-/// A fresh id, as [`ObjectId::new`].
-#[cfg(feature = "v7")]
-impl Default for ObjectId {
-    fn default() -> Self {
-        Self::new()
     }
 }
 
