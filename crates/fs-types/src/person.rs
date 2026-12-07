@@ -34,6 +34,15 @@ impl PersonArt {
             Self::Organization => PERSON_ART_WORDS[3],
         }
     }
+
+    /// The kind of a word, the reverse of [`Self::word`]. `None` for every other word: the reader refuses it and never
+    /// takes another kind in its place.
+    #[must_use]
+    pub fn from_word(word: &str) -> Option<Self> {
+        [Self::Profile, Self::Person, Self::Group, Self::Organization]
+            .into_iter()
+            .find(|art| art.word() == word)
+    }
 }
 
 /// A reference to a person. `abzug` only for issued documents (a booking), otherwise `None`.

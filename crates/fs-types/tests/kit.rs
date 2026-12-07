@@ -167,3 +167,13 @@ fn new_basic_types_have_rules() {
         assert!(r.check(BasicType::ObjectId, bad, &[]).is_err(), "{bad}");
     }
 }
+
+#[test]
+fn every_person_art_word_is_read_back_and_no_other_word_is_read() {
+    for &word in PERSON_ART_WORDS {
+        assert_eq!(PersonArt::from_word(word).map(PersonArt::word), Some(word));
+    }
+    for word in ["machine", "", "Person", " person"] {
+        assert_eq!(PersonArt::from_word(word), None, "{word:?}");
+    }
+}

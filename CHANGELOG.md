@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+- New `PersonArt::from_word`, the reverse of `PersonArt::word`: `None` for any word outside `PERSON_ART_WORDS`. Additive only. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: Neu `PersonArt::from_word`, der Rueckweg zu `PersonArt::word`; jedes andere Wort liefert `None`. Nur additiv. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
 - `ObjectId` is the one object id of the family (finding F-10): new `ObjectId::from_uuid` (`UUIDv7` only), `as_uuid`, `Display`, `FromStr`; feature `serde` (the form of `uuid::Uuid`, so what `fs-object-model` stored reads unchanged) and feature `v7` (`ObjectId::new`; no `Default` on purpose). New `ActivityKind`: the 16 `ActivityStreams` 2.0 activity words, moved from `fs-objects` with `as_str`, `FromStr` (an unknown word is `NotInList`, never another word), `changes_state` and `ALL`. Additive only. Written with the help of Claude (Anthropic).
 - Auf Deutsch: `ObjectId` ist die eine Objekt-ID der Familie (`from_uuid` nur UUIDv7, `as_uuid`, `Display`, `FromStr`; Features `serde` und `v7`). Neu `ActivityKind`: die 16 Aktivitätswörter von ActivityStreams 2.0, aus `fs-objects` hierher; ein unbekanntes Wort wird abgelehnt. Nur additiv. Mit Hilfe von Claude (Anthropic) geschrieben.
 
