@@ -27,21 +27,21 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: FreeSynergy-Net/fs-release/actions/setup-rust@ec349bdb6d762fa203d410b1b1d22dbc5a0aabc1
+      - uses: FreeSynergy-Net/fs-tool-release/actions/setup-rust@ec349bdb6d762fa203d410b1b1d22dbc5a0aabc1
         with:
           cache-key: semver
       - name: semver fs-types
-        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@ec349bdb6d762fa203d410b1b1d22dbc5a0aabc1
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@ec349bdb6d762fa203d410b1b1d22dbc5a0aabc1
         with:
           package: fs-types
           version: "0.1.1"
       - name: semver fs-conformance
-        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@ec349bdb6d762fa203d410b1b1d22dbc5a0aabc1
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@ec349bdb6d762fa203d410b1b1d22dbc5a0aabc1
         with:
           package: fs-conformance
           version: "0.1.1"
       - name: semver fs-records
-        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@ec349bdb6d762fa203d410b1b1d22dbc5a0aabc1
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@ec349bdb6d762fa203d410b1b1d22dbc5a0aabc1
         with:
           package: fs-records
           version: "0.1.1"
@@ -53,12 +53,12 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: FreeSynergy-Net/fs-release/actions/setup-rust@ec349bdb6d762fa203d410b1b1d22dbc5a0aabc1
+      - uses: FreeSynergy-Net/fs-tool-release/actions/setup-rust@ec349bdb6d762fa203d410b1b1d22dbc5a0aabc1
         with:
           cache-key: semver
       - name: cargo-semver-checks from the action (install only, no check)
         id: tool
-        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@ec349bdb6d762fa203d410b1b1d22dbc5a0aabc1
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@ec349bdb6d762fa203d410b1b1d22dbc5a0aabc1
       - name: control (unchanged tree against HEAD must be green)
         env:
           SEMVER: ${{ steps.tool.outputs.semver-checks }}
