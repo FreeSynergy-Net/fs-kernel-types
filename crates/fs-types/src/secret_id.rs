@@ -5,8 +5,8 @@
 //!
 //! It stands next to [`Secret`](crate::Secret), it does not replace it: a module row, a contract field, a log line hold a
 //! `SecretId` (what to ask for); only the vault hands out the value, and in memory the value lives in a `Secret<T>`. A
-//! `SecretId` says nothing about the value: it is random, so `Debug` and `Display` print only the id, never a value. Like
-//! `ObjectId` it has no `serde` form here; on the wire it is the capnp struct `SecretId { id :Uuid }` of `vault.capnp`.
+//! `SecretId` says nothing about the value: it is random, so `Debug` and `Display` print only the id, never a value.
+//! It has no `serde` form here; on the wire it is the capnp struct `SecretId { id :Uuid }` of `vault.capnp`.
 
 use std::fmt;
 

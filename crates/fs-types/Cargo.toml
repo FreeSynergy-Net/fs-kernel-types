@@ -9,7 +9,14 @@ repository.workspace = true
 publish = ["freesynergy"]
 include = ["src/**", "schema/**", "tests/**", "examples/**", "DESIGN.md", "LICENSE-MIT", "LICENSE-APACHE"]
 
+[features]
+# The stored and wire form of `ObjectId` and `ActivityKind` (that of `uuid::Uuid`, and the word).
+serde = ["dep:serde", "uuid/serde"]
+# `ObjectId::new`: needs a clock and randomness, so a reader of ids does not pull them in.
+v7 = ["uuid/v7", "uuid/std"]
+
 [dependencies]
+serde = { version = "1", features = ["derive"], optional = true }
 capnp = "0.27"
 chrono = { version = "0.4", default-features = false, features = ["std"] }
 geo-uri = "0.2"

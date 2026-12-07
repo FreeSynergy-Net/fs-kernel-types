@@ -18,6 +18,9 @@
 //!
 //! * Next version (unreleased): [`Decimal`] (exact decimal, `i64` and scale, `rust_decimal` inside), [`Measure`] (number and [`UnitRef`]; money is a currency unit), [`TimeSpec`] and [`TimeSpan`], with [`Rounding`] and [`MathProblem`] for calculating.
 //!
+//! * Activity words (unreleased): [`ActivityKind`], the `ActivityStreams` 2.0 activity types; [`ObjectId`] is the one
+//!   object id (features `serde`, `v7`).
+//!
 //! * Kits (ADR 0098): [`kit`] ([`kit::Kit`], [`kit::KitField`], the kits `PERSON_REF`, `WALL_TIME`, `MEASURE`).
 //!
 //! * Interface name and version (`name@x.y.z`, `name@<req>`; `semver` reads the numbers): [`interface`].
@@ -82,6 +85,7 @@ mod time_spec;
 mod time_zone;
 mod unit;
 mod value;
+mod verb;
 
 pub use address::Address;
 pub use choice::Choice;
@@ -125,3 +129,4 @@ pub use types_capnp::BasicType;
 pub use unit::{CurrencyCode, EceCode, UnitRef};
 pub use value::BasicValue;
 pub use values::{ContactValue, EmailAddress, PhoneNumber, ValueProblem};
+pub use verb::ActivityKind;

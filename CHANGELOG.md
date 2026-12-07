@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## Unreleased
+
+- `ObjectId` is the one object id of the family (finding F-10): new `ObjectId::from_uuid` (`UUIDv7` only), `as_uuid`, `Display`, `FromStr`; feature `serde` (the form of `uuid::Uuid`, so what `fs-object-model` stored reads unchanged) and feature `v7` (`ObjectId::new`, `Default`). New `ActivityKind`: the 16 `ActivityStreams` 2.0 activity words, moved from `fs-objects` with `as_str`, `FromStr` (an unknown word is `NotInList`, never another word), `changes_state` and `ALL`. Additive only. Written with the help of Claude (Anthropic).
+- Auf Deutsch: `ObjectId` ist die eine Objekt-ID der Familie (`from_uuid` nur UUIDv7, `as_uuid`, `Display`, `FromStr`; Features `serde` und `v7`). Neu `ActivityKind`: die 16 Aktivitätswörter von ActivityStreams 2.0, aus `fs-objects` hierher; ein unbekanntes Wort wird abgelehnt. Nur additiv. Mit Hilfe von Claude (Anthropic) geschrieben.
+
 ## 0.1.2
 
 - New module `kit` (ADR 0098): `Kit` and `KitField`, the `const` description of a reusable field group (name, standard, media type; per field: snake_case name, basic type, required, choices, standard, `since` = kit version that appended it). `Kit::new` is a `const fn` that checks the shape (names snake_case and unique, `since` from 1 and never falling, an appended field is never required, choices exactly for a choice field), so a wrong kit does not compile. `version()`, `count(upto)`, `field_descriptions()` (lower camel case, same fields as the catalog). The three kits `PERSON_REF`, `WALL_TIME`, `MEASURE` and the list `ALL`; `PERSON_ART_WORDS` and `PersonArt::word`. Additive only. Written with the help of Claude (Anthropic).
