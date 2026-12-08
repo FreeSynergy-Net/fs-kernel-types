@@ -21,6 +21,8 @@
 //! * Activity words (unreleased): [`ActivityKind`], the `ActivityStreams` 2.0 activity types; [`ObjectId`] is the one
 //!   object id (features `serde`, `v7`).
 //!
+//! * Names of a contract: [`contract_name`] ([`CheckedName`], [`KindName`]; feature `conformance`: its check `check_name`).
+//!
 //! * Kits (ADR 0098): [`kit`] ([`kit::Kit`], [`kit::KitField`], the kits `PERSON_REF`, `WALL_TIME`, `MEASURE`).
 //!
 //! * Interface name and version (`name@x.y.z`, `name@<req>`; `semver` reads the numbers): [`interface`].
@@ -43,6 +45,7 @@ pub const SCHEMA_DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/schema");
 #[allow(clippy::all, clippy::pedantic, unused_parens, dead_code, missing_docs)]
 pub mod types_capnp;
 pub mod coded;
+pub mod contract_name;
 pub mod interface;
 pub mod values;
 
@@ -90,6 +93,7 @@ mod verb;
 pub use address::Address;
 pub use choice::Choice;
 pub use color::Color;
+pub use contract_name::{CheckedName, KIND_NAME_MAX, KindName};
 pub use datetime::{Date, DateTime};
 pub use decimal::Decimal;
 pub use decimal_math::Rounding;
