@@ -1,4 +1,6 @@
 //! [`CheckedName`]: what every checked name is.
+//!
+//! Pattern: Layer Supertype - one base for every checked name of a contract.
 
 use crate::TypeProblem;
 
