@@ -145,7 +145,8 @@ struct FieldEdit {
 }
 
 struct Edit {
-  fields @0 :List(FieldEdit);            # at most one entry per path
+  fields @0 :List(FieldEdit);            # at most one entry per path, across both lists
+  changes @1 :List(FieldChange);         # fields whose value is a whole; unset = none
 }
 
 # The value of a whole (a kind with parts), part by part; never a JSON string.

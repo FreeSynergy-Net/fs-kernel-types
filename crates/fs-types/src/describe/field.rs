@@ -3,6 +3,7 @@
 //! Pattern: Builder (`coding.md` §2) — `FieldDescription::new("emails", BasicType::Email).multiple().label("person.emails")`.
 
 use super::{AllowedMarks, Targets};
+use crate::ValueKindName;
 use crate::types_capnp::BasicType;
 
 /// One field. Mirrors `FieldDescription` of `types.capnp`.
@@ -47,6 +48,11 @@ impl FieldDescription {
             marks: AllowedMarks::default(),
             targets: Targets::default(),
         }
+    }
+
+    /// The whole kind of the value, when the basic word names a whole: such a field is edited by a `WholeEdit` only.
+    pub(crate) fn whole_kind(&self) -> Option<ValueKindName> {
+        (self.basic == BasicType::InlineText).then(ValueKindName::inline_text)
     }
 
     /// A value is needed.

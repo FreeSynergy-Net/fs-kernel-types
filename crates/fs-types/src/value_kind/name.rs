@@ -36,6 +36,17 @@ impl ValueKindName {
         })
     }
 
+    /// The whole `InlineText` (one paragraph: text and marks), the kind of an `inlineText` field. Said here only.
+    ///
+    /// # Panics
+    /// Never: the word has the form of a type name (tested).
+    #[must_use]
+    pub fn inline_text() -> Self {
+        KindName::parse("InlineText")
+            .and_then(|kind| Self::whole(&kind))
+            .expect("a type name")
+    }
+
     /// The name of the whole that is the kind of object `kind`.
     ///
     /// # Errors

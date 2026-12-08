@@ -23,6 +23,8 @@ capnp = "0.27"
 chrono = { version = "0.4", default-features = false, features = ["std"] }
 geo-uri = "0.2"
 idna = "1"
+# The one percent encoder (servo), for the id inside a record address.
+percent-encoding = "2"
 iri-string = { version = "0.7", features = ["alloc"] }
 oxilangtag = "0.1"
 # `Secret<T>` wipes its value when it is dropped (RustCrypto, MIT OR Apache-2.0); the lock pins the exact version.

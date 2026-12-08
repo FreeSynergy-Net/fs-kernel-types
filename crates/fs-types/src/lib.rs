@@ -30,7 +30,7 @@
 //! * Text objects: [`variants`] ([`Variants`], one thing with all its variants inside) and its first kind, a text with all
 //!   its languages ([`Translated`], [`TextObject`]); feature `conformance`: the check `kit::variants::run`.
 //!
-//! * Record address and whole edits: [`RecordAddress`] (`freesynergy://…?id=…`), [`WholeEdit`] / [`FieldChange`] beside
+//! * Record address and whole edits: [`RecordAddress`] (`freesynergy://…?id=…`), [`WholeEdit`] / [`FieldChange`] / [`RecordEdit`] beside
 //!   [`FieldEdit`], the basic word `inlineText` with the field data [`AllowedMarks`] and [`Targets`].
 //!
 //! * Interface name and version (`name@x.y.z`, `name@<req>`; `semver` reads the numbers): [`interface`].
@@ -115,8 +115,9 @@ pub use decimal::Decimal;
 pub use decimal_math::Rounding;
 pub use describe::{
     AllowedMarks, ChecksWhole, CommandDescription, CommandKind, DescribesType, DescriptionProblem,
-    Edit, FieldChange, FieldDescription, FieldEdit, FieldPath, PartValue, Piece, RecordIssue,
-    RecordProblem, Targets, TypeDescription, TypeRegistry, WholeChecks, WholeEdit, WholeValue,
+    Edit, FieldChange, FieldDescription, FieldEdit, FieldPath, PartValue, Piece, RecordEdit,
+    RecordIssue, RecordProblem, Targets, TypeDescription, TypeRegistry, WholeChecks, WholeEdit,
+    WholeValue,
 };
 pub use duration::Duration;
 pub use fix::{AccuracyLevel, FixSource, PositionFix};

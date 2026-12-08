@@ -3,8 +3,8 @@
 //! Pattern: Command - told to the owner of the record. `FieldEdit` stays the edit of a leaf (Strangler Fig: old
 //! callers keep it, new code takes [`FieldChange`]).
 
-use super::{FieldDescription, FieldEdit, RecordIssue, WholeValue};
-use crate::types_capnp::{field_change, whole_edit};
+use super::{FieldDescription, FieldEdit, RecordIssue, RecordProblem, WholeValue};
+use crate::CheckedName;
 use crate::value_kind::{PartName, ValueKind, ValueKindName};
 
 /// Pattern: Value Object - which field of a record. Today a field of the description only (a `FieldEdit` check refuses
@@ -97,29 +97,51 @@ impl WholeEdit {
     }
 
     /// Check the edit against its field and return it with the value in canonical form. Refused as for a `FieldEdit`
-    /// (read only, required but cleared, another kind than the field's) and for a kind nobody can check.
+    /// (read only, required but cleared, another kind than the field's), for a kind nobody can check and for a part the
+    /// kind does not have.
     ///
     /// # Errors
     /// Every finding, by path.
     pub fn check(
         &self,
-        _field: &FieldDescription,
-        _kinds: &dyn WholeChecks,
+        field: &FieldDescription,
+        kinds: &dyn WholeChecks,
     ) -> Result<Self, Vec<RecordIssue>> {
-        todo!("MT-1a")
-    }
-
-    /// Write into a builder.
-    pub fn write(&self, _builder: whole_edit::Builder<'_>) {
-        todo!("MT-1a")
-    }
-
-    /// Read from a reader.
-    ///
-    /// # Errors
-    /// A damaged message, a bad name or a value nested too deep.
-    pub fn read(_reader: whole_edit::Reader<'_>) -> capnp::Result<Self> {
-        todo!("MT-1a")
+        let name = self.path.field_name().as_str();
+        let refused = |problem| vec![RecordIssue::new(name, 0, problem)];
+        if field.name != name {
+            return Err(refused(RecordProblem::UnknownField));
+        }
+        if field.read_only {
+            return Err(refused(RecordProblem::ReadOnly));
+        }
+        if field.whole_kind().as_ref() != Some(&self.kind) {
+            return Err(refused(RecordProblem::WrongType));
+        }
+        let Some(kind) = kinds.find(&self.kind) else {
+            return Err(refused(RecordProblem::WrongType));
+        };
+        let Some(value) = &self.value else {
+            return if field.required {
+                Err(refused(RecordProblem::Missing))
+            } else {
+                Ok(self.clone())
+            };
+        };
+        let unknown: Vec<RecordIssue> = value
+            .parts()
+            .iter()
+            .filter(|v| !kind.parts().iter().any(|p| p.name() == v.name()))
+            .map(|v| {
+                let at = format!("{name}/{}", v.name().as_str());
+                RecordIssue::new(&at, 0, RecordProblem::UnknownField)
+            })
+            .collect();
+        if !unknown.is_empty() {
+            return Err(unknown);
+        }
+        let checked = kind.check_whole(value, field)?;
+        Ok(Self::set(self.path.clone(), self.kind.clone(), checked))
     }
 }
 
@@ -132,21 +154,6 @@ pub enum FieldChange {
     Leaf(FieldEdit),
     /// A field whose value is a whole.
     Whole(WholeEdit),
-}
-
-impl FieldChange {
-    /// Write into a builder.
-    pub fn write(&self, _builder: field_change::Builder<'_>) {
-        todo!("MT-1a")
-    }
-
-    /// Read from a reader.
-    ///
-    /// # Errors
-    /// A damaged message, or a union member this version does not know.
-    pub fn read(_reader: field_change::Reader<'_>) -> capnp::Result<Self> {
-        todo!("MT-1a")
-    }
 }
 
 impl From<FieldEdit> for FieldChange {

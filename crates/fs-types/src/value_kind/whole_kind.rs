@@ -57,7 +57,7 @@ fn part_of(field: &FieldDescription) -> Result<Part, TypeProblem> {
         }
         BasicType::Reference if field.target.is_empty() => Part::referred(name, leaf, count),
         BasicType::Reference => Part::referred(name, ValueKindName::parse(&field.target)?, count),
-        BasicType::InlineText => Part::inline(name, ValueKindName::parse("InlineText")?, count),
+        BasicType::InlineText => Part::inline(name, ValueKindName::inline_text(), count),
         _ => Part::inline(name, leaf, count),
     }
 }

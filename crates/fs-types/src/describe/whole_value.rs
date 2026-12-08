@@ -52,8 +52,12 @@ impl WholeValue {
     ///
     /// # Errors
     /// `NotInList`: a part is given twice.
-    pub fn new(_parts: Vec<PartValue>) -> Result<Self, TypeProblem> {
-        todo!("MT-1a")
+    pub fn new(parts: Vec<PartValue>) -> Result<Self, TypeProblem> {
+        let mut seen = std::collections::HashSet::new();
+        if !parts.iter().all(|p| seen.insert(p.name.clone())) {
+            return Err(TypeProblem::NotInList);
+        }
+        Ok(Self { parts })
     }
 
     /// The parts, in the order given.

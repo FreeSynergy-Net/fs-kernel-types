@@ -111,7 +111,8 @@ impl Edit {
                 push(0, RecordProblem::NestedPath);
                 continue;
             }
-            if f.basic != field.basic {
+            // a whole is never touched by a `FieldEdit`, not even cleared: its marks would be lost
+            if f.basic != field.basic || field.whole_kind().is_some() {
                 push(0, RecordProblem::WrongType);
                 continue;
             }

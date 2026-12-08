@@ -4,7 +4,7 @@ Version = tag.
 
 ## Unreleased
 
-- INTERFACES ONLY (cut mentions in text, MT-1a; several bodies are `todo!()`, not usable yet): `RecordAddress` with `AddressSite` (`freesynergy://<site>/<module>?id=<AS2 id>`); `WholeEdit`, `FieldChange` (beside `FieldEdit`), `WholeValue`/`PartValue`/`Piece`, `FieldPath`, traits `ChecksWhole` and `WholeChecks`; basic type `inlineText` (@26, a whole: no `FieldEdit` can write it); field data `marks` (`AllowedMarks`, `MarkName`) and `targets` (`Targets`). Schema only appended. Written with AI help (Claude Sonnet 5.5, worker).
+- Cut mentions in text, MT-1a (trait review MT-0 applied): `RecordAddress` with `AddressSite` (`freesynergy://<site>/<module>?id=<AS2 id>`, no port, the id percent-encoded, `on` resolves `local`); `WholeEdit`, `FieldChange` (beside `FieldEdit`), `RecordEdit` (leaves and wholes of one record, beside `Edit`), `WholeValue`/`PartValue`/`Piece`, `FieldPath`, traits `ChecksWhole` and `WholeChecks`; `ValueKindName::inline_text`; basic type `inlineText` (@26, a whole: no `FieldEdit` can write or clear it); field data `marks` (`AllowedMarks`, `MarkName`) and `targets` (`Targets`). Schema only appended (`Edit.changes @1`); `Edit::read` refuses a message with changes. New dependency `percent-encoding`. Written with AI help (Claude Sonnet 5.5, worker).
 
 ## 0.1.7
 
