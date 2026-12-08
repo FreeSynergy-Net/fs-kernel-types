@@ -2,7 +2,8 @@
 //!
 //! Pattern: Value Object (the child entry of the Composite); a referred part is the Proxy of the reference names.
 
-use super::{Count, ValueKindName};
+use super::{BasicKind, Canonical, Choices, Count, ValueKindName, Written};
+use crate::types_capnp::BasicType;
 use crate::{CheckedName, TypeProblem};
 
 /// The longest name of a part, in bytes.
@@ -17,7 +18,18 @@ pub struct PartName {
 
 impl CheckedName for PartName {
     fn parse(text: &str) -> Result<Self, TypeProblem> {
-        todo!("CV-1 body, after the trait review: {text}")
+        let Some(first) = text.bytes().next() else {
+            return Err(TypeProblem::Empty);
+        };
+        if text.len() > PART_NAME_MAX {
+            return Err(TypeProblem::TooLong);
+        }
+        if !first.is_ascii_lowercase() || !text.bytes().all(|b| b.is_ascii_alphanumeric()) {
+            return Err(TypeProblem::Character);
+        }
+        Ok(Self {
+            name: text.to_owned(),
+        })
     }
 
     fn as_str(&self) -> &str {
@@ -40,29 +52,116 @@ pub enum Held {
     Referred,
 }
 
-/// Pattern: Value Object - one part of a whole: its name, its kind, how many, and where the value lives.
+/// Pattern: Value Object - one part of a whole: its name, its kind, how many, where the value lives and, for a
+/// `choice`, its list. The constructors hold: a list exactly for the kind `choice`; `Referred` only for `reference`
+/// and for a whole. The part checks its values itself.
 #[derive(Clone, Debug, PartialEq, Eq)]
-#[non_exhaustive]
 pub struct Part {
-    /// The name, unique in its whole.
-    pub name: PartName,
-    /// The kind of each value.
-    pub kind: ValueKindName,
-    /// How many values.
-    pub count: Count,
-    /// Stored here or referred to.
-    pub held: Held,
+    name: PartName,
+    kind: ValueKindName,
+    count: Count,
+    held: Held,
+    choices: Option<Choices>,
 }
 
 impl Part {
-    /// A part.
-    #[must_use]
-    pub fn new(name: PartName, kind: ValueKindName, count: Count, held: Held) -> Self {
-        Self {
+    /// A part whose value is stored in the record.
+    ///
+    /// # Errors
+    /// `Empty`: the kind is `choice`, which has no list here (use [`Self::choice`]).
+    pub fn inline(name: PartName, kind: ValueKindName, count: Count) -> Result<Self, TypeProblem> {
+        if kind.as_basic() == Some(BasicType::Choice) {
+            return Err(TypeProblem::Empty);
+        }
+        Ok(Self {
             name,
             kind,
             count,
-            held,
+            held: Held::Inline,
+            choices: None,
+        })
+    }
+
+    /// A part of the kind `choice` with its list; `None` only if this crate had no kind `choice`.
+    #[must_use]
+    pub fn choice(name: PartName, count: Count, choices: Choices) -> Option<Self> {
+        Some(Self {
+            name,
+            kind: ValueKindName::basic(BasicType::Choice)?,
+            count,
+            held: Held::Inline,
+            choices: Some(choices),
+        })
+    }
+
+    /// A part whose record holds the id of another record.
+    ///
+    /// # Errors
+    /// `NotInList`: the kind is neither `reference` nor a whole.
+    pub fn referred(
+        name: PartName,
+        kind: ValueKindName,
+        count: Count,
+    ) -> Result<Self, TypeProblem> {
+        if kind
+            .as_basic()
+            .is_some_and(|basic| basic != BasicType::Reference)
+        {
+            return Err(TypeProblem::NotInList);
         }
+        Ok(Self {
+            name,
+            kind,
+            count,
+            held: Held::Referred,
+            choices: None,
+        })
+    }
+
+    /// The name, unique in its whole.
+    #[must_use]
+    pub fn name(&self) -> &PartName {
+        &self.name
+    }
+
+    /// The kind of each value.
+    #[must_use]
+    pub fn kind(&self) -> &ValueKindName {
+        &self.kind
+    }
+
+    /// How many values.
+    #[must_use]
+    pub fn count(&self) -> Count {
+        self.count
+    }
+
+    /// Stored here or referred to.
+    #[must_use]
+    pub fn held(&self) -> Held {
+        self.held
+    }
+
+    /// The list of a `choice`.
+    #[must_use]
+    pub fn choices(&self) -> Option<&Choices> {
+        self.choices.as_ref()
+    }
+
+    /// Check one written value of this part (how many there are is [`Self::count`]).
+    ///
+    /// # Errors
+    /// The first rule the text breaks: of the id for a referred part, of the basic type (with the part's list) for an
+    /// inline leaf; `NotALeaf` for an inline whole.
+    pub fn check(&self, written: &Written) -> Result<Canonical, TypeProblem> {
+        let rule_of = match self.held {
+            Held::Referred => Some(BasicType::Reference),
+            Held::Inline => self.kind.as_basic(),
+        };
+        let list = self.choices.as_ref().map_or(&[][..], Choices::as_slice);
+        rule_of
+            .and_then(BasicKind::of)
+            .ok_or(TypeProblem::NotALeaf)?
+            .check_with(written, list)
     }
 }

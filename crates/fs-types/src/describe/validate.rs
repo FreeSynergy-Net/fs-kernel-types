@@ -6,6 +6,8 @@
 use std::collections::BTreeSet;
 
 use crate::types_capnp::{BasicType, CommandKind};
+use crate::value_kind::PART_NAME_MAX;
+use crate::{CheckedName, KIND_NAME_MAX, StandardName, TypeProblem};
 
 use super::{DescriptionProblem as P, FieldDescription, TypeDescription};
 
@@ -87,6 +89,9 @@ fn fields_ok(fields: &[FieldDescription], scope: &str, mode: Mode) -> Result<(),
                 return Err(P::TargetOnNonReference(at));
             }
             name_ok(&f.target, upper_camel)?;
+            if f.target.len() > KIND_NAME_MAX {
+                return Err(P::BadName(f.target.clone()));
+            }
         }
     }
     Ok(())
@@ -110,8 +115,17 @@ impl TypeDescription {
         if self.program.is_empty() {
             return Err(P::EmptyProgram);
         }
+        match StandardName::parse(&self.standard) {
+            Ok(_) => {}
+            Err(TypeProblem::Empty) => return Err(P::NoStandard(self.name.clone())),
+            Err(_) => return Err(P::BadStandard(self.name.clone())),
+        }
         label_ok(&self.label)?;
         fields_ok(&self.fields, &self.name, mode)?;
+        // The fields of a type are the parts of its value kind; inputs and results of a command are not.
+        if let Some(f) = self.fields.iter().find(|f| f.name.len() > PART_NAME_MAX) {
+            return Err(P::NameTooLong(format!("{}.{}", self.name, f.name)));
+        }
         let mut seen = BTreeSet::new();
         for c in &self.commands {
             name_ok(&c.name, lower_camel)?;

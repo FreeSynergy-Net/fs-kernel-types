@@ -2,6 +2,7 @@
 //!
 //! Pattern: Value Object under a Layer Supertype ([`CheckedName`]).
 
+use crate::value::bad_char;
 use crate::{CheckedName, TypeProblem};
 
 /// The longest name of a standard, in bytes.
@@ -16,7 +17,18 @@ pub struct StandardName {
 
 impl CheckedName for StandardName {
     fn parse(text: &str) -> Result<Self, TypeProblem> {
-        todo!("CV-1 body, after the trait review: {text}")
+        if text.trim().is_empty() {
+            return Err(TypeProblem::Empty);
+        }
+        if text.len() > STANDARD_NAME_MAX {
+            return Err(TypeProblem::TooLong);
+        }
+        if text.chars().any(bad_char) {
+            return Err(TypeProblem::Character);
+        }
+        Ok(Self {
+            name: text.to_owned(),
+        })
     }
 
     fn as_str(&self) -> &str {

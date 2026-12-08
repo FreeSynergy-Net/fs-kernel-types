@@ -1,10 +1,10 @@
 //! Every value kind by its name.
 //!
-//! Pattern: Registry - the existing [`TypeRegistry`] answers for the wholes, [`BasicKind`](super::BasicKind) for the
-//! leaves; there is no second registry.
+//! Pattern: Registry - the existing [`TypeRegistry`] answers for the wholes, [`BasicKind`] for the leaves; there is no
+//! second registry.
 
-use super::{ValueKind, ValueKindName};
-use crate::TypeRegistry;
+use super::{BasicKind, ValueKind, ValueKindName};
+use crate::{CheckedName, TypeRegistry};
 
 /// Pattern: Registry - every value kind by its name: the leaves of the basic types and the wholes the type descriptions
 /// declare. A name it does not know answers `None`, never a crash.
@@ -17,6 +17,11 @@ pub trait ValueKinds: Send + Sync {
 
 impl ValueKinds for TypeRegistry {
     fn find(&self, name: &ValueKindName) -> Option<&dyn ValueKind> {
-        todo!("CV-1 body, after the trait review: {name}")
+        match name.as_basic() {
+            Some(basic) => BasicKind::of(basic).map(|leaf| leaf as &dyn ValueKind),
+            None => self
+                .whole(name.as_str())
+                .map(|whole| whole as &dyn ValueKind),
+        }
     }
 }

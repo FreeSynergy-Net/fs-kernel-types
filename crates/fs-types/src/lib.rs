@@ -138,8 +138,8 @@ pub use types_capnp::BasicType;
 pub use unit::{CurrencyCode, EceCode, UnitRef};
 pub use value::BasicValue;
 pub use value_kind::{
-    BasicKind, Canonical, Count, Held, Part, PartName, StandardName, ValueKind, ValueKindName,
-    ValueKinds, Written,
+    BasicKind, Canonical, Choices, Count, Held, Part, PartName, StandardName, ValueKind,
+    ValueKindName, ValueKinds, WholeKind, Written,
 };
 pub use values::{ContactValue, EmailAddress, PhoneNumber, ValueProblem};
 pub use verb::ActivityKind;

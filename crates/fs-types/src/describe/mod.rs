@@ -23,3 +23,4 @@ pub use field::FieldDescription;
 pub use problem::DescriptionProblem;
 pub use registry::TypeRegistry;
 pub use type_description::TypeDescription;
+pub(crate) use validate::label_key;

@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## 0.1.5
+
+- New module `value_kind` (cut CV-1): the basic types and the type descriptions behind ONE trait. `ValueKind` (name, standard, parts, `check` of a leaf), `BasicKind` (the leaf, over the existing `Rule`s), `WholeKind::of(&TypeDescription)`, `Part` (checks its own values), `Held`, `Count`, `Choices`, `ValueKindName`, `PartName`, `StandardName`, `Written`, `Canonical`, the registry trait `ValueKinds` (answered by `TypeRegistry`); behind the feature `conformance` the checks `check_value_kind` and `check_value_kinds`. `BasicType::ALL`, `word`, `from_word` (the words are read from the schema). New `TypeProblem::NotALeaf`. Additive API. Tighter admission: `TypeDescription::validate` and the `TypeRegistry` now refuse a type without a standard (`DescriptionProblem::NoStandard`, `BadStandard`), a field name of a type longer than 64 bytes (`NameTooLong`) and a reference target longer than 64 bytes (`BadName`); no module in the family writes such a description. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5, worker): neues Modul `value_kind`: Grundtypen und Typbeschreibungen hinter EINEM trait (`ValueKind`, `BasicKind`, `WholeKind`, `Part`, `ValueKindName`, `ValueKinds`; Feature `conformance`: die Pruefungen). `BasicType::ALL`, `word`, `from_word` (Woerter aus dem Schema). Strenger: eine Typbeschreibung ohne Standard, mit einem Feldnamen oder Verweisziel ueber 64 Bytes wird nicht mehr angenommen.
+
 ## 0.1.4
 
 - `contract_name`: two more checked names, `KindKey` (moved from `fs-kernel-formats`: the key of a kind, lower case, at most `KIND_KEY_MAX` = 64 bytes; read with `parse`, which says why, instead of `new`) and `CommandKey` (at most `COMMAND_KEY_MAX` = 128 bytes; `of(kind, word)`, `word_of(kind)`, found in a map or set by `&str`). Additive only. Written with AI help (Claude Sonnet 5.5, worker).

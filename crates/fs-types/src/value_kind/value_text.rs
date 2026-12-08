@@ -31,10 +31,9 @@ pub struct Canonical {
 }
 
 impl Canonical {
-    /// For the implementor of [`ValueKind::check`](super::ValueKind::check): the text its rules gave back. The type does
-    /// not prove that itself; the conformance check does.
-    #[must_use]
-    pub fn of_checked(text: String) -> Self {
+    /// The text the rules of a basic type gave back. Only this crate mints one: an outside leaf arrives as a
+    /// [`BasicValue`](crate::BasicValue) behind its [`Rule`](crate::Rule), not as a second source of canonicals.
+    pub(crate) fn of_checked(text: String) -> Self {
         Self { text }
     }
 

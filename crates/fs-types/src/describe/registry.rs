@@ -8,11 +8,14 @@ use std::collections::BTreeMap;
 
 use super::validate::Mode;
 use super::{DescribesType, DescriptionProblem, TypeDescription};
+use crate::WholeKind;
 
 /// Descriptions by type name, in name order.
 #[derive(Clone, Debug, Default)]
 pub struct TypeRegistry {
     types: BTreeMap<String, TypeDescription>,
+    /// The value kind of each description, under the same name.
+    wholes: BTreeMap<String, WholeKind>,
 }
 
 impl TypeRegistry {
@@ -56,6 +59,10 @@ impl TypeRegistry {
         if self.types.contains_key(&description.name) {
             return Err(DescriptionProblem::TypeExists(description.name));
         }
+        // `validate_in` has refused what has no whole kind; should the two ever differ, refuse here too.
+        let whole = WholeKind::of(&description)
+            .map_err(|_| DescriptionProblem::BadName(description.name.clone()))?;
+        self.wholes.insert(description.name.clone(), whole);
         self.types.insert(description.name.clone(), description);
         Ok(self)
     }
@@ -64,6 +71,11 @@ impl TypeRegistry {
     #[must_use]
     pub fn get(&self, name: &str) -> Option<&TypeDescription> {
         self.types.get(name)
+    }
+
+    /// The value kind of a type.
+    pub(crate) fn whole(&self, name: &str) -> Option<&WholeKind> {
+        self.wholes.get(name)
     }
 
     /// All descriptions in name order.

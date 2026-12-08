@@ -11,6 +11,12 @@ pub enum DescriptionProblem {
     EmptyName,
     /// A name that is not lower camel case (fields, commands) or upper camel case (types).
     BadName(String),
+    /// The type names no standard it follows.
+    NoStandard(String),
+    /// The standard of the type is not one line of at most [`STANDARD_NAME_MAX`](crate::value_kind::STANDARD_NAME_MAX) bytes.
+    BadStandard(String),
+    /// A field name longer than [`PART_NAME_MAX`](crate::value_kind::PART_NAME_MAX) bytes.
+    NameTooLong(String),
     /// The type names no owner program.
     EmptyProgram,
     /// A label that is empty or not a translation key (`a.b-c`, lower case).
@@ -43,6 +49,9 @@ impl DescriptionProblem {
         match self {
             Self::EmptyName => "empty-name",
             Self::BadName(_) => "bad-name",
+            Self::NoStandard(_) => "no-standard",
+            Self::BadStandard(_) => "bad-standard",
+            Self::NameTooLong(_) => "name-too-long",
             Self::EmptyProgram => "empty-program",
             Self::BadLabel(_) => "bad-label",
             Self::Duplicate(_) => "duplicate",
@@ -62,7 +71,10 @@ impl std::fmt::Display for DescriptionProblem {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::EmptyName | Self::EmptyProgram => write!(f, "{}", self.code()),
-            Self::BadName(n)
+            Self::NoStandard(n)
+            | Self::BadStandard(n)
+            | Self::NameTooLong(n)
+            | Self::BadName(n)
             | Self::BadLabel(n)
             | Self::Duplicate(n)
             | Self::NoChoices(n)

@@ -6,30 +6,19 @@ use super::{Canonical, Part, StandardName, ValueKindName, Written};
 use crate::TypeProblem;
 
 /// Pattern: Composite - a kind of value. A leaf is one basic type and checks itself through its `Rule`; a whole is a
-/// type description whose parts are again value kinds. Tell, don't ask: the kind checks a value.
-///
-/// `name`, `standard` and `parts` can fail because the fields of a `TypeDescription` are plain text until fs-types 0.2;
-/// for a leaf and for a description a `TypeRegistry` admitted with a standard they do not.
+/// type description whose parts are again value kinds ([`WholeKind`](super::WholeKind)). Tell, don't ask: the kind
+/// checks a value. What a kind says about itself was parsed when it was built, so reading it cannot fail.
 ///
 /// Its conformance check: `value_kind::check_value_kind` (feature `conformance`).
 pub trait ValueKind: Send + Sync {
     /// The name of the kind.
-    ///
-    /// # Errors
-    /// The text is no [`ValueKindName`].
-    fn name(&self) -> Result<ValueKindName, TypeProblem>;
+    fn name(&self) -> &ValueKindName;
 
     /// The standard it follows: what the kind IS a kind of.
-    ///
-    /// # Errors
-    /// No standard is written, or the text is no [`StandardName`].
-    fn standard(&self) -> Result<StandardName, TypeProblem>;
+    fn standard(&self) -> &StandardName;
 
     /// The parts in order; empty for a leaf.
-    ///
-    /// # Errors
-    /// A part has a name or a target that is no name.
-    fn parts(&self) -> Result<Vec<Part>, TypeProblem>;
+    fn parts(&self) -> &[Part];
 
     /// Check one written value of a LEAF and give its canonical form.
     ///
