@@ -25,22 +25,32 @@ impl CommandKey {
     /// # Errors
     /// What [`CheckedName::parse`] refuses in the joined text (a bad `word`, or too long together).
     pub fn of(kind: &KindKey, word: &str) -> Result<Self, TypeProblem> {
-        let _ = (kind, word);
-        todo!("0.7.0 #1 package 2: bodies after the interface review")
+        Self::parse(&format!("{kind}.{word}"))
     }
 
     /// The word of this key for the kind `kind`; `None` when the key does not start with `<kind>.`.
     #[must_use]
     pub fn word_of(&self, kind: &KindKey) -> Option<&str> {
-        let _ = kind;
-        todo!("0.7.0 #1 package 2: bodies after the interface review")
+        self.key.strip_prefix(kind.as_str())?.strip_prefix('.')
     }
 }
 
 impl CheckedName for CommandKey {
     fn parse(text: &str) -> Result<Self, TypeProblem> {
-        let _ = text;
-        todo!("0.7.0 #1 package 2: bodies after the interface review")
+        let Some(first) = text.bytes().next() else {
+            return Err(TypeProblem::Empty);
+        };
+        if text.len() > COMMAND_KEY_MAX {
+            return Err(TypeProblem::TooLong);
+        }
+        let inside = |b: u8| matches!(b, b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_');
+        let part = |p: &str| !p.is_empty() && p.bytes().all(inside);
+        if !first.is_ascii_lowercase() || !text.contains('.') || !text.split('.').all(part) {
+            return Err(TypeProblem::Character);
+        }
+        Ok(Self {
+            key: text.to_owned(),
+        })
     }
 
     fn as_str(&self) -> &str {

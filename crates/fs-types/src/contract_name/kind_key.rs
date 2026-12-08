@@ -19,8 +19,19 @@ pub struct KindKey {
 
 impl CheckedName for KindKey {
     fn parse(text: &str) -> Result<Self, TypeProblem> {
-        let _ = text;
-        todo!("0.7.0 #1 package 2: bodies after the interface review")
+        let Some(first) = text.bytes().next() else {
+            return Err(TypeProblem::Empty);
+        };
+        if text.len() > KIND_KEY_MAX {
+            return Err(TypeProblem::TooLong);
+        }
+        let inside = |b: u8| matches!(b, b'a'..=b'z' | b'0'..=b'9' | b'.' | b'-' | b'_');
+        if !first.is_ascii_lowercase() || !text.bytes().all(inside) {
+            return Err(TypeProblem::Character);
+        }
+        Ok(Self {
+            key: text.to_owned(),
+        })
     }
 
     fn as_str(&self) -> &str {

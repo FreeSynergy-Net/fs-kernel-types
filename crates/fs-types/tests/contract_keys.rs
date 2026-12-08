@@ -1,14 +1,201 @@
-//! Test cases of `KindKey` and `CommandKey` (0.7.0 #1 package 2). Interface only: the list, the bodies follow.
+//! `KindKey` and `CommandKey`: their forms, the one join of a kind and a word, and the lookup by text.
 //!
-//! Pattern: Specification (the shared `check_name`, feature `conformance`, plus the cases of the two joins).
-//!
-//! 1. `KindKey` kit: good `task`, `note.document`, `a-b_c.1`, 64 bytes; bad empty, `Task`, `1note`, `.note`,
-//!    `note document`, `nöte` (all `Character`), 65 bytes (`TooLong`).
-//! 2. `CommandKey` kit: good `person.update`, `planning.column.create`, `a.b`, 128 bytes; bad empty, `person`,
-//!    `.update`, `person.`, `person..update`, `Person.update`, `person.*`, `person update`, `1a.b` (`Character`),
-//!    129 bytes (`TooLong`).
-//! 3. `CommandKey::of(task, "create")` is `task.create`; `of(task, "member.add")` is `task.member.add`.
-//! 4. `of` refuses an empty word, a word with a leading or trailing dot, an upper-case word, and a too long join.
-//! 5. `word_of`: `task.create` for `task` is `create`; for `tas` and `board` it is `None`; `note.document.create` for
-//!    `note` is `document.create` and for `note.document` is `create`.
-//! 6. `BTreeMap<CommandKey, _>` and `HashSet<CommandKey>` are found by `&str`; a malformed text is not found.
+//! Pattern: Specification (one case per promise of a signature; with the feature `conformance` also the shared `check_name`).
+
+use std::collections::{BTreeMap, HashSet};
+
+use fs_types::TypeProblem;
+use fs_types::contract_name::{COMMAND_KEY_MAX, CheckedName, CommandKey, KIND_KEY_MAX, KindKey};
+
+const GOOD_KINDS: [&str; 6] = ["task", "note.document", "a-b_c.1", "a", "z9", "a."];
+
+const BAD_KINDS: [&str; 14] = [
+    "Task",
+    "tasK",
+    "1note",
+    ".note",
+    "-a",
+    "_a",
+    "note document",
+    "nöte",
+    "a/b",
+    "a*",
+    "a:b",
+    " task",
+    "task ",
+    "a\n",
+];
+
+const GOOD_KEYS: [&str; 5] = [
+    "person.update",
+    "planning.column.create",
+    "a.b",
+    "a-1_b.2",
+    "x.9",
+];
+
+const BAD_KEYS: [&str; 19] = [
+    "person",
+    ".update",
+    "person.",
+    "person..update",
+    "Person.update",
+    "person.Update",
+    "person.*",
+    "person update",
+    "person. update",
+    "1a.b",
+    "-a.b",
+    "_a.b",
+    "a/b.c",
+    "a:b.c",
+    "pérson.get",
+    " a.b",
+    "a.b ",
+    "a.b\n",
+    "a.b\0",
+];
+
+fn longest_kind() -> String {
+    "a".repeat(KIND_KEY_MAX)
+}
+
+fn longest_key() -> String {
+    format!("a.{}", "b".repeat(COMMAND_KEY_MAX - 2))
+}
+
+fn kind(text: &str) -> KindKey {
+    KindKey::parse(text).unwrap()
+}
+
+fn key(text: &str) -> CommandKey {
+    CommandKey::parse(text).unwrap()
+}
+
+#[test]
+fn a_kind_key_keeps_a_good_key_and_refuses_the_rest() {
+    assert_eq!(KIND_KEY_MAX, 64);
+    for text in GOOD_KINDS.into_iter().chain([longest_kind().as_str()]) {
+        assert_eq!(kind(text).as_str(), text);
+        assert_eq!(kind(text).to_string(), text);
+    }
+    assert_eq!(KindKey::parse(""), Err(TypeProblem::Empty));
+    assert_eq!(
+        KindKey::parse(&format!("{}a", longest_kind())),
+        Err(TypeProblem::TooLong)
+    );
+    for text in BAD_KINDS {
+        assert_eq!(
+            KindKey::parse(text),
+            Err(TypeProblem::Character),
+            "{text:?}"
+        );
+    }
+}
+
+#[test]
+fn a_command_key_keeps_a_good_key_and_refuses_the_rest() {
+    assert_eq!(COMMAND_KEY_MAX, 128);
+    for text in GOOD_KEYS.into_iter().chain([longest_key().as_str()]) {
+        assert_eq!(key(text).as_str(), text);
+        assert_eq!(key(text).to_string(), text);
+    }
+    assert_eq!(CommandKey::parse(""), Err(TypeProblem::Empty));
+    assert_eq!(
+        CommandKey::parse(&format!("{}b", longest_key())),
+        Err(TypeProblem::TooLong)
+    );
+    for text in BAD_KEYS {
+        assert_eq!(
+            CommandKey::parse(text),
+            Err(TypeProblem::Character),
+            "{text:?}"
+        );
+    }
+}
+
+#[test]
+fn of_joins_a_kind_and_a_word() {
+    let task = kind("task");
+    assert_eq!(
+        CommandKey::of(&task, "create").unwrap().as_str(),
+        "task.create"
+    );
+    assert_eq!(
+        CommandKey::of(&task, "member.add").unwrap().as_str(),
+        "task.member.add"
+    );
+}
+
+#[test]
+fn of_refuses_what_makes_no_key() {
+    let task = kind("task");
+    for word in ["", ".create", "create.", "Create", "a b", "*"] {
+        assert_eq!(
+            CommandKey::of(&task, word),
+            Err(TypeProblem::Character),
+            "{word:?}"
+        );
+    }
+    let fits = "b".repeat(COMMAND_KEY_MAX - "task.".len());
+    assert!(CommandKey::of(&task, &fits).is_ok());
+    assert_eq!(
+        CommandKey::of(&task, &format!("{fits}b")),
+        Err(TypeProblem::TooLong)
+    );
+    // A kind key may end in a dot; the join then has an empty part.
+    assert_eq!(
+        CommandKey::of(&kind("a."), "b"),
+        Err(TypeProblem::Character)
+    );
+}
+
+#[test]
+fn word_of_answers_only_for_the_kind_the_key_starts_with() {
+    assert_eq!(key("task.create").word_of(&kind("task")), Some("create"));
+    assert_eq!(key("task.create").word_of(&kind("tas")), None);
+    assert_eq!(key("task.create").word_of(&kind("board")), None);
+    assert_eq!(key("task.create").word_of(&kind("task.create")), None);
+    let long = key("note.document.create");
+    assert_eq!(long.word_of(&kind("note")), Some("document.create"));
+    assert_eq!(long.word_of(&kind("note.document")), Some("create"));
+}
+
+#[test]
+fn a_map_and_a_set_of_keys_are_asked_with_text() {
+    let map = BTreeMap::from([(key("task.create"), 1), (key("task.get"), 2)]);
+    let set = HashSet::from([key("task.create")]);
+    assert_eq!(map.get("task.get"), Some(&2));
+    assert!(set.contains("task.create"));
+    for text in ["task.delete", "Task.create", "task", "", "task.create "] {
+        assert_eq!(map.get(text), None, "{text:?}");
+        assert!(!set.contains(text), "{text:?}");
+    }
+}
+
+#[cfg(feature = "conformance")]
+#[test]
+fn both_keys_pass_the_check_of_checked_names() {
+    use fs_types::contract_name::check_name;
+
+    let long = (longest_kind(), longest_key());
+    let longer = (format!("{}a", long.0), format!("{}b", long.1));
+
+    let mut good = GOOD_KINDS.to_vec();
+    good.push(&long.0);
+    let mut bad: Vec<(&str, TypeProblem)> = BAD_KINDS
+        .iter()
+        .map(|t| (*t, TypeProblem::Character))
+        .collect();
+    bad.push((&longer.0, TypeProblem::TooLong));
+    assert_eq!(check_name::<KindKey>(&good, &bad), []);
+
+    let mut good = GOOD_KEYS.to_vec();
+    good.push(&long.1);
+    let mut bad: Vec<(&str, TypeProblem)> = BAD_KEYS
+        .iter()
+        .map(|t| (*t, TypeProblem::Character))
+        .collect();
+    bad.push((&longer.1, TypeProblem::TooLong));
+    assert_eq!(check_name::<CommandKey>(&good, &bad), []);
+}
