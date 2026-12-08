@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## 0.1.6
+
+- Text objects (cut text objects, TX-0 and TX-1). New module `variants`: the trait `Variants` (one thing with all its variants inside, told the `Surroundings`, answering `Shown` with `Used::Exact`, `Fallback`, `Untagged` or `Missing`), `Axis`, `Chain`/`LanguageChain` (RFC 4647 Lookup), `ObjectName` (a `CheckedName`), `Namespace`, `NameProblem`, `CommonSet`, `CommonSets`, `Ref`, `Lookup`, `Override` (needs a `Reason`), `Coverage`, `Required`. The text kind: `Translated<V>`, `Line`, `Prose` (moved here from `fs-kernel-catalogs`) with `show`, `covers`, `untagged`; `pick` is deprecated; `TextObject` (a named text). Behind the feature `conformance` the check `kit::variants::run`. New dependency `strsim`. Additive only. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5, worker): Textobjekte: ein Text traegt alle Sprachen und sagt beim Zeigen, was er gewaehlt hat (genau, Ersatzsprache, ohne Sprache, fehlt). Neue Basis `variants` (Trait `Variants`, Namen, gemeinsame Saetze, Abweichung nur mit Grund), `Translated` aus `fs-kernel-catalogs` hierher, `pick` veraltet. Nur additiv.
+
 ## 0.1.5
 
 - New module `value_kind` (cut CV-1): the basic types and the type descriptions behind ONE trait. `ValueKind` (name, standard, parts, `check` of a leaf), `BasicKind` (the leaf, over the existing `Rule`s), `WholeKind::of(&TypeDescription)`, `Part` (checks its own values), `Held`, `Count`, `Choices`, `ValueKindName`, `PartName`, `StandardName`, `Written`, `Canonical`, the registry trait `ValueKinds` (answered by `TypeRegistry`); behind the feature `conformance` the checks `check_value_kind` and `check_value_kinds`. `BasicType::ALL`, `word`, `from_word` (the words are read from the schema). New `TypeProblem::NotALeaf`. Additive API. Tighter admission: `TypeDescription::validate` and the `TypeRegistry` now refuse a type without a standard (`DescriptionProblem::NoStandard`, `BadStandard`), a field name of a type longer than 64 bytes (`NameTooLong`) and a reference target longer than 64 bytes (`BadName`); no module in the family writes such a description. Written with AI help (Claude Sonnet 5.5, worker).

@@ -27,6 +27,9 @@
 //!
 //! * Kits (ADR 0098): [`kit`] ([`kit::Kit`], [`kit::KitField`], the kits `PERSON_REF`, `WALL_TIME`, `MEASURE`).
 //!
+//! * Text objects: [`variants`] ([`Variants`], one thing with all its variants inside) and its first kind, a text with all
+//!   its languages ([`Translated`], [`TextObject`]); feature `conformance`: the check `kit::variants::run`.
+//!
 //! * Interface name and version (`name@x.y.z`, `name@<req>`; `semver` reads the numbers): [`interface`].
 //! * Contact values: [`values`] ([`EmailAddress`], [`PhoneNumber`], [`ValueProblem`], trait [`ContactValue`]), valid on construction.
 //! * Failures as codes (first change after `v0.0.1`): [`coded`] ([`coded::ErrorCode`], [`coded::Coded`], [`coded::Code`], [`coded::Param`]); a code with typed parameters, never a sentence (ADR 0057).
@@ -85,12 +88,15 @@ mod rule;
 mod secret;
 mod secret_id;
 mod text;
+mod text_object;
 mod time_of_day;
 mod time_spec;
 mod time_zone;
+mod translated;
 mod unit;
 mod value;
 pub mod value_kind;
+pub mod variants;
 mod verb;
 
 pub use address::Address;
@@ -131,9 +137,11 @@ pub use rule::{BasicRules, Rule};
 pub use secret::Secret;
 pub use secret_id::SecretId;
 pub use text::{MultilineText, Text};
+pub use text_object::TextObject;
 pub use time_of_day::Time;
 pub use time_spec::{TimeSpan, TimeSpec};
 pub use time_zone::TimeZoneName;
+pub use translated::{Line, Prose, Translated};
 pub use types_capnp::BasicType;
 pub use unit::{CurrencyCode, EceCode, UnitRef};
 pub use value::BasicValue;
@@ -142,4 +150,9 @@ pub use value_kind::{
     ValueKindName, ValueKinds, WholeKind, Written,
 };
 pub use values::{ContactValue, EmailAddress, PhoneNumber, ValueProblem};
+pub use variants::{
+    AlreadyNamed, Axis, Chain, CommonSet, CommonSets, Coverage, Fallback, LanguageChain, Lookup,
+    NameProblem, Namespace, ObjectName, Override, Reason, Ref, Required, Shown, Surroundings, Used,
+    Variants,
+};
 pub use verb::ActivityKind;
