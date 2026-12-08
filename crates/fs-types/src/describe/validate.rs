@@ -103,6 +103,10 @@ impl TypeDescription {
 
     pub(crate) fn validate_in(&self, mode: Mode) -> Result<(), P> {
         name_ok(&self.name, upper_camel)?;
+        // The name of a type is the name of a kind of object: what is no `KindName` cannot be routed or asked about.
+        if self.kind_name().is_err() {
+            return Err(P::BadName(self.name.clone()));
+        }
         if self.program.is_empty() {
             return Err(P::EmptyProgram);
         }

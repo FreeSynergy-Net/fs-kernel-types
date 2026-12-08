@@ -2,8 +2,10 @@
 
 Version = tag.
 
-## Unreleased
+## 0.1.3
 
+- New module `contract_name`: `CheckedName` (base of every checked name of a contract: `parse` -> `TypeProblem`, `as_str`), `KindName` (the name of a kind of object: 1 to `KIND_NAME_MAX` = 64 bytes of ASCII letters, digits, `-`, `_`, `.`, the first a letter; case counts, no trimming), `TypeDescription::kind_name()`; behind the new feature `conformance` the check `check_name` with `NameFault`. `TypeDescription::validate` and the `TypeRegistry` now refuse a type name that is no `KindName` (in practice: longer than 64 bytes; `DescriptionProblem::BadName`). The field `TypeDescription.name` stays `String` (card: `KindName` at 0.2). Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5, worker): neues Modul `contract_name`: `CheckedName` (Basis jedes geprueften Namens eines Vertrags), `KindName` (Name einer Objektart: 1 bis 64 Bytes ASCII-Buchstaben, Ziffern, `-`, `_`, `.`, zuerst ein Buchstabe), `TypeDescription::kind_name()`; hinter dem neuen Feature `conformance` die Pruefung `check_name`. Die `TypeRegistry` lehnt jetzt einen Typnamen ab, der kein `KindName` ist (praktisch: laenger als 64 Bytes). Das Feld `TypeDescription.name` bleibt `String`.
 - New `PersonArt::from_word`, the reverse of `PersonArt::word`: `None` for any word outside `PERSON_ART_WORDS`. Additive only. Written with AI help (Claude Sonnet 5.5, worker).
 - Auf Deutsch: Neu `PersonArt::from_word`, der Rueckweg zu `PersonArt::word`; jedes andere Wort liefert `None`. Nur additiv. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
 - `ObjectId` is the one object id of the family (finding F-10): new `ObjectId::from_uuid` (`UUIDv7` only), `as_uuid`, `Display`, `FromStr`; feature `serde` (the form of `uuid::Uuid`, so what `fs-object-model` stored reads unchanged) and feature `v7` (`ObjectId::new`; no `Default` on purpose). New `ActivityKind`: the 16 `ActivityStreams` 2.0 activity words, moved from `fs-objects` with `as_str`, `FromStr` (an unknown word is `NotInList`, never another word), `changes_state` and `ALL`. Additive only. Written with the help of Claude (Anthropic).

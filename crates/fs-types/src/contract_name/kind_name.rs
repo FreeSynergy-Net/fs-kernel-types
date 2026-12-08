@@ -1,0 +1,57 @@
+//! The name of a kind of object.
+//!
+//! Pattern: Value Object - the name of a kind, checked once. It is what a link routes by and what rights are asked about.
+//! It is the name of the [`TypeDescription`](crate::TypeDescription) (`Person`; `object` in `commands.json`), NOT the first part
+//! of a command key (`person` of `person.update`): that one belongs to the command key.
+
+use super::CheckedName;
+use crate::{TypeDescription, TypeProblem};
+
+/// The longest name of a kind, in bytes.
+pub const KIND_NAME_MAX: usize = 64;
+
+/// Pattern: Value Object - the name of a kind (`Person`, `Task`): 1 to [`KIND_NAME_MAX`] bytes of ASCII letters, digits, `-`, `_`,
+/// `.`, the first a letter. Case counts. No `Default`: there is no empty kind.
+#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct KindName {
+    name: String,
+}
+
+impl CheckedName for KindName {
+    fn parse(text: &str) -> Result<Self, TypeProblem> {
+        let Some(first) = text.bytes().next() else {
+            return Err(TypeProblem::Empty);
+        };
+        if text.len() > KIND_NAME_MAX {
+            return Err(TypeProblem::TooLong);
+        }
+        let inside = |b: u8| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.');
+        if !first.is_ascii_alphabetic() || !text.bytes().all(inside) {
+            return Err(TypeProblem::Character);
+        }
+        Ok(Self {
+            name: text.to_owned(),
+        })
+    }
+
+    fn as_str(&self) -> &str {
+        &self.name
+    }
+}
+
+impl std::fmt::Display for KindName {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.name)
+    }
+}
+
+impl TypeDescription {
+    /// The name of this type as the name of a kind of object. A description a [`TypeRegistry`](crate::TypeRegistry) admitted
+    /// always has one.
+    ///
+    /// # Errors
+    /// What [`KindName`] refuses (the field `name` is plain text until fs-types 0.2).
+    pub fn kind_name(&self) -> Result<KindName, TypeProblem> {
+        KindName::parse(&self.name)
+    }
+}
