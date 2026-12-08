@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## 0.1.4
+
+- `contract_name`: two more checked names, `KindKey` (moved from `fs-kernel-formats`: the key of a kind, lower case, at most `KIND_KEY_MAX` = 64 bytes; read with `parse`, which says why, instead of `new`) and `CommandKey` (at most `COMMAND_KEY_MAX` = 128 bytes; `of(kind, word)`, `word_of(kind)`, found in a map or set by `&str`). Additive only. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5, worker): zwei weitere gepruefte Namen, `KindKey` (aus `fs-kernel-formats` hierher; Schluessel einer Art) und `CommandKey` (Schluessel eines Befehls). Nur additiv.
+
 ## 0.1.3
 
 - New module `contract_name`: `CheckedName` (base of every checked name of a contract: `parse` -> `TypeProblem`, `as_str`), `KindName` (the name of a kind of object: 1 to `KIND_NAME_MAX` = 64 bytes of ASCII letters, digits, `-`, `_`, `.`, the first a letter; case counts, no trimming), `TypeDescription::kind_name()`; behind the new feature `conformance` the check `check_name` with `NameFault`. `TypeDescription::validate` and the `TypeRegistry` now refuse a type name that is no `KindName` (in practice: longer than 64 bytes; `DescriptionProblem::BadName`). The field `TypeDescription.name` stays `String` (card: `KindName` at 0.2). Written with AI help (Claude Sonnet 5.5, worker).

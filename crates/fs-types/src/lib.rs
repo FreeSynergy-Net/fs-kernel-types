@@ -21,7 +21,7 @@
 //! * Activity words (unreleased): [`ActivityKind`], the `ActivityStreams` 2.0 activity types; [`ObjectId`] is the one
 //!   object id (features `serde`, `v7`).
 //!
-//! * Names of a contract: [`contract_name`] ([`CheckedName`], [`KindName`]; feature `conformance`: its check `check_name`).
+//! * Names of a contract: [`contract_name`] ([`CheckedName`], [`KindName`], [`KindKey`], [`CommandKey`]; feature `conformance`: its check `check_name`).
 //!
 //! * Kits (ADR 0098): [`kit`] ([`kit::Kit`], [`kit::KitField`], the kits `PERSON_REF`, `WALL_TIME`, `MEASURE`).
 //!
@@ -93,7 +93,9 @@ mod verb;
 pub use address::Address;
 pub use choice::Choice;
 pub use color::Color;
-pub use contract_name::{CheckedName, KIND_NAME_MAX, KindName};
+pub use contract_name::{
+    COMMAND_KEY_MAX, CheckedName, CommandKey, KIND_KEY_MAX, KIND_NAME_MAX, KindKey, KindName,
+};
 pub use datetime::{Date, DateTime};
 pub use decimal::Decimal;
 pub use decimal_math::Rounding;
