@@ -3,9 +3,9 @@
 //! Pattern: Value Object - the contract key of a command, checked once, and the ONE place that joins a kind and a word
 //! into it. There is no way to take a key apart into kind and word: both may hold dots (`note.document` + `create` and
 //! `note` + `document.create` are the same text), so only somebody who knows the kind can ask for the word
-//! ([`CommandKey::word_of`]).
+//! ([`CommandKey::word_for`]).
 
-use super::{CheckedName, KindKey};
+use super::{CheckedName, CommandWord, KindKey};
 use crate::TypeProblem;
 
 /// The longest key of a command, in bytes.
@@ -20,15 +20,33 @@ pub struct CommandKey {
 }
 
 impl CommandKey {
+    /// The key of the command `word` of the kind `kind`: `<kind>.<word>`.
+    ///
+    /// # Errors
+    /// `TooLong` when both together are longer than [`COMMAND_KEY_MAX`]; `Character` when `kind` ends in a dot.
+    pub fn joined(kind: &KindKey, word: &CommandWord) -> Result<Self, TypeProblem> {
+        Self::of(kind, word.as_str())
+    }
+
+    /// The word of this key for the kind `kind`; `None` when the key does not start with `<kind>.`.
+    #[must_use]
+    pub fn word_for(&self, kind: &KindKey) -> Option<CommandWord> {
+        CommandWord::parse(self.word_of(kind)?).ok()
+    }
+
     /// The key of the function `word` (`create`, `member.add`) of the kind `kind`: `<kind>.<word>`.
     ///
     /// # Errors
     /// What [`CheckedName::parse`] refuses in the joined text (a bad `word`, or too long together).
+    ///
+    /// The older form with bare text; new code uses [`CommandKey::joined`].
     pub fn of(kind: &KindKey, word: &str) -> Result<Self, TypeProblem> {
         Self::parse(&format!("{kind}.{word}"))
     }
 
     /// The word of this key for the kind `kind`; `None` when the key does not start with `<kind>.`.
+    ///
+    /// The older form with bare text; new code uses [`CommandKey::word_for`].
     #[must_use]
     pub fn word_of(&self, kind: &KindKey) -> Option<&str> {
         self.key.strip_prefix(kind.as_str())?.strip_prefix('.')

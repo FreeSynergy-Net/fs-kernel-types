@@ -1,11 +1,13 @@
 //! `KindKey` and `CommandKey`: their forms, the one join of a kind and a word, and the lookup by text.
 //!
-//! Pattern: Specification (one case per promise of a signature; with the feature `conformance` also the shared `check_name`).
+//! Pattern: Specification (one case per promise of a signature; the shared `check_name` runs in `contract_keys_kit.rs`).
 
 use std::collections::{BTreeMap, HashSet};
 
 use fs_types::TypeProblem;
-use fs_types::contract_name::{COMMAND_KEY_MAX, CheckedName, CommandKey, KIND_KEY_MAX, KindKey};
+use fs_types::contract_name::{
+    COMMAND_KEY_MAX, COMMAND_WORD_MAX, CheckedName, CommandKey, CommandWord, KIND_KEY_MAX, KindKey,
+};
 
 const GOOD_KINDS: [&str; 6] = ["task", "note.document", "a-b_c.1", "a", "z9", "a."];
 
@@ -173,29 +175,35 @@ fn a_map_and_a_set_of_keys_are_asked_with_text() {
     }
 }
 
-#[cfg(feature = "conformance")]
+fn word(text: &str) -> CommandWord {
+    CommandWord::parse(text).unwrap()
+}
+
 #[test]
-fn both_keys_pass_the_check_of_checked_names() {
-    use fs_types::contract_name::check_name;
+fn joined_makes_the_same_key_as_the_text_of_the_word() {
+    let task = kind("task");
+    assert_eq!(
+        CommandKey::joined(&task, &word("member.add")),
+        Ok(key("task.member.add"))
+    );
+    let longest = word(&"b".repeat(COMMAND_WORD_MAX));
+    assert!(CommandKey::joined(&kind("a"), &longest).is_ok());
+    assert_eq!(
+        CommandKey::joined(&task, &longest),
+        Err(TypeProblem::TooLong)
+    );
+    assert_eq!(
+        CommandKey::joined(&kind("a."), &word("b")),
+        Err(TypeProblem::Character)
+    );
+}
 
-    let long = (longest_kind(), longest_key());
-    let longer = (format!("{}a", long.0), format!("{}b", long.1));
-
-    let mut good = GOOD_KINDS.to_vec();
-    good.push(&long.0);
-    let mut bad: Vec<(&str, TypeProblem)> = BAD_KINDS
-        .iter()
-        .map(|t| (*t, TypeProblem::Character))
-        .collect();
-    bad.push((&longer.0, TypeProblem::TooLong));
-    assert_eq!(check_name::<KindKey>(&good, &bad), []);
-
-    let mut good = GOOD_KEYS.to_vec();
-    good.push(&long.1);
-    let mut bad: Vec<(&str, TypeProblem)> = BAD_KEYS
-        .iter()
-        .map(|t| (*t, TypeProblem::Character))
-        .collect();
-    bad.push((&longer.1, TypeProblem::TooLong));
-    assert_eq!(check_name::<CommandKey>(&good, &bad), []);
+#[test]
+fn word_for_gives_the_word_as_an_object() {
+    let long = key("note.document.create");
+    assert_eq!(long.word_for(&kind("note")), Some(word("document.create")));
+    assert_eq!(long.word_for(&kind("note.document")), Some(word("create")));
+    assert_eq!(long.word_for(&kind("board")), None);
+    let longest = key(&longest_key());
+    assert!(longest.word_for(&kind("a")).is_some());
 }

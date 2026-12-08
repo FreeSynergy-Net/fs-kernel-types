@@ -1,12 +1,13 @@
 //! Names of a contract: text that was checked once, at the edge, and is an object from there on.
 //!
 //! Pattern: Value Object under a Layer Supertype ([`CheckedName`]) - every name of a contract (the kind of an object, the key of a
-//! kind, the key of a command, later a package name) is a kind of this one thing; only its form differs. Deviation from [`crate::BasicValue`],
+//! kind, the key and the word of a command, later a package name) is a kind of this one thing; only its form differs. Deviation from [`crate::BasicValue`],
 //! the nearest base: a `BasicValue` is a field type of `types.capnp` (it has a `BasicType`, it trims what was typed); a name of a
 //! contract is no field type and is kept exactly as written. The shape (`parse` -> [`TypeProblem`](crate::TypeProblem)) is the same.
 
 mod checked_name;
 mod command_key;
+mod command_word;
 mod kind_key;
 mod kind_name;
 #[cfg(feature = "conformance")]
@@ -14,6 +15,7 @@ mod name_rules;
 
 pub use checked_name::CheckedName;
 pub use command_key::{COMMAND_KEY_MAX, CommandKey};
+pub use command_word::{COMMAND_WORD_MAX, CommandWord};
 pub use kind_key::{KIND_KEY_MAX, KindKey};
 pub use kind_name::{KIND_NAME_MAX, KindName};
 #[cfg(feature = "conformance")]

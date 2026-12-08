@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## 0.1.6
+
+- `contract_name`: new checked name `CommandWord` (at most `COMMAND_WORD_MAX` = 126 bytes) with `CommandKey::joined(kind, word)` and `CommandKey::word_for(kind)`, which take and give the object. `of` and `word_of` stay unchanged and are not marked deprecated yet (fs-interfaces still calls `of`). The shared check `check_name` runs once per key and word in its own test file. Additive only. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5, worker): neuer gepruefter Name `CommandWord` (Wort eines Befehls) mit `CommandKey::joined` und `word_for`; `of` und `word_of` bleiben. Nur additiv.
+
 ## 0.1.5
 
 - New module `value_kind` (cut CV-1): the basic types and the type descriptions behind ONE trait. `ValueKind` (name, standard, parts, `check` of a leaf), `BasicKind` (the leaf, over the existing `Rule`s), `WholeKind::of(&TypeDescription)`, `Part` (checks its own values), `Held`, `Count`, `Choices`, `ValueKindName`, `PartName`, `StandardName`, `Written`, `Canonical`, the registry trait `ValueKinds` (answered by `TypeRegistry`); behind the feature `conformance` the checks `check_value_kind` and `check_value_kinds`. `BasicType::ALL`, `word`, `from_word` (the words are read from the schema). New `TypeProblem::NotALeaf`. Additive API. Tighter admission: `TypeDescription::validate` and the `TypeRegistry` now refuse a type without a standard (`DescriptionProblem::NoStandard`, `BadStandard`), a field name of a type longer than 64 bytes (`NameTooLong`) and a reference target longer than 64 bytes (`BadName`); no module in the family writes such a description. Written with AI help (Claude Sonnet 5.5, worker).
