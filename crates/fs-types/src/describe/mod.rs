@@ -1,5 +1,6 @@
 //! The type description a program reports for each data type it owns (ADR 0066 point 3).
 
+mod catalog_file;
 mod check;
 mod command;
 mod describes;
