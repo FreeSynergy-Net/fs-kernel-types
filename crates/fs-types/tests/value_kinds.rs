@@ -1,6 +1,6 @@
 //! Value kinds: the words of the schema, the names, the parts and what the registry answers.
 //!
-//! Pattern: Specification (one case per promise of a signature; with the feature `conformance` also the shared checks).
+//! Pattern: Specification (one case per promise of a signature; the shared checks are in `value_kinds_kit.rs`).
 
 use fs_types::value_kind::{PART_NAME_MAX, STANDARD_NAME_MAX, VALUE_KIND_NAME_MAX};
 use fs_types::{
@@ -59,8 +59,8 @@ fn every_basic_type_has_a_word_a_rule_a_name_and_a_leaf() {
         assert_eq!(leaf.name().as_whole(), None);
         assert_eq!(leaf.name().as_str(), basic.word());
         assert_eq!(&name(basic.word()), leaf.name());
-        assert!(!leaf.standard().as_str().is_empty());
-        assert!(leaf.parts().is_empty());
+        assert_ne!(leaf.standard().as_str(), "");
+        assert_eq!(leaf.parts(), []);
     }
     assert_eq!(BasicType::MultilineText.word(), "multilineText");
     assert_eq!(BasicType::Unknown.word(), "unknown");
@@ -209,113 +209,4 @@ fn part_and_standard_names_have_their_form() {
     assert!(StandardName::parse(&"a".repeat(STANDARD_NAME_MAX)).is_ok());
     assert_eq!(StandardName::parse("  "), Err(TypeProblem::Empty));
     assert_eq!(TypeProblem::NotALeaf.code(), "value-kind.not-a-leaf");
-}
-
-#[cfg(feature = "conformance")]
-mod conformance {
-    use super::*;
-    use fs_types::coded::ErrorCode;
-    use fs_types::contract_name::check_name;
-    use fs_types::value_kind::{ValueKindCode, check_value_kind, check_value_kinds};
-
-    #[test]
-    fn the_names_keep_the_rules_of_a_checked_name() {
-        let long = "a".repeat(STANDARD_NAME_MAX + 1);
-        assert_eq!(
-            check_name::<ValueKindName>(
-                &["email", "multilineText", "Person", "A1"],
-                &[
-                    ("unknown", TypeProblem::Character),
-                    ("person", TypeProblem::Character),
-                    ("A.b", TypeProblem::Character),
-                    (&long, TypeProblem::TooLong),
-                ],
-            ),
-            []
-        );
-        assert_eq!(
-            check_name::<PartName>(
-                &["a", "dueDate", "a1"],
-                &[
-                    ("A", TypeProblem::Character),
-                    ("a-b", TypeProblem::Character),
-                    (&long, TypeProblem::TooLong),
-                ],
-            ),
-            []
-        );
-        assert_eq!(
-            check_name::<StandardName>(
-                &[
-                    "RFC 9553 Card",
-                    "https://www.w3.org/TR/activitystreams-core/"
-                ],
-                &[
-                    ("a\nb", TypeProblem::Character),
-                    (&long, TypeProblem::TooLong),
-                ],
-            ),
-            []
-        );
-    }
-
-    #[test]
-    fn leaves_wholes_and_the_registry_are_green() {
-        let w = Written::new;
-        let leaf = |basic| BasicKind::of(basic).unwrap();
-        assert_eq!(
-            check_value_kind(
-                leaf(BasicType::Flag),
-                &[(w("yes"), w("true"))],
-                &[(w("maybe"), TypeProblem::BadFlag)],
-            ),
-            []
-        );
-        assert_eq!(check_value_kind(leaf(BasicType::Choice), &[], &[]), []);
-        for &basic in BasicType::ALL {
-            assert_eq!(check_value_kind(leaf(basic), &[], &[]), [], "{basic:?}");
-        }
-        let whole = WholeKind::of(&person()).unwrap();
-        assert_eq!(check_value_kind(&whole, &[], &[]), []);
-        let mut registry = TypeRegistry::new();
-        registry.add(person()).unwrap();
-        assert_eq!(
-            check_value_kinds(&registry, &[name("Person")], &[name("Location")]),
-            []
-        );
-    }
-
-    #[test]
-    fn the_checks_can_go_red() {
-        let w = Written::new;
-        let codes = |faults: Vec<fs_types::coded::Coded<ValueKindCode>>| {
-            faults.iter().map(|f| f.code()).collect::<Vec<_>>()
-        };
-        let flag = BasicKind::of(BasicType::Flag).unwrap();
-        assert_eq!(
-            codes(check_value_kind(
-                flag,
-                &[(w("yes"), w("yes"))],
-                &[(w("no"), TypeProblem::BadFlag)],
-            )),
-            [ValueKindCode::GoodRefused, ValueKindCode::BadAccepted]
-        );
-        let twice = person().field(field("email", BasicType::Email));
-        let whole = WholeKind::of(&twice).unwrap();
-        assert_eq!(
-            codes(check_value_kind(&whole, &[], &[])),
-            [ValueKindCode::PartTwice]
-        );
-        assert_eq!(
-            codes(check_value_kinds(
-                &TypeRegistry::new(),
-                &[name("Person")],
-                &[name("email")],
-            )),
-            [ValueKindCode::NotFound, ValueKindCode::UnknownFound]
-        );
-        for &code in ValueKindCode::ALL {
-            assert!(!code.as_str().is_empty());
-        }
-    }
 }
