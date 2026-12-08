@@ -2,6 +2,12 @@
 
 Version = tag.
 
+## 0.1.7
+
+- Text objects (cut text objects, TX-0 and TX-1). New module `variants`: the trait `Variants` (one thing with all its variants inside, told the `Surroundings`, answering `Shown` with `Used::Exact`, `Fallback`, `Untagged` or `Missing`), `Axis`, `Chain`/`LanguageChain` (RFC 4647 Lookup), `ObjectName` (a `CheckedName`), `Namespace`, `NameProblem`, `CommonSet`, `CommonSets`, `Ref`, `Lookup`, `Override` (needs a `Reason`), `Coverage`, `Required`. The text kind: `Translated<V>`, `Line`, `Prose` (moved here from `fs-kernel-catalogs`) with `show`, `covers`, `untagged`; `pick` is deprecated; `TextObject` (a named text). Behind the feature `conformance` the check `kit::variants::run`. New dependency `strsim`. Additive only. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5, worker): Textobjekte: ein Text traegt alle Sprachen und sagt beim Zeigen, was er gewaehlt hat (genau, Ersatzsprache, ohne Sprache, fehlt). Neue Basis `variants` (Trait `Variants`, Namen, gemeinsame Saetze, Abweichung nur mit Grund), `Translated` aus `fs-kernel-catalogs` hierher, `pick` veraltet. Nur additiv.
+- `Translated` widens a language tag step by step (RFC 4647 lookup): `zh-Hant-TW` finds `zh-Hant` before `zh`.
+
 ## 0.1.6
 
 - `contract_name`: new checked name `ProviderName` (the provider key of a module: 1 to `PROVIDER_NAME_MAX` = 128 bytes of ASCII letters, digits, `-`, `_`, `.`, the first a letter; case counts), the same rule as the type in `fs-rpc` so that it can re-export this one. Additive only. Written with AI help (Claude Sonnet 5.5, worker).

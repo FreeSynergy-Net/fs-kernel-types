@@ -34,6 +34,8 @@ jiff-tzdb = "0.1"
 # The one reader of UUID text (`ObjectId` as a basic type); no second parser. Same crate as fs-object-model.
 uuid = { version = "1", default-features = false }
 unicode-normalization = "0.1"
+# Edit distance for the "did you mean" of an unknown object name (MIT).
+strsim = "0.11"
 # The one reader and writer of the registry words (`NameKind`, `AddressKind`, `RelativeTo`): `EnumString` with a default variant keeps an unknown word as `Other`.
 strum = { version = "0.28", default-features = false, features = ["derive"] }
 rust_decimal = { version = "1.43.0", default-features = false, features = ["std"] }
