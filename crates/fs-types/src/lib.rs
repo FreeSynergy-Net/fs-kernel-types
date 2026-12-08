@@ -23,6 +23,8 @@
 //!
 //! * Names of a contract: [`contract_name`] ([`CheckedName`], [`KindName`], [`KindKey`], [`CommandKey`]; feature `conformance`: its check `check_name`).
 //!
+//! * Value kinds: [`value_kind`] ([`ValueKind`], [`ValueKindName`], [`ValueKinds`]; feature `conformance`: its checks).
+//!
 //! * Kits (ADR 0098): [`kit`] ([`kit::Kit`], [`kit::KitField`], the kits `PERSON_REF`, `WALL_TIME`, `MEASURE`).
 //!
 //! * Interface name and version (`name@x.y.z`, `name@<req>`; `semver` reads the numbers): [`interface`].
@@ -88,6 +90,7 @@ mod time_spec;
 mod time_zone;
 mod unit;
 mod value;
+pub mod value_kind;
 mod verb;
 
 pub use address::Address;
@@ -134,5 +137,9 @@ pub use time_zone::TimeZoneName;
 pub use types_capnp::BasicType;
 pub use unit::{CurrencyCode, EceCode, UnitRef};
 pub use value::BasicValue;
+pub use value_kind::{
+    BasicKind, Canonical, Count, Held, Part, PartName, StandardName, ValueKind, ValueKindName,
+    ValueKinds, Written,
+};
 pub use values::{ContactValue, EmailAddress, PhoneNumber, ValueProblem};
 pub use verb::ActivityKind;

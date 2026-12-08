@@ -85,6 +85,8 @@ pub enum TypeProblem {
     BadDecimal,
     /// Not a unit: `iso4217:EUR` (three capital letters), `rec20:KGM` (one to three capital letters or digits), or an absolute IRI.
     BadUnit,
+    /// A value kind with parts has no text of its own to check: its parts check themselves.
+    NotALeaf,
 }
 
 impl TypeProblem {
@@ -125,6 +127,7 @@ impl TypeProblem {
             Self::BadColor => "color.bad",
             Self::BadDecimal => "decimal.bad",
             Self::BadUnit => "unit.bad",
+            Self::NotALeaf => "value-kind.not-a-leaf",
         }
     }
 }
