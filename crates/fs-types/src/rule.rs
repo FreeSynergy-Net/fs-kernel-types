@@ -66,6 +66,23 @@ impl Rule for ChoiceRule {
     }
 }
 
+/// A basic word that names a whole: no text is a value of it, so a `FieldEdit` can never overwrite one (and its marks).
+struct WholeOnlyRule(BasicType);
+
+impl Rule for WholeOnlyRule {
+    fn kind(&self) -> BasicType {
+        self.0
+    }
+
+    fn check(&self, _typed: &str, _choices: &[String]) -> Result<String, TypeProblem> {
+        Err(TypeProblem::NotALeaf)
+    }
+
+    fn suggest(&self, _typed: &str, _known: &[&str], _choices: &[String]) -> Vec<String> {
+        Vec::new()
+    }
+}
+
 /// All rules by kind.
 pub struct BasicRules {
     /// The rule of plain text: what a kind we do not know gets.
@@ -106,6 +123,7 @@ impl BasicRules {
             boxed::<TimeZoneName>(),
             boxed::<LocalDateTime>(),
             boxed::<ObjectId>(),
+            Box::new(WholeOnlyRule(BasicType::InlineText)),
         ];
         Self {
             text: boxed::<Text>(),

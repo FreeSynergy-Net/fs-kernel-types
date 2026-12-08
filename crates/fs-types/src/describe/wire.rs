@@ -3,9 +3,12 @@
 //! Pattern: Adapter between the generated reader/builder types and the plain structs. A kind or command kind this
 //! version does not know reads as `unknown` (the schema's promise); a text that is not UTF-8 is an error.
 
+use super::{AllowedMarks, Targets};
+use crate::contract_name::MarkName;
 use crate::types_capnp::{
     BasicType, CommandKind, command_description, field_description, type_description,
 };
+use crate::{CheckedName, ValueKindName};
 use capnp::struct_list;
 
 use super::{CommandDescription, FieldDescription, TypeDescription, TypeRegistry};
@@ -18,6 +21,14 @@ fn write_field(f: &FieldDescription, mut b: field_description::Builder<'_>) {
     b.set_read_only(f.read_only);
     b.set_label(&f.label);
     b.set_target(&f.target);
+    let mut marks = b.reborrow().init_marks(len(f.marks.names().len()));
+    for (i, m) in (0..).zip(f.marks.names()) {
+        marks.set(i, m.as_str());
+    }
+    let mut targets = b.reborrow().init_targets(len(f.targets.kinds().len()));
+    for (i, t) in (0..).zip(f.targets.kinds()) {
+        targets.set(i, t.as_str());
+    }
     let mut list = b.init_choices(u32::try_from(f.choices.len()).unwrap_or(u32::MAX));
     for (i, c) in (0..).zip(&f.choices) {
         list.set(i, c.as_str());
@@ -29,7 +40,18 @@ fn read_field(r: field_description::Reader<'_>) -> capnp::Result<FieldDescriptio
     for c in r.get_choices()? {
         choices.push(c?.to_string()?);
     }
+    let bad = |p: crate::TypeProblem| capnp::Error::failed(format!("field description: {p:?}"));
+    let mut marks = Vec::new();
+    for m in r.get_marks()? {
+        marks.push(MarkName::parse(m?.to_str()?).map_err(bad)?);
+    }
+    let mut targets = Vec::new();
+    for t in r.get_targets()? {
+        targets.push(ValueKindName::parse(t?.to_str()?).map_err(bad)?);
+    }
     Ok(FieldDescription {
+        marks: AllowedMarks::of(marks),
+        targets: Targets::of(targets).map_err(bad)?,
         name: r.get_name()?.to_string()?,
         basic: r.get_basic().unwrap_or(BasicType::Unknown),
         read_only: r.get_read_only(),

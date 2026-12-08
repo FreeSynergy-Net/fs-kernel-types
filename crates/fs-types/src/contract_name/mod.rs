@@ -10,6 +10,7 @@ mod command_key;
 mod command_word;
 mod kind_key;
 mod kind_name;
+mod mark_name;
 #[cfg(feature = "conformance")]
 mod name_rules;
 mod provider_name;
@@ -19,6 +20,7 @@ pub use command_key::{COMMAND_KEY_MAX, CommandKey};
 pub use command_word::{COMMAND_WORD_MAX, CommandWord};
 pub use kind_key::{KIND_KEY_MAX, KindKey};
 pub use kind_name::{KIND_NAME_MAX, KindName};
+pub use mark_name::{MARK_NAME_MAX, MarkName};
 #[cfg(feature = "conformance")]
 pub use name_rules::{NameFault, check_name};
 pub use provider_name::{PROVIDER_NAME_MAX, ProviderName};

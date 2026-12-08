@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## Unreleased
+
+- INTERFACES ONLY (cut mentions in text, MT-1a; several bodies are `todo!()`, not usable yet): `RecordAddress` with `AddressSite` (`freesynergy://<site>/<module>?id=<AS2 id>`); `WholeEdit`, `FieldChange` (beside `FieldEdit`), `WholeValue`/`PartValue`/`Piece`, `FieldPath`, traits `ChecksWhole` and `WholeChecks`; basic type `inlineText` (@26, a whole: no `FieldEdit` can write it); field data `marks` (`AllowedMarks`, `MarkName`) and `targets` (`Targets`). Schema only appended. Written with AI help (Claude Sonnet 5.5, worker).
+
 ## 0.1.7
 
 - Text objects (cut text objects, TX-0 and TX-1). New module `variants`: the trait `Variants` (one thing with all its variants inside, told the `Surroundings`, answering `Shown` with `Used::Exact`, `Fallback`, `Untagged` or `Missing`), `Axis`, `Chain`/`LanguageChain` (RFC 4647 Lookup), `ObjectName` (a `CheckedName`), `Namespace`, `NameProblem`, `CommonSet`, `CommonSets`, `Ref`, `Lookup`, `Override` (needs a `Reason`), `Coverage`, `Required`. The text kind: `Translated<V>`, `Line`, `Prose` (moved here from `fs-kernel-catalogs`) with `show`, `covers`, `untagged`; `pick` is deprecated; `TextObject` (a named text). Behind the feature `conformance` the check `kit::variants::run`. New dependency `strsim`. Additive only. Written with AI help (Claude Sonnet 5.5, worker).

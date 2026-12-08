@@ -2,7 +2,7 @@
 //!
 //! Pattern: Composite (composite node) - the parts come from the fields: a `reference` with a `target` is a part of the
 //! target kind that is `Referred` (without a target: of the kind `reference`, also `Referred`); every other field is
-//! `Inline`; `required` and `multiple` give the count. A basic type this version does not know reads as `text`, as
+//! `Inline` (an `inlineText` field as a part of the whole `InlineText`); `required` and `multiple` give the count. A basic type this version does not know reads as `text`, as
 //! [`BasicRules`](crate::BasicRules) does.
 
 use super::{
@@ -57,6 +57,7 @@ fn part_of(field: &FieldDescription) -> Result<Part, TypeProblem> {
         }
         BasicType::Reference if field.target.is_empty() => Part::referred(name, leaf, count),
         BasicType::Reference => Part::referred(name, ValueKindName::parse(&field.target)?, count),
+        BasicType::InlineText => Part::inline(name, ValueKindName::parse("InlineText")?, count),
         _ => Part::inline(name, leaf, count),
     }
 }

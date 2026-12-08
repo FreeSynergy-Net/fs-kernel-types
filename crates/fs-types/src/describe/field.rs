@@ -2,6 +2,7 @@
 //!
 //! Pattern: Builder (`coding.md` §2) — `FieldDescription::new("emails", BasicType::Email).multiple().label("person.emails")`.
 
+use super::{AllowedMarks, Targets};
 use crate::types_capnp::BasicType;
 
 /// One field. Mirrors `FieldDescription` of `types.capnp`.
@@ -24,6 +25,10 @@ pub struct FieldDescription {
     pub choices: Vec<String>,
     /// The program sets it itself (uid, created ...): shown, never edited. An `Edit` naming it is refused.
     pub read_only: bool,
+    /// For an `inlineText`: the mark kinds allowed; empty = plain text only.
+    pub marks: AllowedMarks,
+    /// For an `inlineText` that allows mentions: the data types that may be mentioned.
+    pub targets: Targets,
 }
 
 impl FieldDescription {
@@ -39,6 +44,8 @@ impl FieldDescription {
             target: String::new(),
             choices: Vec::new(),
             read_only: false,
+            marks: AllowedMarks::default(),
+            targets: Targets::default(),
         }
     }
 
@@ -74,6 +81,20 @@ impl FieldDescription {
     #[must_use]
     pub fn target(mut self, data_type: &str) -> Self {
         data_type.clone_into(&mut self.target);
+        self
+    }
+
+    /// The mark kinds an `inlineText` allows.
+    #[must_use]
+    pub fn marks(mut self, marks: AllowedMarks) -> Self {
+        self.marks = marks;
+        self
+    }
+
+    /// The data types an `inlineText` may mention.
+    #[must_use]
+    pub fn targets(mut self, targets: Targets) -> Self {
+        self.targets = targets;
         self
     }
 

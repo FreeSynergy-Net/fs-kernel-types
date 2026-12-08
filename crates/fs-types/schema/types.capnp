@@ -53,6 +53,7 @@ enum BasicType {
   timeZone      @23;   # IANA tz database name, strict spelling (`Europe/Berlin`, `UTC`), checked against jiff-tzdb
   localDateTime @24;   # RFC 8984 LocalDateTime (`YYYY-MM-DDTHH:MM:SS`, no zone, no fraction)
   objectId      @25;   # UUIDv7 text (hyphenated, lower case) of a local object (ADR 0085)
+  inlineText    @26;   # one paragraph of AS2 `content` with its marks; a WHOLE: edited by `WholeEdit`, never by `FieldEdit`
   # Append new kinds here (onlineService, recurrence, quantity, money, sound, video,
   # formatted text ... are in map.md and still to come).
 }
@@ -105,6 +106,8 @@ struct FieldDescription {
   # The program sets this field itself (uid, created, updated, prodId ...): shown, never editable. A generated form shows it
   # as plain display; an `Edit` that names it is refused (`fs-types`: `RecordProblem::ReadOnly`). Unset = editable, so an old description loses nothing.
   readOnly @7 :Bool;
+  marks    @8 :List(Text);               # for `inlineText`: names of the mark kinds allowed ("mention"); unset = plain text only
+  targets  @9 :List(Text);               # for `inlineText` with the mark "mention": data type names that may be mentioned
 }
 
 struct CommandDescription {
@@ -143,6 +146,38 @@ struct FieldEdit {
 
 struct Edit {
   fields @0 :List(FieldEdit);            # at most one entry per path
+}
+
+# The value of a whole (a kind with parts), part by part; never a JSON string.
+struct Piece {
+  union {
+    leaf  @0 :Text;                      # the text of one basic value
+    whole @1 :WholeValue;
+  }
+}
+
+struct PartValue {
+  name   @0 :Text;                       # name of the part, unique in its whole
+  pieces @1 :List(Piece);                # in order
+}
+
+struct WholeValue {
+  parts @0 :List(PartValue);
+}
+
+# The edit of one field whose value is a whole. `value` not set = clear the field.
+struct WholeEdit {
+  path  @0 :List(Text);                  # as `FieldEdit.path`
+  kind  @1 :Text;                        # name of the whole kind: "InlineText"
+  value @2 :WholeValue;
+}
+
+# One changed field: a leaf or a whole.
+struct FieldChange {
+  union {
+    leaf  @0 :FieldEdit;
+    whole @1 :WholeEdit;
+  }
 }
 
 struct TypeDescription {

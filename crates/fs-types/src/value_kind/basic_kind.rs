@@ -35,6 +35,7 @@ const STANDARDS: &[(BasicType, &str)] = &[
     (BasicType::TimeZone, "IANA Time Zone Database"),
     (BasicType::LocalDateTime, "RFC 8984 LocalDateTime"),
     (BasicType::ObjectId, "RFC 9562 UUIDv7"),
+    (BasicType::InlineText, "ActivityStreams 2.0 content and tag"),
 ];
 
 static LEAVES: LazyLock<Vec<BasicKind>> = LazyLock::new(|| {
@@ -56,6 +57,9 @@ static RULES: LazyLock<BasicRules> = LazyLock::new(BasicRules::standard);
 ///
 /// The leaf `choice` has no list of its own (the list belongs to the [`Part`]): checked alone it answers `Empty` for
 /// nothing and `NotInList` for every other text.
+///
+/// `inlineText` names a whole: its leaf refuses every text with `NotALeaf`; the whole `InlineText` (its parts and
+/// checks) is brought by the text module.
 #[derive(Debug)]
 pub struct BasicKind {
     basic: BasicType,

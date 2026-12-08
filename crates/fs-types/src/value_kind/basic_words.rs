@@ -54,6 +54,7 @@ impl BasicType {
         Self::TimeZone,
         Self::LocalDateTime,
         Self::ObjectId,
+        Self::InlineText,
     ];
 
     /// The word of the schema (`multilineText`); `unknown` for `Unknown`. Edge only (wire, file); inside use
