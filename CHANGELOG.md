@@ -4,6 +4,8 @@ Version = tag.
 
 ## 0.1.6
 
+- `contract_name`: new checked name `ProviderName` (the provider key of a module: 1 to `PROVIDER_NAME_MAX` = 128 bytes of ASCII letters, digits, `-`, `_`, `.`, the first a letter; case counts), the same rule as the type in `fs-rpc` so that it can re-export this one. Additive only. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5, worker): neuer gepruefter Name `ProviderName` (Schluessel eines module als Anbieter), gleiche Regel wie in `fs-rpc`. Nur additiv.
 - `contract_name`: new checked name `CommandWord` (at most `COMMAND_WORD_MAX` = 126 bytes) with `CommandKey::joined(kind, word)` and `CommandKey::word_for(kind)`, which take and give the object. `of` and `word_of` stay unchanged and are not marked deprecated yet (fs-interfaces still calls `of`). The shared check `check_name` runs once per key and word in its own test file. Additive only. Written with AI help (Claude Sonnet 5.5, worker).
 - Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5, worker): neuer gepruefter Name `CommandWord` (Wort eines Befehls) mit `CommandKey::joined` und `word_for`; `of` und `word_of` bleiben. Nur additiv.
 

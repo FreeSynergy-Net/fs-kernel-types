@@ -21,7 +21,7 @@
 //! * Activity words (unreleased): [`ActivityKind`], the `ActivityStreams` 2.0 activity types; [`ObjectId`] is the one
 //!   object id (features `serde`, `v7`).
 //!
-//! * Names of a contract: [`contract_name`] ([`CheckedName`], [`KindName`], [`KindKey`], [`CommandKey`], [`CommandWord`]; feature `conformance`: its check `check_name`).
+//! * Names of a contract: [`contract_name`] ([`CheckedName`], [`KindName`], [`KindKey`], [`CommandKey`], [`CommandWord`], [`ProviderName`]; feature `conformance`: its check `check_name`).
 //!
 //! * Value kinds: [`value_kind`] ([`ValueKind`], [`ValueKindName`], [`ValueKinds`]; feature `conformance`: its checks).
 //!
@@ -98,7 +98,7 @@ pub use choice::Choice;
 pub use color::Color;
 pub use contract_name::{
     COMMAND_KEY_MAX, COMMAND_WORD_MAX, CheckedName, CommandKey, CommandWord, KIND_KEY_MAX,
-    KIND_NAME_MAX, KindKey, KindName,
+    KIND_NAME_MAX, KindKey, KindName, PROVIDER_NAME_MAX, ProviderName,
 };
 pub use datetime::{Date, DateTime};
 pub use decimal::Decimal;
