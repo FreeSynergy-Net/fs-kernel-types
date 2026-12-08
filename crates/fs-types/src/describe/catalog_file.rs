@@ -36,11 +36,16 @@ impl TypeRegistry {
     /// The registry a catalog file says, every description validated.
     ///
     /// # Errors
-    /// A damaged or too large message, or a description that does not validate.
+    /// A damaged or too large message, bytes after the message, or a description that does not validate.
     pub fn from_catalog_file(mut bytes: &[u8]) -> capnp::Result<Self> {
         let mut options = ReaderOptions::new();
         options.traversal_limit_in_words(Some(TRAVERSAL_LIMIT_WORDS));
         let message = serialize::read_message(&mut bytes, options)?;
+        if !bytes.is_empty() {
+            return Err(capnp::Error::failed(
+                "bytes after the message of the catalog file".into(),
+            ));
+        }
         Self::read(
             message
                 .get_root::<describe_results::Reader<'_>>()?

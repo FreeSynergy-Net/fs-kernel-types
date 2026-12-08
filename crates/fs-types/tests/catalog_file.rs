@@ -51,3 +51,18 @@ fn a_damaged_file_is_an_error() {
         assert!(TypeRegistry::from_catalog_file(damaged).is_err());
     }
 }
+
+#[test]
+fn bytes_after_the_message_are_an_error() {
+    let bytes = registry([person(), place()]).catalog_file();
+    let junk = [&bytes[..], &[0xff; 3][..]].concat();
+    assert!(
+        TypeRegistry::from_catalog_file(&junk).is_err(),
+        "appended junk"
+    );
+    let twice = [&bytes[..], &bytes[..]].concat();
+    assert!(
+        TypeRegistry::from_catalog_file(&twice).is_err(),
+        "two messages"
+    );
+}
