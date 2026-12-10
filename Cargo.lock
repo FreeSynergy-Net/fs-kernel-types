@@ -295,7 +295,7 @@ checksum = "d9c4f5dac5e15c24eb999c26181a6ca40b39fe946cbe4c263c7209467bc83af2"
 
 [[package]]
 name = "fs-conformance"
-version = "0.1.8"
+version = "0.1.9"
 dependencies = [
  "async-trait",
  "fs-types",
@@ -304,7 +304,7 @@ dependencies = [
 
 [[package]]
 name = "fs-records"
-version = "0.1.8"
+version = "0.1.9"
 dependencies = [
  "async-trait",
  "fs-conformance",
@@ -325,7 +325,7 @@ dependencies = [
 
 [[package]]
 name = "fs-types"
-version = "0.1.8"
+version = "0.1.9"
 dependencies = [
  "capnp",
  "chrono",
@@ -841,7 +841,7 @@ dependencies = [
 
 [[package]]
 name = "regenerate"
-version = "0.1.8"
+version = "0.1.9"
 dependencies = [
  "capnp-compiler",
  "capnpc",
@@ -849,7 +849,7 @@ dependencies = [
 
 [[package]]
 name = "repo-gates"
-version = "0.1.8"
+version = "0.1.9"
 dependencies = [
  "capnp-compiler",
  "capnpc",

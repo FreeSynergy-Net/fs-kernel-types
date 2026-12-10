@@ -2,7 +2,7 @@
 
 Version = tag.
 
-## Unreleased
+## 0.1.9
 
 - `contract_name`: `KindKey` refuses an empty part (`note.`, `note..doc`), like `CommandKey`; the rule of the parts of a dotted key is ONE function (`key_parts`) used by `KindKey`, `CommandWord` and `CommandKey` (no copy). Tightening: a kind key that ends in a dot was accepted before. Written with AI help (Claude Sonnet 5.5, worker).
 
