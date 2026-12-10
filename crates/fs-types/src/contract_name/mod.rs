@@ -8,6 +8,7 @@
 mod checked_name;
 mod command_key;
 mod command_word;
+mod key_parts;
 mod kind_key;
 mod kind_name;
 mod mark_name;

@@ -17,8 +17,20 @@ fn characters<'a>(texts: &[&'a str]) -> Vec<(&'a str, TypeProblem)> {
 fn kind_key_passes_the_check_of_checked_names() {
     let longest = "a".repeat(KIND_KEY_MAX);
     let longer = format!("{longest}a");
-    let good = ["task", "note.document", "a-b_c.1", "a", "a.", &longest];
-    let mut bad = characters(&["Task", "1note", ".note", "-a", "a b", "nöte", "a*", "task "]);
+    let good = ["task", "note.document", "a-b_c.1", "a", &longest];
+    let mut bad = characters(&[
+        "Task",
+        "1note",
+        ".note",
+        "-a",
+        "a b",
+        "nöte",
+        "a*",
+        "task ",
+        "a.",
+        "note.",
+        "note..doc",
+    ]);
     bad.push((&longer, TypeProblem::TooLong));
     assert_eq!(check_name::<KindKey>(&good, &bad), []);
 }

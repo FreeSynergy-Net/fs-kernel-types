@@ -9,9 +9,15 @@ use fs_types::contract_name::{
     COMMAND_KEY_MAX, COMMAND_WORD_MAX, CheckedName, CommandKey, CommandWord, KIND_KEY_MAX, KindKey,
 };
 
-const GOOD_KINDS: [&str; 6] = ["task", "note.document", "a-b_c.1", "a", "z9", "a."];
+const GOOD_KINDS: [&str; 5] = ["task", "note.document", "a-b_c.1", "a", "z9"];
 
-const BAD_KINDS: [&str; 14] = [
+const BAD_KINDS: [&str; 20] = [
+    "a.",
+    "note.",
+    "note..doc",
+    "a.-.b.",
+    "..",
+    ".",
     "Task",
     "tasK",
     "1note",
@@ -145,11 +151,6 @@ fn of_refuses_what_makes_no_key() {
         CommandKey::of(&task, &format!("{fits}b")),
         Err(TypeProblem::TooLong)
     );
-    // A kind key may end in a dot; the join then has an empty part.
-    assert_eq!(
-        CommandKey::of(&kind("a."), "b"),
-        Err(TypeProblem::Character)
-    );
 }
 
 #[test]
@@ -191,10 +192,6 @@ fn joined_makes_the_same_key_as_the_text_of_the_word() {
     assert_eq!(
         CommandKey::joined(&task, &longest),
         Err(TypeProblem::TooLong)
-    );
-    assert_eq!(
-        CommandKey::joined(&kind("a."), &word("b")),
-        Err(TypeProblem::Character)
     );
 }
 

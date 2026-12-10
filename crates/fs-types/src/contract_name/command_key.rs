@@ -5,6 +5,7 @@
 //! `note` + `document.create` are the same text), so only somebody who knows the kind can ask for the word
 //! ([`CommandKey::word_for`]).
 
+use super::key_parts::all_parts_plain;
 use super::{CheckedName, CommandWord, KindKey};
 use crate::TypeProblem;
 
@@ -23,7 +24,7 @@ impl CommandKey {
     /// The key of the command `word` of the kind `kind`: `<kind>.<word>`.
     ///
     /// # Errors
-    /// `TooLong` when both together are longer than [`COMMAND_KEY_MAX`]; `Character` when `kind` ends in a dot.
+    /// `TooLong` when both together are longer than [`COMMAND_KEY_MAX`].
     pub fn joined(kind: &KindKey, word: &CommandWord) -> Result<Self, TypeProblem> {
         Self::of(kind, word.as_str())
     }
@@ -61,9 +62,7 @@ impl CheckedName for CommandKey {
         if text.len() > COMMAND_KEY_MAX {
             return Err(TypeProblem::TooLong);
         }
-        let inside = |b: u8| matches!(b, b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_');
-        let part = |p: &str| !p.is_empty() && p.bytes().all(inside);
-        if !first.is_ascii_lowercase() || !text.contains('.') || !text.split('.').all(part) {
+        if !first.is_ascii_lowercase() || !text.contains('.') || !all_parts_plain(text) {
             return Err(TypeProblem::Character);
         }
         Ok(Self {

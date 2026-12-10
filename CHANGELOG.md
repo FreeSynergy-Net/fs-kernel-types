@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## Unreleased
+
+- `contract_name`: `KindKey` refuses an empty part (`note.`, `note..doc`), like `CommandKey`; the rule of the parts of a dotted key is ONE function (`key_parts`) used by `KindKey`, `CommandWord` and `CommandKey` (no copy). Tightening: a kind key that ends in a dot was accepted before. Written with AI help (Claude Sonnet 5.5, worker).
+
 ## 0.1.8
 
 - Cut mentions in text, MT-1a (trait review MT-0 applied): `RecordAddress` with `AddressSite` (`freesynergy://<site>/<module>?id=<AS2 id>`, no port, the id percent-encoded, `on` resolves `local`); `WholeEdit`, `FieldChange` (beside `FieldEdit`), `RecordEdit` (leaves and wholes of one record, beside `Edit`), `WholeValue`/`PartValue`/`Piece`, `FieldPath`, traits `ChecksWhole` and `WholeChecks`; `ValueKindName::inline_text`; basic type `inlineText` (@26, a whole: no `FieldEdit` can write or clear it); field data `marks` (`AllowedMarks`, `MarkName`) and `targets` (`Targets`). Schema only appended (`Edit.changes @1`); `Edit::read` refuses a message with changes. New dependency `percent-encoding`. Written with AI help (Claude Sonnet 5.5, worker).

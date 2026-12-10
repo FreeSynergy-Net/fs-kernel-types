@@ -3,6 +3,7 @@
 //! Pattern: Value Object - what a command does with its kind (`create`, `member.add`), checked once. It is the part of a
 //! [`CommandKey`](super::CommandKey) after the kind.
 
+use super::key_parts::all_parts_plain;
 use super::{COMMAND_KEY_MAX, CheckedName};
 use crate::TypeProblem;
 
@@ -24,9 +25,7 @@ impl CheckedName for CommandWord {
         if text.len() > COMMAND_WORD_MAX {
             return Err(TypeProblem::TooLong);
         }
-        let inside = |b: u8| matches!(b, b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_');
-        let part = |p: &str| !p.is_empty() && p.bytes().all(inside);
-        if !text.split('.').all(part) {
+        if !all_parts_plain(text) {
             return Err(TypeProblem::Character);
         }
         Ok(Self {

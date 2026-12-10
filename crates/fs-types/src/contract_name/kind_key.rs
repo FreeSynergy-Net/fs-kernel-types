@@ -5,13 +5,14 @@
 //! (`Task`, the name of the type description): a link routes by that one.
 
 use super::CheckedName;
+use super::key_parts::all_parts_plain;
 use crate::TypeProblem;
 
 /// The longest key of a kind, in bytes.
 pub const KIND_KEY_MAX: usize = 64;
 
 /// Pattern: Value Object - the key of a kind (`task`, `note.document`): 1 to [`KIND_KEY_MAX`] bytes of lower-case ASCII
-/// letters, digits, `.`, `-`, `_`, the first a letter. No `Default`: there is no empty kind.
+/// letters, digits, `-`, `_`, joined by `.`, no part empty (`note.` and `note..doc` are refused), the first a letter. No `Default`: there is no empty kind.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct KindKey {
     key: String,
@@ -25,8 +26,7 @@ impl CheckedName for KindKey {
         if text.len() > KIND_KEY_MAX {
             return Err(TypeProblem::TooLong);
         }
-        let inside = |b: u8| matches!(b, b'a'..=b'z' | b'0'..=b'9' | b'.' | b'-' | b'_');
-        if !first.is_ascii_lowercase() || !text.bytes().all(inside) {
+        if !first.is_ascii_lowercase() || !all_parts_plain(text) {
             return Err(TypeProblem::Character);
         }
         Ok(Self {
