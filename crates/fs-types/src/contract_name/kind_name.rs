@@ -117,6 +117,18 @@ impl KindName {
     }
 }
 
+impl KindName {
+    /// The base kind of what a resource, an intent or a recipe line names (ValueFlows `ResourceSpecification`, extends
+    /// `Object`); `Product` and `ProductGroup` are kinds of it.
+    ///
+    /// # Panics
+    /// Never: the word is a valid kind name.
+    #[must_use]
+    pub fn resource_specification() -> Self {
+        Self::parse("ResourceSpecification").expect("`ResourceSpecification` is a valid kind name")
+    }
+}
+
 impl std::fmt::Display for KindName {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(&self.name)

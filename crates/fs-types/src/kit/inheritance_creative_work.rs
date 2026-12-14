@@ -16,6 +16,7 @@ pub(super) fn creative_work_base(published: &dyn PublishedKinds) -> bool {
         (KindName::image_object(), KindName::media_object()),
         (KindName::audio_object(), KindName::media_object()),
         (KindName::video_object(), KindName::media_object()),
+        (KindName::resource_specification(), KindName::object()),
     ]
     .iter()
     .all(|(kind, parent)| extends_cleanly(published, kind, parent))
