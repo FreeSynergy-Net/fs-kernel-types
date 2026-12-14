@@ -6,6 +6,9 @@ use super::{Kit, KitField};
 use crate::person::PERSON_ART_WORDS;
 use crate::types_capnp::BasicType as B;
 
+/// The standard of the base kind `Object`.
+pub const OBJECT_STANDARD: &str = "https://www.w3.org/TR/activitystreams-core/#h-object";
+
 /// The words of the `kind` field of [`WALL_TIME`] (the list and order of the tasks `DUE_KIND`).
 pub const WALL_TIME_KINDS: &[&str] = &["date", "timed", "floating"];
 
@@ -88,6 +91,34 @@ pub const MEASURE: Kit = Kit::new(
             "ISO 4217 / UN/ECE Recommendation 20 (UnitRef)",
         )
         .required(),
+    ],
+);
+
+/// The base kind `Object` of every kind (AS2 `Object`): what every object has. Not a storage group, so not in [`ALL`];
+/// the description is made from it by `BaseKinds`. Only ever appended; the program sets every field itself.
+pub const OBJECT: Kit = Kit::new(
+    "object",
+    OBJECT_STANDARD,
+    "application/activity+json",
+    &[
+        KitField::new("id", B::ObjectId, OBJECT_STANDARD)
+            .required()
+            .read_only()
+            .label("object.id"),
+        KitField::new(
+            "published",
+            B::DateTime,
+            "https://www.w3.org/TR/activitystreams-vocabulary/#dfn-published",
+        )
+        .read_only()
+        .label("object.published"),
+        KitField::new(
+            "updated",
+            B::DateTime,
+            "https://www.w3.org/TR/activitystreams-vocabulary/#dfn-updated",
+        )
+        .read_only()
+        .label("object.updated"),
     ],
 );
 

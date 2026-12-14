@@ -5,6 +5,7 @@
 //! published kinds only matters for names the scenarios do not define (`KitMissing`).
 
 use super::inheritance_narrowing::narrowing;
+use super::inheritance_object::object_base;
 use crate::types_capnp::BasicType;
 use crate::{
     CheckedName, CommandDescription, CommandKind, DescriptionProblem as P, FieldDescription,
@@ -29,6 +30,9 @@ pub enum InheritRule {
     Commands,
     /// K7: a resolved description and a flat one with the same fields give another whole kind.
     WholeKind,
+    /// K8: the published `Object` (when published) is not a valid kind with no parents and no commands, every field
+    /// read-only, or a kind that extends it does not list its fields first.
+    ObjectBase,
 }
 
 /// Pattern: Value Object – one broken row.
@@ -220,7 +224,7 @@ type Row = (InheritRule, fn(&dyn PublishedKinds) -> bool);
 /// `KitB`, `KitC`, `KitD`, `KitChild` and `KitMissing`.
 #[must_use]
 pub fn run(published: &dyn PublishedKinds) -> Vec<InheritFault> {
-    let rows: [Row; 7] = [
+    let rows: [Row; 8] = [
         (InheritRule::Order, order),
         (InheritRule::Cycle, cycle),
         (InheritRule::UnknownParent, unknown_parent),
@@ -228,6 +232,7 @@ pub fn run(published: &dyn PublishedKinds) -> Vec<InheritFault> {
         (InheritRule::Diamond, diamond),
         (InheritRule::Commands, commands),
         (InheritRule::WholeKind, whole),
+        (InheritRule::ObjectBase, object_base),
     ];
     rows.into_iter()
         .filter(|(_, check)| !check(published))

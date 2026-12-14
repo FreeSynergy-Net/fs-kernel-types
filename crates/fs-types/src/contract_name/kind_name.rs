@@ -39,6 +39,17 @@ impl CheckedName for KindName {
     }
 }
 
+impl KindName {
+    /// The one spelling of the base kind every kind extends (`extends = ["Object"]`).
+    ///
+    /// # Panics
+    /// Never: the word is a valid kind name.
+    #[must_use]
+    pub fn object() -> Self {
+        Self::parse("Object").expect("`Object` is a valid kind name")
+    }
+}
+
 impl std::fmt::Display for KindName {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(&self.name)

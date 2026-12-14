@@ -11,6 +11,7 @@ mod field;
 mod inherit;
 mod kind_sheet;
 mod narrows;
+mod object_kind;
 mod problem;
 mod published_kinds;
 mod rebind;

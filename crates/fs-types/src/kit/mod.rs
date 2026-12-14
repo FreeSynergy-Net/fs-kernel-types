@@ -12,11 +12,13 @@ mod catalog;
 mod describe;
 mod model;
 
-pub use catalog::{ALL, MEASURE, PERSON_REF, WALL_TIME, WALL_TIME_KINDS};
+pub use catalog::{ALL, MEASURE, OBJECT, OBJECT_STANDARD, PERSON_REF, WALL_TIME, WALL_TIME_KINDS};
 pub use model::{Kit, KitField};
 #[cfg(feature = "conformance")]
 pub mod inheritance;
 #[cfg(feature = "conformance")]
 mod inheritance_narrowing;
+#[cfg(feature = "conformance")]
+mod inheritance_object;
 #[cfg(feature = "conformance")]
 pub mod variants;

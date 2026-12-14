@@ -21,6 +21,10 @@ pub struct KitField {
     pub standard: &'static str,
     /// The kit version in which the field was appended (the first is 1).
     pub since: u16,
+    /// The program sets it itself: shown, never edited (carried to `FieldDescription::read_only`).
+    pub read_only: bool,
+    /// Translation key of the label (`coding.md` section 2a); empty = none (a storage-only kit needs none).
+    pub label: &'static str,
 }
 
 impl KitField {
@@ -34,7 +38,23 @@ impl KitField {
             choices: &[],
             standard,
             since: 1,
+            read_only: false,
+            label: "",
         }
+    }
+
+    /// The program sets the value itself; shown, never edited.
+    #[must_use]
+    pub const fn read_only(mut self) -> Self {
+        self.read_only = true;
+        self
+    }
+
+    /// The translation key of the label.
+    #[must_use]
+    pub const fn label(mut self, key: &'static str) -> Self {
+        self.label = key;
+        self
     }
 
     /// The kit's form needs a value.

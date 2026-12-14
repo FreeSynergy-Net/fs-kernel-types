@@ -3,7 +3,7 @@
 //! Pattern: Repository – the resolved parents a sheet may extend that are not in its own batch (fs-types' base kind,
 //! other modules' catalogs at the version the caller pinned). Which version is pinned is the caller's business.
 
-use super::{TypeDescription, TypeRegistry};
+use super::{TypeDescription, TypeRegistry, object_kind};
 use crate::{CheckedName, KindName};
 
 /// Pattern: Repository – kinds published elsewhere, always RESOLVED (a parent's own parents are already inside it).
@@ -12,13 +12,14 @@ pub trait PublishedKinds {
     fn kind(&self, name: &KindName) -> Option<&TypeDescription>;
 }
 
-/// Pattern: Null Object – the kinds fs-types itself publishes. Today none; the base kind `Object` joins in a later package.
+/// Pattern: Null Object root – the kinds fs-types itself publishes: the base kind `Object` (fields `id`, `published`,
+/// `updated`, all read-only, no commands), defined once in `kit::OBJECT`; it only grows.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct BaseKinds;
 
 impl PublishedKinds for BaseKinds {
-    fn kind(&self, _name: &KindName) -> Option<&TypeDescription> {
-        None
+    fn kind(&self, name: &KindName) -> Option<&TypeDescription> {
+        (*name == KindName::object()).then(|| object_kind::object())
     }
 }
 

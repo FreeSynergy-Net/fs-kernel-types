@@ -31,6 +31,8 @@ impl Kit {
             .map(|f| {
                 let mut d = FieldDescription::new(&lower_camel(f.name), f.basic);
                 d.required = f.required;
+                d.read_only = f.read_only;
+                f.label.clone_into(&mut d.label);
                 d.choices = f.choices.iter().map(|c| (*c).to_owned()).collect();
                 d
             })
