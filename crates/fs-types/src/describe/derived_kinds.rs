@@ -1,4 +1,4 @@
-//! The resolved descriptions of the base kinds above `Object`: `CreativeWork`, `Document`, `Page`, `MediaObject`,
+//! The resolved descriptions of the base kinds above `Object`: `CreativeWork`, `Document`, `Page`, `MediaObject`, `ResourceSpecification`,
 //! `ImageObject`, `AudioObject`, `VideoObject`.
 //!
 //! Pattern: Adapter + Singleton – the kits (const data) resolved ONCE, parents first, against `Object` as one registry.
@@ -9,7 +9,8 @@ use super::{KindSheet, PublishedKinds, TypeDescription, TypeRegistry, object_kin
 use crate::kit::{
     AUDIO_OBJECT, AUDIO_OBJECT_STANDARD, CREATIVE_WORK, CREATIVE_WORK_STANDARD, DOCUMENT,
     DOCUMENT_STANDARD, IMAGE_OBJECT, IMAGE_OBJECT_STANDARD, MEDIA_OBJECT, MEDIA_OBJECT_STANDARD,
-    PAGE_STANDARD, VIDEO_OBJECT, VIDEO_OBJECT_STANDARD,
+    PAGE_STANDARD, RESOURCE_SPECIFICATION, RESOURCE_SPECIFICATION_STANDARD, VIDEO_OBJECT,
+    VIDEO_OBJECT_STANDARD,
 };
 use crate::{CheckedName, KindName};
 
@@ -87,6 +88,13 @@ pub(super) fn derived(name: &KindName) -> Option<&'static TypeDescription> {
                 &VIDEO_OBJECT.field_descriptions(),
                 KindName::media_object(),
             ),
+            sheet(
+                "ResourceSpecification",
+                RESOURCE_SPECIFICATION_STANDARD,
+                "resource-specification",
+                &RESOURCE_SPECIFICATION.field_descriptions(),
+                KindName::object(),
+            ),
         ];
         reg.resolve(sheets, &ObjectOnly)
             .expect("the derived base kinds resolve against `Object`");
@@ -100,6 +108,7 @@ pub(super) fn derived(name: &KindName) -> Option<&'static TypeDescription> {
         KindName::image_object(),
         KindName::audio_object(),
         KindName::video_object(),
+        KindName::resource_specification(),
     ];
     wanted
         .contains(name)
