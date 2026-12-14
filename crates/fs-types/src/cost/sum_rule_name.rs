@@ -3,6 +3,7 @@
 //! Pattern: Strategy (the name that selects it) - the set of sum rules is CLOSED at two, so the one `match` that maps a name
 //! to its object stands in this file and nowhere else. Card: a registry of rules when a third one comes.
 
+use super::{ConvertInDimension, SameUnitOnly, SumRule};
 use crate::TypeProblem;
 
 /// How the costs of one kind add up.
@@ -33,6 +34,17 @@ impl SumRuleName {
             .into_iter()
             .find(|name| name.word() == word)
             .ok_or(TypeProblem::NotInList)
+    }
+}
+
+impl SumRuleName {
+    /// The rule object of this name (the one `match` of the closed pair).
+    #[must_use]
+    pub fn rule(self) -> &'static dyn SumRule {
+        match self {
+            Self::ConvertInDimension => &ConvertInDimension,
+            Self::SameUnitOnly => &SameUnitOnly,
+        }
     }
 }
 
