@@ -19,6 +19,8 @@ pub use creative_work::{CREATIVE_WORK, CREATIVE_WORK_STANDARD};
 pub use document::{DOCUMENT, DOCUMENT_DEFAULT_MEDIA_TYPE, DOCUMENT_STANDARD, PAGE_STANDARD};
 pub use model::{Kit, KitField};
 #[cfg(feature = "conformance")]
+pub mod cost_kind;
+#[cfg(feature = "conformance")]
 pub mod currency;
 #[cfg(feature = "conformance")]
 pub mod inheritance;
