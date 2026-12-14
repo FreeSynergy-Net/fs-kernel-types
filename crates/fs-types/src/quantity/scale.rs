@@ -25,6 +25,13 @@ pub trait Scale: Send + Sync {
     #[allow(clippy::wrong_self_convention)]
     fn from_base(&self, base: &Exact, unit: &UnitFactor) -> Exact;
 
+    /// Whether a quantity on this scale may be multiplied by a pure number and stay a quantity of the same kind: only a scale
+    /// with a true zero may (a ratio scale). `1.5 * 180 Cel` is not `270 Cel`. The default is no, so a scale written by someone
+    /// else is refused until it says yes; tell the scale, do not ask what it is called (trait review of TP-1, P3).
+    fn scales_by_ratio(&self) -> bool {
+        false
+    }
+
     /// `a + b`, both in the base unit. `b_is_difference` says whether `b` is a point or a step.
     ///
     /// # Errors

@@ -22,6 +22,10 @@ impl Scale for LinearScale {
         }
     }
 
+    fn scales_by_ratio(&self) -> bool {
+        true
+    }
+
     fn to_base(&self, value: &Decimal, unit: &UnitFactor) -> Exact {
         Exact::from_decimal(value).times(unit.factor())
     }

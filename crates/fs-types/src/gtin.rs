@@ -61,10 +61,7 @@ impl BasicValue for Gtin {
         if !gtin14::check(&padded) {
             return Err(TypeProblem::BadGtinCheckDigit);
         }
-        padded
-            .parse()
-            .map(Self)
-            .map_err(|_| TypeProblem::BadGtin)
+        padded.parse().map(Self).map_err(|_| TypeProblem::BadGtin)
     }
 
     fn canonical(&self) -> String {

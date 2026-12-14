@@ -48,3 +48,8 @@ What is left to complete this repo. One open line per item; a done item is ticke
 - [ ] MB-1 card: the entry `pixel-count` (`ucum:{pixel}`) is ours because UCUM names the property of an annotation `number`; run the quantity kit `kit::quantity::run` over `media_dimensions` once the units cut fixes a `{pixel}` entry and align the name; no `{pixel}` entry exists in the units data yet.
 - [ ] MB-1 card: `Model` holds a `MediaTypeName` (checked, lower case), not the released `MediaType(pub String)`; remove the double definition `MediaType` / `MediaTypeName` (and fs-kernel-formats `MediaType(String)`) in one step.
 - [ ] MB-1 card: the media kits have no `licence` of their own beyond the `CreativeWork` field; `fs-kernel-license` decides `may(Distribute)` at the module edge (R3).
+- [ ] TP-1 card G-P1: take the GS1 General Specifications text (check digit, restricted prefixes 02, 04, 05, 20-29, 98, 99 and the GTIN-8 ranges) from the primary source and replace the review's list and the published examples in `tests/gtin.rs` where they differ.
+- [ ] TP-1 card G-VF: add the ValueFlows `ResourceSpecification` IRI to `kit::RESOURCE_SPECIFICATION` (standard and the fields `defaultUnit`, `dimension`) when the ValueFlows text is read.
+- [ ] TP-1 card: `ResourceSpecification.defaultUnit` and `dimension` are plain text fields (kit edge); check them against `UnitRef` and the dimension registry in the resource module (TP-2).
+- [ ] TP-1 card: `SpecificationRef::try_from(&Reference)` for the market edge (review T5) needs the kind of the target, which a bare `Reference` does not carry; the edge calls `SpecificationRef::from_reference` with the kind it read.
+
