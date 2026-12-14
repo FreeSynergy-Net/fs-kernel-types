@@ -218,3 +218,62 @@ fn the_problems_have_codes_and_text() {
     assert_eq!(p.to_string(), "cycle: A -> B -> A");
     assert_eq!(Widening::MoreChoices.code(), "more-choices");
 }
+
+#[test]
+fn a_sheet_named_like_a_published_kind_is_refused() {
+    let mut r = TypeRegistry::new();
+    assert_eq!(
+        r.resolve(vec![sheet("Object", vec![f("x")], &[])], &BaseKinds)
+            .err(),
+        Some(P::TypeExists("Object".into()))
+    );
+    let published = Elsewhere(resolve(vec![root()]).unwrap());
+    assert_eq!(
+        r.resolve(
+            vec![sheet("Mine", vec![], &["Root"]), sheet("Root", vec![], &[])],
+            &published
+        )
+        .err(),
+        Some(P::TypeExists("Root".into())),
+        "no published base can be shadowed for the others of the batch"
+    );
+    assert_eq!(r.len(), 0);
+}
+
+/// A published kind with a command kind this version does not know (as read leniently from a newer catalog).
+struct Newer(TypeDescription);
+
+impl PublishedKinds for Newer {
+    fn kind(&self, name: &KindName) -> Option<&TypeDescription> {
+        (name.as_str() == self.0.name).then_some(&self.0)
+    }
+}
+
+#[test]
+fn a_failure_during_admission_rolls_the_registry_back() {
+    let newer = Newer(
+        TypeDescription::new("Newer", "fs-test", "Test", "t")
+            .field(f("x"))
+            .command(fs_types::CommandDescription::new(
+                "grow",
+                fs_types::CommandKind::Unknown,
+                "t.grow",
+            )),
+    );
+    let mut r = resolve(vec![root()]).unwrap();
+    let before = r.catalog_file();
+    // `First` is admitted into the working copy before `Second` fails the strict check.
+    let err = r
+        .resolve(
+            vec![
+                sheet("First", vec![f("a")], &["Root"]),
+                sheet("Second", vec![], &["Newer"]),
+            ],
+            &newer,
+        )
+        .err();
+    assert!(matches!(err, Some(P::UnknownCommandKind(_))), "{err:?}");
+    assert_eq!(r.len(), 1, "unchanged");
+    assert!(r.get("First").is_none());
+    assert_eq!(r.catalog_file(), before);
+}

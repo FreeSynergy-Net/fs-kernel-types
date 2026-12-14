@@ -19,11 +19,16 @@ struct Batch<'a> {
 }
 
 impl<'a> Batch<'a> {
-    fn new(sheets: &'a [KindSheet], registry: &TypeRegistry) -> Result<Self, P> {
+    fn new(
+        sheets: &'a [KindSheet],
+        registry: &TypeRegistry,
+        published: &dyn PublishedKinds,
+    ) -> Result<Self, P> {
         let mut at = BTreeMap::new();
         for (i, sheet) in sheets.iter().enumerate() {
             if at.insert(sheet.kind().clone(), i).is_some()
                 || registry.get(sheet.kind().as_str()).is_some()
+                || published.kind(sheet.kind()).is_some()
             {
                 return Err(P::TypeExists(sheet.kind().to_string()));
             }
@@ -92,7 +97,8 @@ impl<'a> Batch<'a> {
 }
 
 impl TypeRegistry {
-    /// Resolve `sheets` and admit them: each parent first (in listed order, depth first, first occurrence kept, a
+    /// Resolve `sheets` and admit them (a sheet may not carry a name the registry or `published` already answers, so
+    /// `Object` and every published base cannot be shadowed within a batch): each parent first (in listed order, depth first, first occurrence kept, a
     /// restated field stays at its inherited place, own new parts last). A parent is looked up in the batch, then in this
     /// registry, then in `published`. All or nothing: on an error the registry is unchanged. Only the emitter and tests
     /// call this; a reader of a catalog never resolves.
@@ -109,7 +115,7 @@ impl TypeRegistry {
         sheets: Vec<KindSheet>,
         published: &dyn PublishedKinds,
     ) -> Result<&mut Self, P> {
-        let mut batch = Batch::new(&sheets, self)?;
+        let mut batch = Batch::new(&sheets, self, published)?;
         for sheet in &sheets {
             batch.resolve(sheet.kind(), self, published)?;
         }
