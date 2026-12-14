@@ -3,6 +3,9 @@
 //! Pattern: Value object — a code with the name it is about; for the author of the description (a developer), so the
 //! name travels with it and no translation is needed.
 
+use super::Widening;
+use crate::{KindName, PartName};
+
 /// A defect in a type description.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
@@ -40,6 +43,53 @@ pub enum DescriptionProblem {
     UnknownCommandKind(String),
     /// A type of this name is already registered.
     TypeExists(String),
+    /// A kind names a parent that is neither in the batch, nor in the registry, nor published.
+    UnknownParent {
+        /// The kind that names the parent.
+        kind: KindName,
+        /// The parent that is not there.
+        parent: KindName,
+    },
+    /// Kinds that extend each other in a circle; the path, the first kind is also the last.
+    Cycle(Vec<KindName>),
+    /// Two parents bring one field that is not identical, and the kind does not restate it.
+    ParentsDisagree {
+        /// The kind with the two parents.
+        kind: KindName,
+        /// The field they disagree about.
+        field: PartName,
+        /// The first parent that brings it.
+        first: KindName,
+        /// The second parent, with another version.
+        second: KindName,
+    },
+    /// Two parents bring one command that is not identical (after rebinding to the kind).
+    CommandsDisagree {
+        /// The kind with the two parents.
+        kind: KindName,
+        /// The command they disagree about.
+        command: PartName,
+        /// The first parent that brings it.
+        first: KindName,
+        /// The second parent, with another version.
+        second: KindName,
+    },
+    /// A kind restates an inherited field and widens it.
+    NotNarrowing {
+        /// The kind that restates the field.
+        kind: KindName,
+        /// The field.
+        field: PartName,
+        /// What it widens.
+        widening: Widening,
+    },
+    /// A kind has a command with the name of an inherited one: commands come from the parents, never overridden.
+    CommandRedefined {
+        /// The kind.
+        kind: KindName,
+        /// The command (its name is lower camel case, so a `PartName`).
+        command: PartName,
+    },
 }
 
 impl DescriptionProblem {
@@ -63,6 +113,12 @@ impl DescriptionProblem {
             Self::ChangeWithInput(_) => "change-with-input",
             Self::UnknownCommandKind(_) => "unknown-command-kind",
             Self::TypeExists(_) => "type-exists",
+            Self::UnknownParent { .. } => "unknown-parent",
+            Self::Cycle(_) => "cycle",
+            Self::ParentsDisagree { .. } => "parents-disagree",
+            Self::CommandsDisagree { .. } => "commands-disagree",
+            Self::NotNarrowing { .. } => "not-narrowing",
+            Self::CommandRedefined { .. } => "command-redefined",
         }
     }
 }
@@ -85,6 +141,45 @@ impl std::fmt::Display for DescriptionProblem {
             | Self::ChangeWithInput(n)
             | Self::UnknownCommandKind(n)
             | Self::TypeExists(n) => write!(f, "{}: {n}", self.code()),
+            Self::UnknownParent { kind, parent } => {
+                write!(f, "{}: {kind} extends {parent}", self.code())
+            }
+            Self::Cycle(path) => {
+                write!(f, "{}: ", self.code())?;
+                for (i, k) in path.iter().enumerate() {
+                    if i > 0 {
+                        f.write_str(" -> ")?;
+                    }
+                    write!(f, "{k}")?;
+                }
+                Ok(())
+            }
+            Self::ParentsDisagree {
+                kind,
+                field,
+                first,
+                second,
+            } => {
+                write!(f, "{}: {kind}.{field} ({first} / {second})", self.code())
+            }
+            Self::CommandsDisagree {
+                kind,
+                command,
+                first,
+                second,
+            } => {
+                write!(f, "{}: {kind}.{command} ({first} / {second})", self.code())
+            }
+            Self::NotNarrowing {
+                kind,
+                field,
+                widening,
+            } => {
+                write!(f, "{}: {kind}.{field} ({})", self.code(), widening.code())
+            }
+            Self::CommandRedefined { kind, command } => {
+                write!(f, "{}: {kind}.{command}", self.code())
+            }
         }
     }
 }

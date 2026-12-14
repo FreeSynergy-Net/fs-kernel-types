@@ -50,7 +50,7 @@ impl TypeRegistry {
         self.insert(description, Mode::Lenient)
     }
 
-    fn insert(
+    pub(super) fn insert(
         &mut self,
         description: TypeDescription,
         mode: Mode,

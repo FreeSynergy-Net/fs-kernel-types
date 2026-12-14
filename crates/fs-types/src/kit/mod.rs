@@ -15,4 +15,6 @@ mod model;
 pub use catalog::{ALL, MEASURE, PERSON_REF, WALL_TIME, WALL_TIME_KINDS};
 pub use model::{Kit, KitField};
 #[cfg(feature = "conformance")]
+pub mod inheritance;
+#[cfg(feature = "conformance")]
 pub mod variants;

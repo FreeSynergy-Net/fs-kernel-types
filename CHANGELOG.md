@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## Unreleased
+
+- Module sheet, package MS-1 (cut module sheet, trait review applied): a kind says what it extends. New input type `KindSheet` (own part + `extends: Vec<KindName>`); `TypeDescription` stays ALWAYS resolved and gets `parents()` and `is_kind()`. `TypeRegistry::resolve(sheets, &dyn PublishedKinds)` resolves a batch, parents first (listed order, depth first), all or nothing, with cycle detection; `PublishedKinds` (Repository) and `BaseKinds` (Null Object, no kinds yet; the base kind `Object` follows in MS-2). New `DescriptionProblem` variants `UnknownParent`, `Cycle`, `ParentsDisagree`, `CommandsDisagree`, `NotNarrowing`, `CommandRedefined`; the closed set `Widening`; the narrowing rule in `FieldDescription::narrows`; inherited commands are rebound to the child in input and result; a child may not redefine an inherited command. Behind the feature `conformance` the check `kit::inheritance::run` (rows K1 to K7). Additive only; the catalog file does not carry the parents yet (MS-4). Written with AI help (Claude Sonnet 5.5, worker).
+
 ## 0.1.9
 
 - `contract_name`: `KindKey` refuses an empty part (`note.`, `note..doc`), like `CommandKey`; the rule of the parts of a dotted key is ONE function (`key_parts`) used by `KindKey`, `CommandWord` and `CommandKey` (no copy). Tightening: a kind key that ends in a dot was accepted before. Written with AI help (Claude Sonnet 5.5, worker).

@@ -3,6 +3,7 @@
 //! Pattern: Value object, built with a Builder-style chain; checked by `validate` before it goes into the registry.
 
 use super::{CommandDescription, FieldDescription};
+use crate::{CheckedName, KindName};
 
 /// What a program tells the world about one data type it owns. Mirrors `TypeDescription` of `types.capnp`.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -20,6 +21,8 @@ pub struct TypeDescription {
     pub fields: Vec<FieldDescription>,
     /// The commands.
     pub commands: Vec<CommandDescription>,
+    /// The parents this description was resolved from, in listed order. Set only by resolution (`TypeRegistry::resolve`).
+    pub(super) extends: Vec<KindName>,
 }
 
 impl TypeDescription {
@@ -33,7 +36,21 @@ impl TypeDescription {
             label: label.to_owned(),
             fields: Vec::new(),
             commands: Vec::new(),
+            extends: Vec::new(),
         }
+    }
+
+    /// The parents this description was resolved from, in listed order; empty for a kind with none. Its fields and
+    /// commands are ALWAYS the resolved ones (parents' parts first, then its own).
+    #[must_use]
+    pub fn parents(&self) -> &[KindName] {
+        &self.extends
+    }
+
+    /// The one comparison of a type name with a kind name (D11): whether this description is the kind `kind`.
+    #[must_use]
+    pub fn is_kind(&self, kind: &KindName) -> bool {
+        self.name == kind.as_str()
     }
 
     /// Add a field.

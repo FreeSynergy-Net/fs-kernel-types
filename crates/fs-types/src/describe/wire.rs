@@ -121,6 +121,7 @@ impl TypeDescription {
             label: r.get_label()?.to_string()?,
             fields: read_fields(r.get_fields()?)?,
             commands,
+            extends: Vec::new(),
         })
     }
 }

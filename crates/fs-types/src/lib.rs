@@ -114,10 +114,10 @@ pub use datetime::{Date, DateTime};
 pub use decimal::Decimal;
 pub use decimal_math::Rounding;
 pub use describe::{
-    AllowedMarks, ChecksWhole, CommandDescription, CommandKind, DescribesType, DescriptionProblem,
-    Edit, FieldChange, FieldDescription, FieldEdit, FieldPath, PartValue, Piece, RecordEdit,
-    RecordIssue, RecordProblem, Targets, TypeDescription, TypeRegistry, WholeChecks, WholeEdit,
-    WholeValue,
+    AllowedMarks, BaseKinds, ChecksWhole, CommandDescription, CommandKind, DescribesType,
+    DescriptionProblem, Edit, FieldChange, FieldDescription, FieldEdit, FieldPath, KindSheet,
+    PartValue, Piece, PublishedKinds, RecordEdit, RecordIssue, RecordProblem, Targets,
+    TypeDescription, TypeRegistry, WholeChecks, WholeEdit, WholeValue, Widening,
 };
 pub use duration::Duration;
 pub use fix::{AccuracyLevel, FixSource, PositionFix};
