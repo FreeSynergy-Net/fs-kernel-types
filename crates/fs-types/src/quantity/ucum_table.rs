@@ -112,8 +112,10 @@ fn property_of(expression: &UnitExpr, result: &EvalResult) -> Option<DimensionNa
 fn shared_property(result: &EvalResult) -> Option<DimensionName> {
     let mut found: Option<&str> = None;
     for unit in get_all_units() {
-        let same = unit.dim == result.dim && !unit.special.is_special();
-        if !same || unit.property.is_empty() || unit.arbitrary.len() != result.arbitrary.len() {
+        let same = unit.dim == result.dim
+            && !unit.special.is_special()
+            && same_atoms(unit.arbitrary, &result.arbitrary);
+        if !same || unit.property.is_empty() {
             continue;
         }
         match found {
@@ -122,6 +124,15 @@ fn shared_property(result: &EvalResult) -> Option<DimensionName> {
         }
     }
     found.and_then(name)
+}
+
+/// Whether a unit of the table has exactly the arbitrary atoms (with exponents) of the result: two different arbitrary units
+/// (`[CFU]`, `[IU]`) are not of the same property just because both have one atom. The crate sorts the atoms of a result;
+/// those of a table unit are sorted here.
+fn same_atoms(unit: &[(&str, i32)], result: &[(&str, i32)]) -> bool {
+    let mut unit = unit.to_vec();
+    unit.sort_unstable();
+    unit == result
 }
 
 /// A UCUM property as the name of a dimension (`electric current` is `electric-current`).

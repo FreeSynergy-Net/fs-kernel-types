@@ -224,3 +224,14 @@ fn no_factor_of_the_table_sits_in_the_gap_the_digit_limit_stands_on() {
         }
     }
 }
+
+#[test]
+fn two_different_arbitrary_units_are_not_of_the_same_property() {
+    // `[CFU].1` is no symbol, so its property is the one all plain units with the same dimension AND the same arbitrary
+    // atoms share: only `[CFU]`. Comparing the atoms by count (all arbitrary units have one) mixed in `[IU]` and the others.
+    assert_eq!(
+        factor("[CFU].1").property(),
+        &name("amount-of-a-proliferating-organism")
+    );
+    assert_eq!(factor("[IU].1").property(), &name("arbitrary"));
+}
