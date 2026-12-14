@@ -68,7 +68,7 @@ fn a_kind_resolves_to_its_parents_fields_and_its_own_base_first() {
     let r = resolve(vec![root(), sheet("Event", vec![f("start")], &["Root"])]).unwrap();
     assert_eq!(names(&r, "Event"), ["id", "name", "start"]);
     assert_eq!(r.get("Event").unwrap().parents(), [kind("Root")]);
-    assert!(r.get("Root").unwrap().parents().is_empty());
+    assert_eq!(r.get("Root").unwrap().parents(), []);
     assert!(r.get("Event").unwrap().is_kind(&kind("Event")));
     assert!(!r.get("Event").unwrap().is_kind(&kind("Root")));
 }
