@@ -9,10 +9,10 @@ use super::{FieldDescription, Widening};
 impl FieldDescription {
     /// Whether `self` (the child's restated line) is an allowed narrowing of `inherited` (same field name).
     /// Allowed: optional to required, editable to read-only, fewer choices, a target set to a smaller set, a target
-    /// from "any" to one kind, fewer marks and mention targets, another label. Everything else is a [`Widening`].
+    /// from "any" to one kind, fewer marks and mention targets, another label, a dimension added to a free measure. Everything else is a [`Widening`].
     ///
     /// # Errors
-    /// The first widening found, in the order basic, multiple, read-only, required, choices, target, marks, targets.
+    /// The first widening found, in the order basic, multiple, read-only, required, choices, target, marks, targets, dimension.
     pub fn narrows(&self, inherited: &FieldDescription) -> Result<(), Widening> {
         let FieldDescription {
             name: _,
@@ -25,6 +25,7 @@ impl FieldDescription {
             read_only,
             marks,
             targets,
+            dimension,
         } = self;
         let FieldDescription {
             name: _,
@@ -37,6 +38,7 @@ impl FieldDescription {
             read_only: i_read_only,
             marks: i_marks,
             targets: i_targets,
+            dimension: i_dimension,
         } = inherited;
         if basic != i_basic {
             return Err(Widening::Basic);
@@ -61,6 +63,12 @@ impl FieldDescription {
         }
         if !targets.kinds().all(|t| i_targets.admit(t).is_ok()) {
             return Err(Widening::MoreTargets);
+        }
+        // A child may ADD a dimension to a free measure, never change or drop the inherited one.
+        match (i_dimension, dimension) {
+            (Some(_), None) => return Err(Widening::DimensionDropped),
+            (Some(i), Some(d)) if i != d => return Err(Widening::DimensionChanged),
+            _ => {}
         }
         Ok(())
     }

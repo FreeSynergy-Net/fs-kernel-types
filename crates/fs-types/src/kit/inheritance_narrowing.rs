@@ -4,7 +4,10 @@
 
 use super::inheritance::{field, sheet};
 use crate::types_capnp::BasicType;
-use crate::{DescriptionProblem as P, FieldDescription, PublishedKinds, TypeRegistry, Widening};
+use crate::{
+    CheckedName, DescriptionProblem as P, DimensionName, FieldDescription, PublishedKinds,
+    TypeRegistry, Widening,
+};
 
 /// One row of the narrowing table: the inherited line, the child's line, the refusal (`None` = admitted).
 fn narrowing_rows() -> Vec<(FieldDescription, FieldDescription, Option<Widening>)> {
@@ -18,7 +21,23 @@ fn narrowing_rows() -> Vec<(FieldDescription, FieldDescription, Option<Widening>
             r.target(target)
         }
     };
+    let measure = |dim: Option<&str>| {
+        let m = field("x", BasicType::Measure);
+        dim.map_or(m.clone(), |d| m.dimension(DimensionName::parse(d).unwrap()))
+    };
     vec![
+        (
+            measure(Some("mass")),
+            measure(Some("length")),
+            Some(Widening::DimensionChanged),
+        ),
+        (
+            measure(Some("mass")),
+            measure(None),
+            Some(Widening::DimensionDropped),
+        ),
+        (measure(None), measure(Some("mass")), None),
+        (measure(Some("mass")), measure(Some("mass")), None),
         (t("x"), field("x", BasicType::Name), Some(Widening::Basic)),
         (t("x"), t("x").multiple(), Some(Widening::Multiple)),
         (t("x").multiple(), t("x"), Some(Widening::Multiple)),

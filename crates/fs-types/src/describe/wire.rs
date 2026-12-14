@@ -8,7 +8,7 @@ use crate::contract_name::MarkName;
 use crate::types_capnp::{
     BasicType, CommandKind, command_description, field_description, type_description,
 };
-use crate::{CheckedName, KindName, ValueKindName};
+use crate::{CheckedName, DimensionName, KindName, ValueKindName};
 use capnp::struct_list;
 
 use super::{
@@ -23,6 +23,9 @@ fn write_field(f: &FieldDescription, mut b: field_description::Builder<'_>) {
     b.set_read_only(f.read_only);
     b.set_label(&f.label);
     b.set_target(&f.target);
+    if let Some(d) = &f.dimension {
+        b.set_dimension(d.as_str());
+    }
     let mut marks = b.reborrow().init_marks(len(f.marks.names().len()));
     for (i, m) in (0..).zip(f.marks.names()) {
         marks.set(i, m.as_str());
@@ -51,7 +54,13 @@ fn read_field(r: field_description::Reader<'_>) -> capnp::Result<FieldDescriptio
     for t in r.get_targets()? {
         targets.push(ValueKindName::parse(t?.to_str()?).map_err(bad)?);
     }
+    // Fail closed: a dimension name that is no `DimensionName` is an error, never a silent free unit.
+    let dimension = match r.get_dimension()?.to_str()? {
+        "" => None,
+        text => Some(DimensionName::parse(text).map_err(bad)?),
+    };
     Ok(FieldDescription {
+        dimension,
         marks: AllowedMarks::of(marks),
         targets: Targets::of(targets).map_err(bad)?,
         name: r.get_name()?.to_string()?,

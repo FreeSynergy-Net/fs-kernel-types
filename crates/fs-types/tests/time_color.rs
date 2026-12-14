@@ -166,7 +166,8 @@ fn the_registry_and_the_wire_numbers_know_both() {
     assert_eq!(BasicType::try_from(22).unwrap(), BasicType::Color);
     assert_eq!(BasicType::try_from(23).unwrap(), BasicType::TimeZone);
     assert_eq!(BasicType::try_from(26).unwrap(), BasicType::InlineText);
-    assert!(BasicType::try_from(27).is_err());
+    assert_eq!(BasicType::try_from(27).unwrap(), BasicType::Measure);
+    assert!(BasicType::try_from(28).is_err());
     assert_eq!(TypeProblem::BadTimeOfDay.code(), "time-of-day.bad");
     assert_eq!(TypeProblem::BadColor.code(), "color.bad");
 }

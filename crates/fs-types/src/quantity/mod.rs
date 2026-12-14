@@ -27,7 +27,7 @@ mod unit_table;
 
 pub use affine_scale::AffineScale;
 pub use difference::Difference;
-pub use dimension::Dimension;
+pub use dimension::{CURRENCY_DIMENSION, Dimension};
 pub use dimensions::Dimensions;
 pub use exact::Exact;
 pub use linear_scale::LinearScale;

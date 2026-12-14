@@ -23,6 +23,10 @@ pub enum Widening {
     MoreMarks,
     /// An `inlineText` allowing a mention target the inherited one does not.
     MoreTargets,
+    /// A `measure` with another dimension than the inherited one.
+    DimensionChanged,
+    /// A `measure` that drops the dimension the inherited one has.
+    DimensionDropped,
 }
 
 impl Widening {
@@ -38,6 +42,8 @@ impl Widening {
             Self::WiderTarget => "wider-target",
             Self::MoreMarks => "more-marks",
             Self::MoreTargets => "more-targets",
+            Self::DimensionChanged => "dimension-changed",
+            Self::DimensionDropped => "dimension-dropped",
         }
     }
 }

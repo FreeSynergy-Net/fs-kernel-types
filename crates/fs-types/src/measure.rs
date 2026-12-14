@@ -97,3 +97,22 @@ impl Measure {
         }
     }
 }
+
+/// Typed as `<number> <unit>` (`12.50 iso4217:EUR`, `500 ucum:g`); the canonical text is the same with the number and unit in
+/// canonical form. A unit that is no member of a unit list is an own unit by IRI, so an unknown word is refused.
+impl crate::BasicValue for Measure {
+    const KIND: crate::types_capnp::BasicType = crate::types_capnp::BasicType::Measure;
+
+    fn parse(typed: &str) -> Result<Self, TypeProblem> {
+        let (value, unit) = typed
+            .trim()
+            .split_once(char::is_whitespace)
+            .ok_or(TypeProblem::Empty)?;
+        Self::from_parts(value, unit.trim())
+    }
+
+    fn canonical(&self) -> String {
+        let (value, unit) = self.to_parts();
+        format!("{value} {unit}")
+    }
+}

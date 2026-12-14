@@ -36,6 +36,7 @@ const STANDARDS: &[(BasicType, &str)] = &[
     (BasicType::LocalDateTime, "RFC 8984 LocalDateTime"),
     (BasicType::ObjectId, "RFC 9562 UUIDv7"),
     (BasicType::InlineText, "ActivityStreams 2.0 content and tag"),
+    (BasicType::Measure, "Valueflows Measure"),
 ];
 
 static LEAVES: LazyLock<Vec<BasicKind>> = LazyLock::new(|| {

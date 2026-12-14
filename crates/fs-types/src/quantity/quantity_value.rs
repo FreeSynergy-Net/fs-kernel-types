@@ -111,6 +111,7 @@ impl Quantity {
     }
 
     fn target(&self, to: &UnitRef) -> Result<&UnitFactor, QuantityProblem> {
+        self.same_currency(to)?;
         if !self.measure.unit.same_annotations(to) {
             return Err(QuantityProblem::AnnotationMismatch {
                 left: self.measure.unit.clone(),
@@ -125,6 +126,19 @@ impl Quantity {
             })
     }
 
+    /// Two different currencies have no exact factor between them: refused with a typed reason, never a guessed rate.
+    fn same_currency(&self, other: &UnitRef) -> Result<(), QuantityProblem> {
+        match (&self.measure.unit, other) {
+            (UnitRef::Currency(a), UnitRef::Currency(b)) if a != b => {
+                Err(QuantityProblem::NoRate {
+                    from: self.measure.unit.clone(),
+                    to: other.clone(),
+                })
+            }
+            _ => Ok(()),
+        }
+    }
+
     fn same_kind(&self, other: &Self) -> Result<(), QuantityProblem> {
         if self.dimension.name() != other.dimension.name() {
             return Err(QuantityProblem::OtherDimension {
@@ -132,6 +146,7 @@ impl Quantity {
                 right: other.dimension.name().clone(),
             });
         }
+        self.same_currency(&other.measure.unit)?;
         if self.measure.unit.same_annotations(&other.measure.unit) {
             Ok(())
         } else {

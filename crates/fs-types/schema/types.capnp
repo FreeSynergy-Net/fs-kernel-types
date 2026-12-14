@@ -54,6 +54,7 @@ enum BasicType {
   localDateTime @24;   # RFC 8984 LocalDateTime (`YYYY-MM-DDTHH:MM:SS`, no zone, no fraction)
   objectId      @25;   # UUIDv7 text (hyphenated, lower case) of a local object (ADR 0085)
   inlineText    @26;   # one paragraph of AS2 `content` with its marks; a WHOLE: edited by `WholeEdit`, never by `FieldEdit`
+  measure       @27;   # a number and its unit (`Measure`): typed as `<number> <unit>`, e.g. `12.50 iso4217:EUR`, `500 ucum:g`; money is a measure
   # Append new kinds here (onlineService, recurrence, quantity, money, sound, video,
   # formatted text ... are in map.md and still to come).
 }
@@ -108,6 +109,7 @@ struct FieldDescription {
   readOnly @7 :Bool;
   marks    @8 :List(Text);               # for `inlineText`: names of the mark kinds allowed ("mention"); unset = plain text only
   targets  @9 :List(Text);               # for `inlineText` with the mark "mention": data type names that may be mentioned
+  dimension @10 :Text;                   # for `measure`: the name of the dimension its unit belongs to ("mass", "currency"); unset = a free unit
 }
 
 struct CommandDescription {

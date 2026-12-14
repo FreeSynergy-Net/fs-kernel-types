@@ -24,6 +24,8 @@ pub enum QuantityRule {
     Annotation,
     /// K5: a UCUM unit reaches another exact base through the entry than through the table.
     SameBase,
+    /// K6: two different currencies of an entry are compared, summed or converted instead of refused with `NoRate`.
+    NoRate,
 }
 
 /// Pattern: Value Object - one broken row.
@@ -65,6 +67,9 @@ pub fn run(dimensions: &Dimensions, table: &dyn UnitTable) -> Vec<QuantityFault>
         }
         if !same_base_ok(dimension, table) {
             fail(QuantityRule::SameBase);
+        }
+        if !no_rate_ok(dimension) {
+            fail(QuantityRule::NoRate);
         }
     }
     faults
@@ -150,5 +155,23 @@ fn same_base_ok(dimension: &Dimension, table: &dyn UnitTable) -> bool {
         let scale = dimension.scale().scale();
         let one = Decimal::from_i64(1);
         scale.to_base(&one, own) == scale.to_base(&one, &theirs)
+    })
+}
+
+/// K6. Two different currencies have no rate in the entry: compare, sum and convert are all refused with `NoRate`.
+fn no_rate_ok(dimension: &Dimension) -> bool {
+    let money = |unit: &&UnitRef| matches!(unit, UnitRef::Currency(_));
+    let units: Vec<&UnitRef> = dimension.units().map(|(u, _)| u).filter(money).collect();
+    units.first().is_none_or(|first| {
+        units.iter().skip(1).all(|other| {
+            let (Some(x), Some(y)) = (one(dimension, first), one(dimension, other)) else {
+                return false;
+            };
+            let no_rate =
+                |r: Option<QuantityProblem>| matches!(r, Some(QuantityProblem::NoRate { .. }));
+            no_rate(x.compare(&y).err())
+                && no_rate(x.sum(&y).err())
+                && no_rate(x.convert(other).err())
+        })
     })
 }

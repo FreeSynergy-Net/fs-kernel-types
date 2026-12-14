@@ -152,8 +152,8 @@ pub use provenance::{Origin, Provenance};
 #[cfg(feature = "ucum")]
 pub use quantity::UcumTable;
 pub use quantity::{
-    AffineScale, Difference, Dimension, Dimensions, Exact, LinearScale, LogarithmicScale, Quantity,
-    QuantityProblem, Scale, ScaleName, UnitFactor, UnitTable,
+    AffineScale, CURRENCY_DIMENSION, Difference, Dimension, Dimensions, Exact, LinearScale,
+    LogarithmicScale, Quantity, QuantityProblem, Scale, ScaleName, UnitFactor, UnitTable,
 };
 pub use record_address::{AddressSite, RECORD_SCHEME, RecordAddress};
 pub use rule::{BasicRules, Rule};

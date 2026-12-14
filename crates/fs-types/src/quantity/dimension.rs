@@ -8,7 +8,10 @@
 use std::sync::Arc;
 
 use super::{Quantity, QuantityProblem, ScaleName, UnitFactor, UnitTable};
-use crate::{DimensionName, Measure, Rounding, UcumCode, UnitRef};
+use crate::{CheckedName, DimensionName, Measure, Rounding, UcumCode, UnitRef};
+
+/// The one dimension that holds the units of the `iso4217:` list (a fact of the list, not a policy).
+pub const CURRENCY_DIMENSION: &str = "currency";
 
 #[derive(Debug, PartialEq, Eq)]
 struct Entry {
@@ -26,7 +29,7 @@ pub struct Dimension {
 }
 
 impl Dimension {
-    /// A dimension from its data. Every unit is a UCUM unit or a unit of our own (an IRI), belongs to `name` (the unit's
+    /// A dimension from its data. Every unit is a UCUM unit, a currency (`iso4217:`) or a unit of our own (an IRI), belongs to `name` (the unit's
     /// property) and suits the scale; the order of the entry is kept.
     ///
     /// # Errors
@@ -40,7 +43,12 @@ impl Dimension {
     ) -> Result<Self, QuantityProblem> {
         let mut held: Vec<(UnitRef, UnitFactor)> = Vec::with_capacity(units.len());
         for (unit, factor) in units {
-            let listed = matches!(unit, UnitRef::Ucum(_) | UnitRef::Own(_));
+            let listed = match unit {
+                UnitRef::Ucum(_) | UnitRef::Own(_) => true,
+                // The iso4217 list is the units of the dimension of money, and of no other.
+                UnitRef::Currency(_) => name.as_str() == CURRENCY_DIMENSION,
+                _ => false,
+            };
             if !listed || factor.property() != &name {
                 return Err(QuantityProblem::WrongDimension {
                     dimension: name,
@@ -117,8 +125,8 @@ impl Dimension {
     /// Parse, don't validate: the one way a `Measure` becomes a quantity of this dimension.
     ///
     /// # Errors
-    /// [`QuantityProblem::WrongDimension`] when the unit is a currency, a Recommendation 20 unit, or one this entry does
-    /// not hold.
+    /// [`QuantityProblem::WrongDimension`] when the unit is a Recommendation 20 unit, or one this entry does not hold (a
+    /// currency is held only by an entry that lists it).
     pub fn admit(&self, measure: Measure) -> Result<Quantity, QuantityProblem> {
         match self.factor(&measure.unit).cloned() {
             Some(factor) => Ok(Quantity::admitted(measure, self.clone(), factor)),

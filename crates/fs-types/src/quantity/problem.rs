@@ -44,6 +44,14 @@ pub enum QuantityProblem {
     DuplicateDimension(DimensionName),
     /// The text of a unit is no UCUM code.
     BadUnit(TypeProblem),
+    /// Two currencies cannot be compared, summed or converted into each other: only a dated rate object may derive a value
+    /// (later); a quantity never invents a rate.
+    NoRate {
+        /// The currency of the first.
+        from: UnitRef,
+        /// The currency of the second.
+        to: UnitRef,
+    },
     /// The calculation itself failed (overflow, too many places).
     Math(MathProblem),
 }
@@ -63,6 +71,7 @@ impl QuantityProblem {
             Self::DuplicateUnit(_) => "quantity.duplicate-unit",
             Self::DuplicateDimension(_) => "quantity.duplicate-dimension",
             Self::BadUnit(_) => "quantity.bad-unit",
+            Self::NoRate { .. } => "quantity.no-rate",
             Self::Math(_) => "quantity.math",
         }
     }

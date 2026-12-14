@@ -3,8 +3,8 @@
 //! Pattern: Builder (`coding.md` §2) — `FieldDescription::new("emails", BasicType::Email).multiple().label("person.emails")`.
 
 use super::{AllowedMarks, Targets};
-use crate::ValueKindName;
 use crate::types_capnp::BasicType;
+use crate::{DimensionName, ValueKindName};
 
 /// One field. Mirrors `FieldDescription` of `types.capnp`.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -30,6 +30,8 @@ pub struct FieldDescription {
     pub marks: AllowedMarks,
     /// For an `inlineText` that allows mentions: the data types that may be mentioned.
     pub targets: Targets,
+    /// For a `measure`: the dimension its unit belongs to; none = a free unit (parsed against the unit lists only).
+    pub dimension: Option<DimensionName>,
 }
 
 impl FieldDescription {
@@ -47,6 +49,7 @@ impl FieldDescription {
             read_only: false,
             marks: AllowedMarks::default(),
             targets: Targets::default(),
+            dimension: None,
         }
     }
 
@@ -101,6 +104,13 @@ impl FieldDescription {
     #[must_use]
     pub fn targets(mut self, targets: Targets) -> Self {
         self.targets = targets;
+        self
+    }
+
+    /// The dimension the unit of a `measure` belongs to.
+    #[must_use]
+    pub fn dimension(mut self, dimension: DimensionName) -> Self {
+        self.dimension = Some(dimension);
         self
     }
 

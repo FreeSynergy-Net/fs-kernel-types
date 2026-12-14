@@ -24,3 +24,8 @@ What is left to complete this repo. One open line per item; a done item is ticke
 - [ ] UN-1 card C5: the places rule of a converted or summed value (`quantity/places.rs`) becomes part of the dimension's rounding data if someone needs it otherwise (CLAUDE.md 7a.10).
 - [x] UN-1 card C6 (14.12.2026, tests/ucum_table.rs asserts `g`, `kg`, `[lb_av]` exist): the kit row K3 passes silently when the table lacks `g`, `kg` or `[lb_av]`; the kit test of the UN-1b adapter must assert that these codes exist.
 - [ ] R-7 (rename wave): remove `crates/pointers`, the `crates/pointers/*` workspace glob and the pointer-probe step in `.github/workflows/semver.yml`; yank the three pointers `fs-types`, `fs-records`, `fs-conformance` (0.1.11) once every user has switched to the `fs-kernel-types*` names.
+- [ ] UN-2: the `dimension = "<name>"` line in `[[kinds]]` fields (reader and emitter of the sheet text) lives in fs-tool-release (MS-3, C2): accept and write it back; the field of the description is `FieldDescription::dimension`.
+- [ ] UN-2: the shipped entry of the `currency` dimension (all iso4217 codes, from `iso_currency`) and where dimension entries are loaded from (catalog data) are UN-3; `kit::currency::currency_dimension` only builds an entry from the codes it is given.
+- [ ] UN-2: the chooser preset "money" = `measure` + dimension `currency` (data of the chooser, UN-4); no second basic word.
+- [ ] UN-2: a dated rate object that may derive a value between two currencies (today `QuantityProblem::NoRate`).
+

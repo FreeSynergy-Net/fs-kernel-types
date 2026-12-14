@@ -84,6 +84,9 @@ fn fields_ok(fields: &[FieldDescription], scope: &str, mode: Mode) -> Result<(),
                 return Err(P::DuplicateChoice(format!("{at}.{k}")));
             }
         }
+        if f.dimension.is_some() && f.basic != BasicType::Measure {
+            return Err(P::DimensionOnNonMeasure(at));
+        }
         if !f.target.is_empty() {
             if f.basic != BasicType::Reference {
                 return Err(P::TargetOnNonReference(at));
