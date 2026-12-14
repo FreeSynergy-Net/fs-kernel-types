@@ -16,7 +16,8 @@ pub const CREATIVE_WORK_STANDARD: &str = "https://schema.org/CreativeWork";
 /// - `name`: one line; a text object (all languages in one object) arrives with the text-object basic type.
 /// - `licence`: a REFERENCE BY NAME, an SPDX-like expression as plain text; the value objects live in the crate
 ///   `fs-kernel-license`, which parses and checks it at the edge of the module (this crate does not depend on it).
-/// - Not here yet: `look` (poster, trailer): there is no variant system for media in this crate; see the checklist.
+/// - Not here, on purpose: `look` (poster, trailer). A work's media are `Depiction` variants (`variants::Depiction`):
+///   one media object per medium, named by `MediaRef`; a work never holds bytes or a path, and no field repeats them.
 pub const CREATIVE_WORK: Kit = Kit::new(
     "creative_work",
     CREATIVE_WORK_STANDARD,

@@ -1,4 +1,5 @@
-//! The resolved descriptions of the base kinds above `Object`: `CreativeWork`, `Document`, `Page`.
+//! The resolved descriptions of the base kinds above `Object`: `CreativeWork`, `Document`, `Page`, `MediaObject`,
+//! `ImageObject`, `AudioObject`, `VideoObject`.
 //!
 //! Pattern: Adapter + Singleton – the kits (const data) resolved ONCE, parents first, against `Object` as one registry.
 
@@ -6,7 +7,9 @@ use std::sync::OnceLock;
 
 use super::{KindSheet, PublishedKinds, TypeDescription, TypeRegistry, object_kind};
 use crate::kit::{
-    CREATIVE_WORK, CREATIVE_WORK_STANDARD, DOCUMENT, DOCUMENT_STANDARD, PAGE_STANDARD,
+    AUDIO_OBJECT, AUDIO_OBJECT_STANDARD, CREATIVE_WORK, CREATIVE_WORK_STANDARD, DOCUMENT,
+    DOCUMENT_STANDARD, IMAGE_OBJECT, IMAGE_OBJECT_STANDARD, MEDIA_OBJECT, MEDIA_OBJECT_STANDARD,
+    PAGE_STANDARD, VIDEO_OBJECT, VIDEO_OBJECT_STANDARD,
 };
 use crate::{CheckedName, KindName};
 
@@ -34,7 +37,8 @@ fn sheet(
 }
 
 /// The resolved kind `name` if it is one of the derived base kinds: `CreativeWork` (fields of [`CREATIVE_WORK`]),
-/// `Document` (fields of [`DOCUMENT`]), `Page` (no own field). No commands. Label `creative-work`, `document`, `page`.
+/// `Document` (fields of [`DOCUMENT`]), `Page` (no own field), `MediaObject` (extends `CreativeWork`; fields of
+/// [`MEDIA_OBJECT`]) and its three kinds `ImageObject`, `AudioObject`, `VideoObject`. No commands. Label `creative-work`, `document`, `page`.
 pub(super) fn derived(name: &KindName) -> Option<&'static TypeDescription> {
     static ALL: OnceLock<TypeRegistry> = OnceLock::new();
     let reg = ALL.get_or_init(|| {
@@ -55,6 +59,34 @@ pub(super) fn derived(name: &KindName) -> Option<&'static TypeDescription> {
                 KindName::creative_work(),
             ),
             sheet("Page", PAGE_STANDARD, "page", &[], KindName::document()),
+            sheet(
+                "MediaObject",
+                MEDIA_OBJECT_STANDARD,
+                "media-object",
+                &MEDIA_OBJECT.field_descriptions(),
+                KindName::creative_work(),
+            ),
+            sheet(
+                "ImageObject",
+                IMAGE_OBJECT_STANDARD,
+                "image-object",
+                &IMAGE_OBJECT.field_descriptions(),
+                KindName::media_object(),
+            ),
+            sheet(
+                "AudioObject",
+                AUDIO_OBJECT_STANDARD,
+                "audio-object",
+                &AUDIO_OBJECT.field_descriptions(),
+                KindName::media_object(),
+            ),
+            sheet(
+                "VideoObject",
+                VIDEO_OBJECT_STANDARD,
+                "video-object",
+                &VIDEO_OBJECT.field_descriptions(),
+                KindName::media_object(),
+            ),
         ];
         reg.resolve(sheets, &ObjectOnly)
             .expect("the derived base kinds resolve against `Object`");
@@ -64,6 +96,10 @@ pub(super) fn derived(name: &KindName) -> Option<&'static TypeDescription> {
         KindName::creative_work(),
         KindName::document(),
         KindName::page(),
+        KindName::media_object(),
+        KindName::image_object(),
+        KindName::audio_object(),
+        KindName::video_object(),
     ];
     wanted
         .contains(name)
