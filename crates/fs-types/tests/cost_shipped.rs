@@ -60,7 +60,11 @@ fn the_three_shipped_kinds_load() {
 fn time_is_exact_time_units_only_and_adds_across_them() {
     let all = shipped();
     let time = all.get(&CostKindName::time()).unwrap();
-    let units: Vec<String> = time.units().iter().map(|u| u.canonical()).collect();
+    let units: Vec<String> = time
+        .units()
+        .iter()
+        .map(fs_kernel_types::UnitRef::canonical)
+        .collect();
     assert_eq!(units, ["ucum:s", "ucum:min", "ucum:h", "ucum:d", "ucum:wk"]);
     assert_eq!(time.sum_rule(), SumRuleName::ConvertInDimension);
     assert!(time.takes_factors());

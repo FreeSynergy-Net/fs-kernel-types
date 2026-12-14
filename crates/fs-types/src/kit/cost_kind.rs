@@ -77,7 +77,7 @@ fn sample(kind: &CostKind, unit: &UnitRef) -> Measure {
     let value = kind
         .scale()
         .and_then(<[_]>::first)
-        .cloned()
+        .copied()
         .unwrap_or_else(|| Decimal::parse("1").expect("`1` is a decimal"));
     Measure::new(value, unit.clone())
 }

@@ -71,7 +71,7 @@ fn no_units_in_a_row_means_every_unit_of_the_dimension() {
     assert_eq!(kind.units().len(), 5);
 }
 
-fn field_error(row: CostKindRow<'_>) -> (RowField, TypeProblem) {
+fn field_error(row: &CostKindRow<'_>) -> (RowField, TypeProblem) {
     match row.parse(&dimensions()) {
         Err(CostProblem::Field { field, problem }) => (field, problem),
         other => panic!("expected a field problem, got {other:?}"),
@@ -83,7 +83,7 @@ fn every_wrong_field_fails_loud_naming_the_field() {
     let bad = |f: fn(&mut CostKindRow<'static>)| {
         let mut row = co2e();
         f(&mut row);
-        field_error(row).0
+        field_error(&row).0
     };
     assert_eq!(bad(|r| r.name = "Cost.Co2e"), RowField::Name);
     assert_eq!(bad(|r| r.dimension = "Time"), RowField::Dimension);
@@ -103,7 +103,7 @@ fn a_typo_in_the_sum_rule_is_refused_never_defaulted() {
         ..co2e()
     };
     assert_eq!(
-        field_error(row),
+        field_error(&row),
         (RowField::SumRule, TypeProblem::NotInList)
     );
 }
