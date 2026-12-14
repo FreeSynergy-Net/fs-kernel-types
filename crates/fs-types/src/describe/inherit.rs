@@ -7,6 +7,7 @@
 use super::{
     CommandDescription, DescriptionProblem as P, FieldDescription, KindSheet, TypeDescription,
 };
+use crate::types_capnp::Lineage;
 use crate::{CheckedName, KindName, PartName};
 
 fn part_name(name: &str) -> Result<PartName, P> {
@@ -139,6 +140,12 @@ impl KindSheet {
         out.fields = fields(self.kind(), parents, &own.fields)?;
         out.commands = commands(self.kind(), parents, &own.commands)?;
         out.extends = self.parents().to_vec();
+        let inherited = parents.iter().any(|(_, p)| p.lineage() == Lineage::Single);
+        out.lineage = if inherited || own.lineage == Lineage::Single {
+            Lineage::Single
+        } else {
+            Lineage::Many
+        };
         Ok(out)
     }
 }

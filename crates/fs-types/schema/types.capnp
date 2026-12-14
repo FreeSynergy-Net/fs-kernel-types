@@ -181,6 +181,9 @@ struct FieldChange {
   }
 }
 
+# Whether kinds below a kind may take only ONE parent (the base kind `Profile` says so; a kind inherits it from its parents).
+enum Lineage { many @0; single @1; }
+
 struct TypeDescription {
   name     @0 :Text;                     # data type name, unique across programs: "Person"
   program  @1 :Text;                     # owner program (ADR 0050): "fs-people"
@@ -191,6 +194,8 @@ struct TypeDescription {
   # Kind names of the parents (`Object`, `Person`), in listed order; written only when there are parents. `fields` and
   # `commands` are already resolved: a reader never resolves again, and an older reader sees every field.
   extends  @6 :List(Text);
+  # `single` when this kind or an ancestor allows one parent only; written only then, so a catalog without it stays byte-identical.
+  lineage  @7 :Lineage;
 }
 
 # Every program that owns a data type implements this (the provider rule of ADR 0045 applies:
