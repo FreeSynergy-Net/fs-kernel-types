@@ -6,12 +6,11 @@
 use super::{AUDIO_OBJECT, IMAGE_OBJECT, Kit, MEDIA_OBJECT, VIDEO_OBJECT};
 use crate::{MediaTypeName, TypeProblem};
 
-/// Pattern: Specification – a media kit, the kit it extends and the top-level media type its `encoding_format` must
+/// Pattern: Specification – a media kit and the top-level media type its `encoding_format` must
 /// have (`image`, `audio`, `video`; empty = any).
 #[derive(Clone, Copy, Debug)]
 pub struct MediaKit {
     kit: &'static Kit,
-    parent: Option<&'static Kit>,
     top_level: &'static str,
 }
 
@@ -20,12 +19,6 @@ impl MediaKit {
     #[must_use]
     pub fn kit(&self) -> &'static Kit {
         self.kit
-    }
-
-    /// The media kit it extends; `None` for `MediaObject`, which extends `CreativeWork`.
-    #[must_use]
-    pub fn parent(&self) -> Option<&'static Kit> {
-        self.parent
     }
 
     /// Does this media type fit the kit? `image/*` (including `image/svg+xml`) for `ImageObject`, `audio/*` for
@@ -43,26 +36,22 @@ impl MediaKit {
     }
 }
 
-/// The four media kits, parents first: `MediaObject`, `ImageObject`, `AudioObject`, `VideoObject`.
+/// The four media kits (what each extends is declared once, in `describe/derived_kinds.rs`): `MediaObject`, `ImageObject`, `AudioObject`, `VideoObject`.
 pub const MEDIA_KITS: [MediaKit; 4] = [
     MediaKit {
         kit: &MEDIA_OBJECT,
-        parent: None,
         top_level: "",
     },
     MediaKit {
         kit: &IMAGE_OBJECT,
-        parent: Some(&MEDIA_OBJECT),
         top_level: "image",
     },
     MediaKit {
         kit: &AUDIO_OBJECT,
-        parent: Some(&MEDIA_OBJECT),
         top_level: "audio",
     },
     MediaKit {
         kit: &VIDEO_OBJECT,
-        parent: Some(&MEDIA_OBJECT),
         top_level: "video",
     },
 ];

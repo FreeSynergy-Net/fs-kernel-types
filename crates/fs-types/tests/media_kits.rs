@@ -116,12 +116,6 @@ fn k1_the_media_kit_objects_match_the_kits_and_a_kind_extending_one_resolves() {
     for (media, kit) in MEDIA_KITS.iter().zip(kits) {
         assert_eq!(media.kit().name, kit.name);
     }
-    assert!(MEDIA_KITS[0].parent().is_none());
-    assert!(
-        MEDIA_KITS[1..]
-            .iter()
-            .all(|m| m.parent().unwrap().name == "media_object")
-    );
     let r = resolve(vec![sheet(
         "Photograph",
         vec![f("camera")],

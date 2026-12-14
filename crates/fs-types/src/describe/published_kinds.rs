@@ -14,7 +14,8 @@ pub trait PublishedKinds {
 
 /// Pattern: Null Object root – the kinds fs-types itself publishes: the base kind `Object` (fields `id`, `published`,
 /// `updated`, all read-only, no commands), defined once in `kit::OBJECT`, and the derived `CreativeWork`, `Document`, `Page` (each extends the one before;
-/// fields of `kit::CREATIVE_WORK`, `kit::DOCUMENT`); the set only grows.
+/// fields of `kit::CREATIVE_WORK`, `kit::DOCUMENT`) and the media kinds `MediaObject` (extends `CreativeWork`),
+/// `ImageObject`, `AudioObject`, `VideoObject` (each extends `MediaObject`; fields of `kit::MEDIA_OBJECT` and so on); the set only grows.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct BaseKinds;
 
