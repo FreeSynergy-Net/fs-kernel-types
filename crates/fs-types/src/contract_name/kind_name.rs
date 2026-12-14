@@ -118,7 +118,7 @@ impl KindName {
 }
 
 impl KindName {
-    /// The base kind of what a resource, an intent or a recipe line names (ValueFlows `ResourceSpecification`, extends
+    /// The base kind of what a resource, an intent or a recipe line names (`ValueFlows` `ResourceSpecification`, extends
     /// `Object`); `Product` and `ProductGroup` are kinds of it.
     ///
     /// # Panics

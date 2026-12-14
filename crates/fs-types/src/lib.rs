@@ -36,6 +36,10 @@
 //!   [`MediaCatalog`] (the medium entries as data), [`Model`] (glTF 2.0) and the kits `kit::MEDIA_OBJECT`, `IMAGE_OBJECT`,
 //!   `AUDIO_OBJECT`, `VIDEO_OBJECT`.
 //!
+//! * Trade goods (unreleased, TP-1): [`Gtin`] (GTIN-8/12/13/14, GS1 check digit, one 14-digit value; [`GtinScope`] says global or restricted),
+//!   the basic type `gtin`, the base kit `kit::RESOURCE_SPECIFICATION` (kind `ResourceSpecification`, extends `Object`), [`SpecificationRef`]
+//!   (a reference proven to name a specification kind) and [`Quantity::scaled`] (exact scaling on a ratio scale only).
+//!
 //! * Record address and whole edits: [`RecordAddress`] (`freesynergy://…?id=…`), [`WholeEdit`] / [`FieldChange`] / [`RecordEdit`] beside
 //!   [`FieldEdit`], the basic word `inlineText` with the field data [`AllowedMarks`] and [`Targets`].
 //!
@@ -74,9 +78,9 @@ pub mod describe;
 mod duration;
 mod fix;
 mod geo;
+mod gltf_model;
 mod gtin;
 mod gtin_scope;
-mod gltf_model;
 mod ids;
 mod image;
 mod iri;
