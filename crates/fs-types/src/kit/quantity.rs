@@ -7,8 +7,8 @@
 //! list of dimensions: the rows read the entries they are given; K3 reads two facts the UCUM standard fixes.
 
 use crate::{
-    Decimal, Dimension, DimensionName, Dimensions, Exact, Measure, Quantity, QuantityProblem,
-    UcumCode, UnitRef, UnitTable,
+    CURRENCY_DIMENSION, CheckedName, Decimal, Dimension, DimensionName, Dimensions, Exact, Measure,
+    Quantity, QuantityProblem, UcumCode, UnitRef, UnitTable,
 };
 
 /// Which row is broken.
@@ -24,7 +24,7 @@ pub enum QuantityRule {
     Annotation,
     /// K5: a UCUM unit reaches another exact base through the entry than through the table.
     SameBase,
-    /// K6: two different currencies of an entry are compared, summed or converted instead of refused with `NoRate`.
+    /// K6: two different units of the money dimension are compared, summed or converted instead of refused with `NoRate`.
     NoRate,
 }
 
@@ -158,20 +158,21 @@ fn same_base_ok(dimension: &Dimension, table: &dyn UnitTable) -> bool {
     })
 }
 
-/// K6. Two different currencies have no rate in the entry: compare, sum and convert are all refused with `NoRate`.
+/// K6. In the dimension of money no two different units (a currency or a unit of our own) have a rate in the entry:
+/// compare, sum and convert of EVERY pair are refused with `NoRate`.
 fn no_rate_ok(dimension: &Dimension) -> bool {
-    let money = |unit: &&UnitRef| matches!(unit, UnitRef::Currency(_));
-    let units: Vec<&UnitRef> = dimension.units().map(|(u, _)| u).filter(money).collect();
-    units.first().is_none_or(|first| {
-        units.iter().skip(1).all(|other| {
-            let (Some(x), Some(y)) = (one(dimension, first), one(dimension, other)) else {
+    if dimension.name().as_str() != CURRENCY_DIMENSION {
+        return true;
+    }
+    let units: Vec<&UnitRef> = dimension.units().map(|(u, _)| u).collect();
+    units.iter().all(|a| {
+        units.iter().filter(|b| a != *b).all(|b| {
+            let (Some(x), Some(y)) = (one(dimension, a), one(dimension, b)) else {
                 return false;
             };
             let no_rate =
                 |r: Option<QuantityProblem>| matches!(r, Some(QuantityProblem::NoRate { .. }));
-            no_rate(x.compare(&y).err())
-                && no_rate(x.sum(&y).err())
-                && no_rate(x.convert(other).err())
+            no_rate(x.compare(&y).err()) && no_rate(x.sum(&y).err()) && no_rate(x.convert(b).err())
         })
     })
 }

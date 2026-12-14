@@ -7,8 +7,8 @@
 use std::cmp::Ordering;
 
 use super::places::{Operand, keep};
-use super::{Difference, Dimension, Exact, QuantityProblem, UnitFactor};
-use crate::{DimensionName, Measure, UnitRef};
+use super::{CURRENCY_DIMENSION, Difference, Dimension, Exact, QuantityProblem, UnitFactor};
+use crate::{CheckedName, DimensionName, Measure, UnitRef};
 
 /// Pattern: Value Object - a [`Measure`] proven to be of one dimension (only [`Dimension::admit`] builds one).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -126,17 +126,16 @@ impl Quantity {
             })
     }
 
-    /// Two different currencies have no exact factor between them: refused with a typed reason, never a guessed rate.
+    /// In the dimension of money two different units (a currency or a unit of our own) have no exact factor between them: refused with a typed reason, never a guessed rate.
     fn same_currency(&self, other: &UnitRef) -> Result<(), QuantityProblem> {
-        match (&self.measure.unit, other) {
-            (UnitRef::Currency(a), UnitRef::Currency(b)) if a != b => {
-                Err(QuantityProblem::NoRate {
-                    from: self.measure.unit.clone(),
-                    to: other.clone(),
-                })
-            }
-            _ => Ok(()),
+        let money = self.dimension.name().as_str() == CURRENCY_DIMENSION;
+        if money && &self.measure.unit != other {
+            return Err(QuantityProblem::NoRate {
+                from: self.measure.unit.clone(),
+                to: other.clone(),
+            });
         }
+        Ok(())
     }
 
     fn same_kind(&self, other: &Self) -> Result<(), QuantityProblem> {

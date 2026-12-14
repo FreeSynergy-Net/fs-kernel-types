@@ -44,7 +44,9 @@ impl Dimension {
         let mut held: Vec<(UnitRef, UnitFactor)> = Vec::with_capacity(units.len());
         for (unit, factor) in units {
             let listed = match unit {
-                UnitRef::Ucum(_) | UnitRef::Own(_) => true,
+                // No UCUM property `currency` exists: a UCUM unit is never money.
+                UnitRef::Ucum(_) => name.as_str() != CURRENCY_DIMENSION,
+                UnitRef::Own(_) => true,
                 // The iso4217 list is the units of the dimension of money, and of no other.
                 UnitRef::Currency(_) => name.as_str() == CURRENCY_DIMENSION,
                 _ => false,

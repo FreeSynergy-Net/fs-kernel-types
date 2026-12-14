@@ -107,6 +107,19 @@ fn the_dimension_travels_on_the_wire_and_a_bad_name_is_refused() {
     assert!(read(&msg).is_err());
 }
 
+struct NoTable;
+impl UnitTable for NoTable {
+    fn parse(&self, t: &str) -> Result<fs_kernel_types::UcumCode, QuantityProblem> {
+        Ok(fs_kernel_types::UcumCode::parse(t)?)
+    }
+    fn factor(
+        &self,
+        c: &fs_kernel_types::UcumCode,
+    ) -> Result<fs_kernel_types::UnitFactor, QuantityProblem> {
+        Err(QuantityProblem::UnknownUnit(c.clone()))
+    }
+}
+
 fn currencies() -> fs_kernel_types::Dimension {
     currency_dimension(&["EUR", "USD"]).unwrap()
 }
@@ -139,18 +152,6 @@ fn two_currencies_in_one_sum_or_conversion_are_refused_with_no_rate() {
 
 #[test]
 fn k6_the_kit_row_is_green_for_the_currency_entry() {
-    struct NoTable;
-    impl UnitTable for NoTable {
-        fn parse(&self, t: &str) -> Result<fs_kernel_types::UcumCode, QuantityProblem> {
-            Ok(fs_kernel_types::UcumCode::parse(t)?)
-        }
-        fn factor(
-            &self,
-            c: &fs_kernel_types::UcumCode,
-        ) -> Result<fs_kernel_types::UnitFactor, QuantityProblem> {
-            Err(QuantityProblem::UnknownUnit(c.clone()))
-        }
-    }
     let mut all = Dimensions::new();
     all.insert(currencies()).unwrap();
     let faults = run(&all, &NoTable);
@@ -159,4 +160,54 @@ fn k6_the_kit_row_is_green_for_the_currency_entry() {
         "{faults:?}"
     );
     assert_eq!(faults, vec![]);
+}
+
+#[test]
+fn a_unit_of_our_own_in_the_money_dimension_has_no_rate_to_a_currency() {
+    use fs_kernel_types::{Dimension, Rounding, ScaleName, UnitFactor};
+    let name = dim("currency");
+    let one = || fs_kernel_types::Exact::ratio(1, 1).unwrap();
+    let zero = || fs_kernel_types::Exact::ratio(0, 1).unwrap();
+    let factor = || UnitFactor::new(name.clone(), one(), zero()).unwrap();
+    let hour = UnitRef::parse("https://example.org/units/time-bank-hour").unwrap();
+    let eur = UnitRef::parse("iso4217:EUR").unwrap();
+    let money = Dimension::new(
+        name.clone(),
+        ScaleName::Linear,
+        Rounding::HalfEven,
+        vec![(eur.clone(), factor()), (hour.clone(), factor())],
+    )
+    .unwrap();
+    let ten = |unit: &UnitRef| {
+        money
+            .admit(Measure::new(Decimal::from_i64(10), unit.clone()))
+            .unwrap()
+    };
+    let (euros, hours) = (ten(&eur), ten(&hour));
+    assert!(matches!(
+        euros.convert(&hour),
+        Err(QuantityProblem::NoRate { .. })
+    ));
+    assert!(matches!(
+        euros.sum(&hours),
+        Err(QuantityProblem::NoRate { .. })
+    ));
+    assert!(matches!(
+        hours.compare(&euros),
+        Err(QuantityProblem::NoRate { .. })
+    ));
+    let mut all = Dimensions::new();
+    all.insert(money).unwrap();
+    assert_eq!(run(&all, &NoTable), vec![]);
+    // A UCUM unit is never money.
+    let gram = UnitRef::parse("ucum:g").unwrap();
+    assert!(matches!(
+        Dimension::new(
+            name.clone(),
+            ScaleName::Linear,
+            Rounding::HalfEven,
+            vec![(gram, factor())]
+        ),
+        Err(QuantityProblem::WrongDimension { .. })
+    ));
 }
