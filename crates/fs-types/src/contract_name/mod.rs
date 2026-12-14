@@ -13,6 +13,7 @@ mod key_parts;
 mod kind_key;
 mod kind_name;
 mod mark_name;
+mod medium_name;
 #[cfg(feature = "conformance")]
 mod name_rules;
 mod provider_name;
@@ -24,6 +25,7 @@ pub use dimension_name::{DIMENSION_NAME_MAX, DimensionName};
 pub use kind_key::{KIND_KEY_MAX, KindKey};
 pub use kind_name::{KIND_NAME_MAX, KindName};
 pub use mark_name::{MARK_NAME_MAX, MarkName};
+pub use medium_name::{MEDIUM_NAME_MAX, MediumName};
 #[cfg(feature = "conformance")]
 pub use name_rules::{NameFault, check_name};
 pub use provider_name::{PROVIDER_NAME_MAX, ProviderName};

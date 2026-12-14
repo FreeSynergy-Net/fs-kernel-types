@@ -4,7 +4,7 @@
 //! Pattern: Adapter – `Kit` (const data) to `FieldDescription` (the description every program reports, ADR 0066).
 
 use super::Kit;
-use crate::FieldDescription;
+use crate::{CheckedName, DimensionName, FieldDescription};
 
 fn lower_camel(snake: &str) -> String {
     let mut out = String::with_capacity(snake.len());
@@ -23,7 +23,10 @@ fn lower_camel(snake: &str) -> String {
 }
 
 impl Kit {
-    /// The fields as descriptions: name in lower camel case, `choices`, `required`.
+    /// The fields as descriptions: name in lower camel case, `choices`, `required`, `dimension`.
+    ///
+    /// # Panics
+    /// A kit field names a dimension that is no `DimensionName` (the kits of this crate are tested).
     #[must_use]
     pub fn field_descriptions(&self) -> Vec<FieldDescription> {
         self.fields
@@ -34,6 +37,9 @@ impl Kit {
                 d.read_only = f.read_only;
                 f.label.clone_into(&mut d.label);
                 d.choices = f.choices.iter().map(|c| (*c).to_owned()).collect();
+                d.dimension = (!f.dimension.is_empty()).then(|| {
+                    DimensionName::parse(f.dimension).expect("a kit dimension is a valid name")
+                });
                 d
             })
             .collect()

@@ -25,6 +25,9 @@ pub struct KitField {
     pub read_only: bool,
     /// Translation key of the label (`coding.md` section 2a); empty = none (a storage-only kit needs none).
     pub label: &'static str,
+    /// Only for [`BasicType::Measure`]: the name of the dimension the unit must belong to (carried to
+    /// `FieldDescription::dimension`); empty = a free unit.
+    pub dimension: &'static str,
 }
 
 impl KitField {
@@ -40,7 +43,16 @@ impl KitField {
             since: 1,
             read_only: false,
             label: "",
+            dimension: "",
         }
+    }
+
+    /// The dimension a `measure` field's unit belongs to (`amount-of-information`, `pixel-count`): the NAME of an entry that the
+    /// rules' dimension registry holds as data.
+    #[must_use]
+    pub const fn dimension(mut self, dimension: &'static str) -> Self {
+        self.dimension = dimension;
+        self
     }
 
     /// The program sets the value itself; shown, never edited.
@@ -152,6 +164,10 @@ impl Kit {
             let is_choice = f.basic as u16 == BasicType::Choice as u16;
             let has_words = !f.choices.is_empty();
             assert!(is_choice == has_words, "choices exactly for a choice field");
+            assert!(
+                f.dimension.is_empty() || f.basic as u16 == BasicType::Measure as u16,
+                "a dimension only for a measure field"
+            );
             if i > 0 {
                 assert!(fields[i - 1].since <= f.since, "since never falls");
             }

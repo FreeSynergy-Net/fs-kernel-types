@@ -32,6 +32,10 @@
 //! * Text objects: [`variants`] ([`Variants`], one thing with all its variants inside) and its first kind, a text with all
 //!   its languages ([`Translated`], [`TextObject`]); feature `conformance`: the check `kit::variants::run`.
 //!
+//! * Media (unreleased): the axis [`Medium`] (`Axis::when_missing`: [`WhenMissing`]), [`Depiction`] (a work's media by medium, [`MediaRef`]),
+//!   [`MediaCatalog`] (the medium entries as data), [`Model`] (glTF 2.0) and the kits `kit::MEDIA_OBJECT`, `IMAGE_OBJECT`,
+//!   `AUDIO_OBJECT`, `VIDEO_OBJECT`.
+//!
 //! * Record address and whole edits: [`RecordAddress`] (`freesynergy://…?id=…`), [`WholeEdit`] / [`FieldChange`] / [`RecordEdit`] beside
 //!   [`FieldEdit`], the basic word `inlineText` with the field data [`AllowedMarks`] and [`Targets`].
 //!
@@ -70,6 +74,7 @@ pub mod describe;
 mod duration;
 mod fix;
 mod geo;
+mod gltf_model;
 mod ids;
 mod image;
 mod iri;
@@ -115,8 +120,8 @@ pub use choice::Choice;
 pub use color::Color;
 pub use contract_name::{
     COMMAND_KEY_MAX, COMMAND_WORD_MAX, CheckedName, CommandKey, CommandWord, DIMENSION_NAME_MAX,
-    DimensionName, KIND_KEY_MAX, KIND_NAME_MAX, KindKey, KindName, MARK_NAME_MAX, MarkName,
-    PROVIDER_NAME_MAX, ProviderName,
+    DimensionName, KIND_KEY_MAX, KIND_NAME_MAX, KindKey, KindName, MARK_NAME_MAX, MEDIUM_NAME_MAX,
+    MarkName, MediumName, PROVIDER_NAME_MAX, ProviderName,
 };
 pub use datetime::{Date, DateTime};
 pub use decimal::Decimal;
@@ -130,6 +135,7 @@ pub use describe::{
 pub use duration::Duration;
 pub use fix::{AccuracyLevel, FixSource, PositionFix};
 pub use geo::GeoPoint;
+pub use gltf_model::Model;
 pub use ids::{FileRef, MediaType, ObjectId, Revision};
 pub use image::Image;
 pub use iri::{Link, Reference};
@@ -177,8 +183,9 @@ pub use value_kind::{
 };
 pub use values::{ContactValue, EmailAddress, PhoneNumber, ValueProblem};
 pub use variants::{
-    AlreadyNamed, Axis, Chain, CommonSet, CommonSets, Coverage, Fallback, LanguageChain, Lookup,
+    AlreadyNamed, Axis, Chain, CommonSet, CommonSets, Coverage, Depiction, DuplicateMedium,
+    Fallback, LanguageChain, Lookup, MEDIUM_ENTRIES, MediaCatalog, MediaRef, Medium, MediumEntry,
     NameProblem, Namespace, ObjectName, Override, Reason, Ref, Required, Shown, Surroundings, Used,
-    Variants,
+    Variants, WhenMissing,
 };
 pub use verb::ActivityKind;

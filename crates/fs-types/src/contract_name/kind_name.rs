@@ -79,6 +79,44 @@ impl KindName {
     }
 }
 
+impl KindName {
+    /// The base kind of media objects (schema.org `MediaObject`, extends `CreativeWork`).
+    ///
+    /// # Panics
+    /// Never: the word is a valid kind name.
+    #[must_use]
+    pub fn media_object() -> Self {
+        Self::parse("MediaObject").expect("`MediaObject` is a valid kind name")
+    }
+
+    /// The kind of image media objects (schema.org `ImageObject`, extends `MediaObject`).
+    ///
+    /// # Panics
+    /// Never: the word is a valid kind name.
+    #[must_use]
+    pub fn image_object() -> Self {
+        Self::parse("ImageObject").expect("`ImageObject` is a valid kind name")
+    }
+
+    /// The kind of audio media objects (schema.org `AudioObject`, extends `MediaObject`).
+    ///
+    /// # Panics
+    /// Never: the word is a valid kind name.
+    #[must_use]
+    pub fn audio_object() -> Self {
+        Self::parse("AudioObject").expect("`AudioObject` is a valid kind name")
+    }
+
+    /// The kind of video media objects (schema.org `VideoObject`, extends `MediaObject`).
+    ///
+    /// # Panics
+    /// Never: the word is a valid kind name.
+    #[must_use]
+    pub fn video_object() -> Self {
+        Self::parse("VideoObject").expect("`VideoObject` is a valid kind name")
+    }
+}
+
 impl std::fmt::Display for KindName {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(&self.name)
