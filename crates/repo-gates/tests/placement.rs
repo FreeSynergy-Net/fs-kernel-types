@@ -1,14 +1,21 @@
-//! Condition O1 (made exact by decision b7, 17.11.): `fs-conformance` never stands in the normal graph of a shipped
+//! Condition O1 (made exact by decision b7, 17.11.): `fs-kernel-types-conformance` never stands in the normal graph of a shipped
 //! program. Allowed are `[dev-dependencies]`, a normal dependency of a `*-testdata` crate, and `optional = true` behind a
 //! feature `conformance` that no `default` lists. The scan reads the `Cargo.toml` files of the workspace members; it also
-//! finds a renamed dependency (`x = { package = "fs-conformance" }`). It sees this workspace only: the check over the
+//! finds a renamed dependency (`x = { package = "fs-kernel-types-conformance" }`). It sees this workspace only: the check over the
 //! program repos is a gate of fs-release (`cargo tree -i`), not this test.
 
 use std::fs;
 use std::path::PathBuf;
 
-const ALLOWED_OWN: [&str; 3] = ["async-trait", "fs-types", "fs-conformance"];
-const NAME: &str = "fs-conformance";
+const ALLOWED_OWN: [&str; 3] = [
+    "async-trait",
+    "fs-kernel-types",
+    "fs-kernel-types-conformance",
+];
+/// The crate name of the conformance kit (what a dependency key or `package = ` says).
+const NAME: &str = "fs-kernel-types-conformance";
+/// The folder of that crate under `crates/` (the scan keys the manifests by folder).
+const FOLDER: &str = "fs-conformance";
 
 /// One normal or build dependency: its key and everything written about it (inline value or table body).
 struct Dep {
@@ -76,12 +83,12 @@ fn feature(manifest: &str, key: &str) -> String {
     text
 }
 
-/// Whether the dependency is `fs-conformance`, also under another key.
+/// Whether the dependency is `fs-kernel-types-conformance`, also under another key.
 fn is_conformance(dep: &Dep) -> bool {
     dep.key == NAME || dep.body.contains(&format!("package = \"{NAME}\""))
 }
 
-/// The reason a manifest of crate `krate` may not list `fs-conformance` as it does, or `Ok`.
+/// The reason a manifest of crate `krate` may not list `fs-kernel-types-conformance` as it does, or `Ok`.
 fn placement(krate: &str, manifest: &str) -> Result<(), String> {
     for dep in normal_deps(manifest).iter().filter(|d| is_conformance(d)) {
         if krate.ends_with("-testdata") {
@@ -124,22 +131,22 @@ fn manifests() -> Vec<(String, String)> {
     v
 }
 
-/// No other workspace member lists `fs-conformance` against the rule.
+/// No other workspace member lists `fs-kernel-types-conformance` against the rule.
 #[test]
 fn placement_of_members() {
     for (name, text) in manifests() {
-        if name != NAME {
+        if name != FOLDER {
             placement(&name, &text).unwrap_or_else(|e| panic!("{e}"));
         }
     }
 }
 
-/// `fs-conformance` itself depends on nothing but the allowed crates.
+/// `fs-kernel-types-conformance` itself depends on nothing but the allowed crates.
 #[test]
 fn own_dependencies_minimal() {
     let (_, text) = manifests()
         .into_iter()
-        .find(|(n, _)| n == NAME)
+        .find(|(n, _)| n == FOLDER)
         .expect("own manifest");
     for d in normal_deps(&text) {
         assert!(
@@ -160,44 +167,53 @@ fn scanner_self_test() {
             .collect::<Vec<_>>()
     };
     assert_eq!(
-        keys("[dependencies]\nfs-conformance = { path = \"../x\" }\n"),
+        keys("[dependencies]\nfs-kernel-types-conformance = { path = \"../x\" }\n"),
         [NAME]
     );
     assert_eq!(
-        keys("[dependencies.fs-conformance]\npath = \"x\"\n"),
+        keys("[dependencies.fs-kernel-types-conformance]\npath = \"x\"\n"),
         [NAME]
     );
     assert_eq!(
-        keys("[target.'cfg(unix)'.dependencies]\nfs-conformance = \"1\"\n"),
+        keys("[target.'cfg(unix)'.dependencies]\nfs-kernel-types-conformance = \"1\"\n"),
         [NAME]
     );
     let none: Vec<String> = Vec::new();
     assert_eq!(
-        keys("[dev-dependencies]\nfs-conformance = \"1\"\n[package]\nname = \"a\"\n"),
+        keys("[dev-dependencies]\nfs-kernel-types-conformance = \"1\"\n[package]\nname = \"a\"\n"),
         none
     );
     assert_eq!(
-        keys("[target.'cfg(unix)'.dev-dependencies]\nfs-conformance = \"1\"\n"),
+        keys("[target.'cfg(unix)'.dev-dependencies]\nfs-kernel-types-conformance = \"1\"\n"),
         none
     );
-    let renamed =
-        normal_deps("[dependencies]\nx = { package = \"fs-conformance\", path = \"y\" }\n");
+    let renamed = normal_deps(
+        "[dependencies]\nx = { package = \"fs-kernel-types-conformance\", path = \"y\" }\n",
+    );
     assert!(is_conformance(&renamed[0]));
 }
 
 /// The rule of A4: dev, testdata and optional behind the feature are fine; the rest is not.
 #[test]
 fn placement_rule() {
-    let normal = "[dependencies]\nfs-conformance = { path = \"../x\" }\n";
+    let normal = "[dependencies]\nfs-kernel-types-conformance = { path = \"../x\" }\n";
     assert!(placement("fs-tasks", normal).is_err());
     assert!(placement("fs-tasks-testdata", normal).is_ok());
-    assert!(placement("fs-tasks", "[dev-dependencies]\nfs-conformance = \"1\"\n").is_ok());
-    let renamed = "[dependencies]\nx = { package = \"fs-conformance\", path = \"y\" }\n";
+    assert!(
+        placement(
+            "fs-tasks",
+            "[dev-dependencies]\nfs-kernel-types-conformance = \"1\"\n"
+        )
+        .is_ok()
+    );
+    let renamed =
+        "[dependencies]\nx = { package = \"fs-kernel-types-conformance\", path = \"y\" }\n";
     assert!(placement("fs-tasks", renamed).is_err());
-    let gated = "[dependencies]\nfs-conformance = { path = \"x\", optional = true }\n[features]\nconformance = [\"dep:fs-conformance\"]\n";
+    let gated = "[dependencies]\nfs-kernel-types-conformance = { path = \"x\", optional = true }\n[features]\nconformance = [\"dep:fs-kernel-types-conformance\"]\n";
     assert!(placement("fs-tasks", gated).is_ok());
     let on = format!("{gated}default = [\"conformance\"]\n");
     assert!(placement("fs-tasks", &on).is_err());
-    let ungated = "[dependencies]\nfs-conformance = { path = \"x\", optional = true }\n";
+    let ungated =
+        "[dependencies]\nfs-kernel-types-conformance = { path = \"x\", optional = true }\n";
     assert!(placement("fs-tasks", ungated).is_err());
 }
