@@ -53,17 +53,6 @@ fn m1_a_result_that_does_not_fit_stays_an_overflow() {
 }
 
 #[test]
-fn m1_magnitude_and_places_of_exact() {
-    assert_eq!(exact("1250").magnitude(), 4);
-    assert_eq!(exact("0.5").magnitude(), 0);
-    assert_eq!(exact("0.0123").magnitude(), -1);
-    assert_eq!(Exact::zero().magnitude(), 0);
-    assert_eq!(exact("0.5").places_exact(0, 18), Some(1));
-    assert_eq!(exact("0.5").places_exact(3, 18), Some(3));
-    assert_eq!(Exact::ratio(1, 3).unwrap().places_exact(0, 18), None);
-}
-
-#[test]
 fn exact_is_exact_and_rounds_only_when_told() {
     let third = Exact::ratio(1, 3).unwrap();
     assert_eq!(third.times(&Exact::ratio(3, 1).unwrap()), Exact::one());
@@ -95,5 +84,18 @@ fn exact_is_exact_and_rounds_only_when_told() {
     assert_eq!(
         Exact::from_decimal(&Decimal::parse("12.50").unwrap()),
         Exact::ratio(25, 2).unwrap()
+    );
+}
+
+#[test]
+fn m5_a_sum_that_does_not_terminate_keeps_every_summand() {
+    let mass = dimension("mass", ScaleName::Linear);
+    let q = |v, u| mass.admit(m(v, u)).unwrap();
+    let text = |x: &fs_types::Quantity| x.measure().to_parts().0;
+    // 1 g is 0.0022046... lb: the gram must show
+    assert_eq!(text(&q("1", "[lb_av]").sum(&q("1", "g")).unwrap()), "1.002");
+    assert_eq!(
+        text(&q("500", "g").convert(&unit("[lb_av]")).unwrap()),
+        "1.10"
     );
 }

@@ -18,4 +18,4 @@ What is left to complete this repo. One open line per item; a done item is ticke
 - [ ] UN-1b card C3: for UCUM special units (`B`, `dB`, `Np`, `B[SPL]` ...) the adapter's `UnitFactor` must be the log-domain factor (dB = 1/10 B), not the ratio function of the crate; reference levels (`B[SPL]`, `B[V]`) stay separate properties; kit test with `dB` and `B` from the real table.
 - [ ] UN-1 card C4: money sums (cut T5) are not covered, `admit` refuses `iso4217:` units; decide in UN-2/UN-3 whether they go through a linear currency dimension or through `Measure` itself (one path only).
 - [ ] UN-1 card C5: the places rule of a converted or summed value (`quantity/places.rs`) becomes part of the dimension's rounding data if someone needs it otherwise (CLAUDE.md 7a.10).
-
+- [ ] UN-1 card C6: the kit row K3 passes silently when the table lacks `g`, `kg` or `[lb_av]`; the kit test of the UN-1b adapter must assert that these codes exist.

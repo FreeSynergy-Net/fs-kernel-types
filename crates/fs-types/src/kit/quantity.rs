@@ -36,10 +36,10 @@ pub struct QuantityFault {
     pub dimension: DimensionName,
 }
 
-/// Facts the UCUM standard fixes: `(value, code)` equals `(value, code)`, both in the same dimension.
 /// One side of a fact: a value and a UCUM code.
 type Side = (&'static str, &'static str);
 
+/// Facts the UCUM standard fixes: `(value, code)` equals `(value, code)`, both in the same dimension.
 const FACTS: [(Side, Side); 2] = [
     (("500", "g"), ("0.5", "kg")),
     (("1", "[lb_av]"), ("453.59237", "g")),

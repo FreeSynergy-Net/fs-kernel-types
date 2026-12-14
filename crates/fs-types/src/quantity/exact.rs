@@ -103,7 +103,7 @@ impl Exact {
     /// The fewest decimal places in `min..=max` at which the number is a terminating decimal that fits a [`Decimal`];
     /// `None` when there is none (`1/3`, or a value too large).
     #[must_use]
-    pub fn places_exact(&self, min: u8, max: u8) -> Option<u8> {
+    pub(crate) fn places_exact(&self, min: u8, max: u8) -> Option<u8> {
         (min..=max.min(Decimal::MAX_SCALE)).find(|&places| {
             self.to_decimal(places, Rounding::Down)
                 .is_ok_and(|cut| Self::from_decimal(&cut) == *self)
@@ -113,7 +113,7 @@ impl Exact {
     /// The power of ten `m` with `0.1 <= |self| / 10^m < 1` (the digits in front of the point, or minus the zeros
     /// behind it); 0 for zero.
     #[must_use]
-    pub fn magnitude(&self) -> i32 {
+    pub(crate) fn magnitude(&self) -> i32 {
         if self.is_zero() {
             return 0;
         }
@@ -168,5 +168,25 @@ impl std::fmt::Display for Exact {
 impl From<&Decimal> for Exact {
     fn from(value: &Decimal) -> Self {
         Self::from_decimal(value)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn exact(text: &str) -> Exact {
+        Exact::from_decimal(&Decimal::parse(text).unwrap())
+    }
+
+    #[test]
+    fn magnitude_and_places() {
+        assert_eq!(exact("1250").magnitude(), 4);
+        assert_eq!(exact("0.5").magnitude(), 0);
+        assert_eq!(exact("0.0123").magnitude(), -1);
+        assert_eq!(Exact::zero().magnitude(), 0);
+        assert_eq!(exact("0.5").places_exact(0, 18), Some(1));
+        assert_eq!(exact("0.5").places_exact(3, 18), Some(3));
+        assert_eq!(Exact::ratio(1, 3).unwrap().places_exact(0, 18), None);
     }
 }

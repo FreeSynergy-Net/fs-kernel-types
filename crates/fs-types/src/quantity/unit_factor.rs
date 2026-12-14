@@ -20,8 +20,8 @@ impl UnitFactor {
     /// A unit of `property` with `base = value * factor + offset`.
     ///
     /// # Errors
-    /// [`MathProblem::DivideByZero`] when `factor` is zero (the way back would not exist); the dimension that loads the
-    /// unit names it in `QuantityProblem::BadFactor`.
+    /// [`MathProblem::DivideByZero`] when `factor` is zero (the way back would not exist); the caller that reads the
+    /// factor knows the unit and names it. `QuantityProblem::BadFactor` is the offset case only.
     pub fn new(property: DimensionName, factor: Exact, offset: Exact) -> Result<Self, MathProblem> {
         let inverse = Exact::one().divided_by(&factor)?;
         Ok(Self {

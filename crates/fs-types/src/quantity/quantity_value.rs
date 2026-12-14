@@ -6,7 +6,7 @@
 
 use std::cmp::Ordering;
 
-use super::places::keep;
+use super::places::{Operand, keep};
 use super::{Difference, Dimension, Exact, QuantityProblem, UnitFactor};
 use crate::{DimensionName, Measure, UnitRef};
 
@@ -103,7 +103,11 @@ impl Quantity {
     pub fn convert(&self, to: &UnitRef) -> Result<Self, QuantityProblem> {
         let target = self.target(to)?.clone();
         let exact = self.exact_in(to)?;
-        self.cut(&exact, self, to.clone(), target)
+        let own = Operand {
+            entered: self.measure.value,
+            in_result_unit: exact.clone(),
+        };
+        self.cut(&exact, &[own], to.clone(), target)
     }
 
     fn target(&self, to: &UnitRef) -> Result<&UnitFactor, QuantityProblem> {
@@ -139,25 +143,35 @@ impl Quantity {
     }
 
     fn in_own_unit(&self, base: &Exact, other: &Self) -> Result<Self, QuantityProblem> {
-        let exact = self.dimension.scale().scale().from_base(base, &self.factor);
+        let scale = self.dimension.scale().scale();
+        let exact = scale.from_base(base, &self.factor);
+        let operands = [
+            Operand {
+                entered: self.measure.value,
+                in_result_unit: Exact::from_decimal(&self.measure.value),
+            },
+            Operand {
+                entered: other.measure.value,
+                in_result_unit: scale.from_base(&other.base(), &self.factor),
+            },
+        ];
         self.cut(
             &exact,
-            other,
+            &operands,
             self.measure.unit.clone(),
             self.factor.clone(),
         )
     }
 
-    /// The one place a value is cut: to the places that keep what both operands had.
+    /// The one place a value is cut: to the places that keep what every operand had.
     fn cut(
         &self,
         exact: &Exact,
-        other: &Self,
+        operands: &[Operand],
         unit: UnitRef,
         factor: UnitFactor,
     ) -> Result<Self, QuantityProblem> {
-        let min = self.measure.value.scale().max(other.measure.value.scale());
-        let value = keep(exact, &self.measure.value, min, self.dimension.rounding())?;
+        let value = keep(exact, operands, self.dimension.rounding())?;
         Ok(Self::admitted(
             Measure::new(value, unit),
             self.dimension.clone(),
