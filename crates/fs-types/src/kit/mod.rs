@@ -17,6 +17,8 @@ pub use model::{Kit, KitField};
 #[cfg(feature = "conformance")]
 pub mod inheritance;
 #[cfg(feature = "conformance")]
+mod inheritance_lineage;
+#[cfg(feature = "conformance")]
 mod inheritance_narrowing;
 #[cfg(feature = "conformance")]
 mod inheritance_object;

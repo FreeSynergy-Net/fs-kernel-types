@@ -3,6 +3,7 @@
 //! Pattern: Value object, built with a Builder-style chain; checked by `validate` before it goes into the registry.
 
 use super::{CommandDescription, FieldDescription};
+use crate::types_capnp::Lineage;
 use crate::{CheckedName, KindName};
 
 /// What a program tells the world about one data type it owns. Mirrors `TypeDescription` of `types.capnp`.
@@ -23,6 +24,8 @@ pub struct TypeDescription {
     pub commands: Vec<CommandDescription>,
     /// The parents this description was resolved from, in listed order. Set only by resolution (`TypeRegistry::resolve`).
     pub(super) extends: Vec<KindName>,
+    /// Whether this kind or an ancestor takes ONE parent only. Set only by resolution, read by [`Self::lineage`].
+    pub(super) lineage: Lineage,
 }
 
 impl TypeDescription {
@@ -37,6 +40,7 @@ impl TypeDescription {
             fields: Vec::new(),
             commands: Vec::new(),
             extends: Vec::new(),
+            lineage: Lineage::Many,
         }
     }
 
@@ -45,6 +49,13 @@ impl TypeDescription {
     #[must_use]
     pub fn parents(&self) -> &[KindName] {
         &self.extends
+    }
+
+    /// Whether kinds below this one may take only ONE parent (`Single`, inherited from an ancestor such as `Profile`) or
+    /// several (`Many`, the default). The resolver enforces it once ([`DescriptionProblem::SecondParent`](super::DescriptionProblem)).
+    #[must_use]
+    pub fn lineage(&self) -> Lineage {
+        self.lineage
     }
 
     /// The one comparison of a type name with a kind name (D11): whether this description is the kind `kind`.
