@@ -63,6 +63,7 @@ mod address;
 mod choice;
 mod color;
 mod contact;
+pub mod cost;
 mod datetime;
 mod decimal;
 mod decimal_math;
@@ -118,6 +119,7 @@ pub use contract_name::{
     DimensionName, KIND_KEY_MAX, KIND_NAME_MAX, KindKey, KindName, MARK_NAME_MAX, MarkName,
     PROVIDER_NAME_MAX, ProviderName,
 };
+pub use cost::{COST_KIND_NAME_MAX, CostKindName, SensitivityName, SumRuleName};
 pub use datetime::{Date, DateTime};
 pub use decimal::Decimal;
 pub use decimal_math::Rounding;
