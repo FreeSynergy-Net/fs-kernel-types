@@ -132,7 +132,7 @@ impl RecordProblem {
             Self::NotMultiple => "not-multiple",
             Self::Value(p) => p.code(),
             Self::WrongDimension => "quantity.wrong-dimension",
-            Self::DimensionUnknown => "dimension-unknown",
+            Self::DimensionUnknown => "quantity.dimension-unknown",
             Self::WrongType => "wrong-type",
             Self::NestedPath => "nested-path",
             Self::ReadOnly => "read-only",
