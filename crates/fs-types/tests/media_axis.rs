@@ -102,7 +102,7 @@ mod kit {
 #[test]
 fn m19_media_are_a_new_field_of_the_surroundings_and_new_is_unchanged() {
     let plain = Surroundings::new(LanguageChain::new(vec![]), CommonSets::default());
-    assert!(plain.media().wanted().is_empty());
+    assert_eq!(plain.media().wanted(), [] as [Medium; 0]);
     assert_eq!(plain.languages().first(), &Language::parse("en").unwrap());
     let picture = plain
         .clone()
@@ -111,7 +111,7 @@ fn m19_media_are_a_new_field_of_the_surroundings_and_new_is_unchanged() {
     assert_eq!(picture.languages(), plain.languages());
     assert_eq!(medium("model-3d").wider(), None);
     assert_eq!(<Medium as Axis>::unsaid(), None);
-    assert!(Chain::<Medium>::new(vec![]).wanted().is_empty());
+    assert_eq!(Chain::<Medium>::new(vec![]).wanted(), [] as [Medium; 0]);
 }
 
 #[test]
