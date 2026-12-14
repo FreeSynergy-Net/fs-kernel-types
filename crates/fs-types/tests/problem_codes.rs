@@ -47,6 +47,8 @@ fn record_problem_codes_are_stable() {
         (RecordProblem::NestedPath, "nested-path"),
         (RecordProblem::ReadOnly, "read-only"),
         (RecordProblem::DuplicatePath, "duplicate-path"),
+        (RecordProblem::WrongDimension, "quantity.wrong-dimension"),
+        (RecordProblem::DimensionUnknown, "dimension-unknown"),
         (RecordProblem::Value(TypeProblem::BadColor), "color.bad"),
     ];
     for (problem, code) in codes {

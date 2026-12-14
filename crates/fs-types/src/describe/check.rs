@@ -22,6 +22,11 @@ pub enum RecordProblem {
     NotMultiple,
     /// A value breaks the rule of its basic type.
     Value(TypeProblem),
+    /// The unit of a `measure` value is not one of the dimension its field declares (`12 iso4217:EUR` in a `mass` field).
+    WrongDimension,
+    /// The field declares a dimension that the rules do not know (no registry given, or no entry of that name): refused, never
+    /// passed as a free unit.
+    DimensionUnknown,
     /// An edit names a basic type other than the field's.
     WrongType,
     /// An edit path with more than one step: descriptions have flat fields, so a deeper path is not typed (`Unsupported`).
@@ -68,9 +73,7 @@ impl TypeDescription {
         typed: &str,
     ) -> Result<String, RecordProblem> {
         let f = self.find_field(field).ok_or(RecordProblem::UnknownField)?;
-        rules
-            .check(f.basic, typed, &f.choices)
-            .map_err(RecordProblem::Value)
+        f.check_typed(rules, typed)
     }
 
     /// Check a whole record (`field name` → typed values). Empty values (after trimming) count as not given.
@@ -110,8 +113,8 @@ impl TypeDescription {
                 push(&f.name, 0, RecordProblem::NotMultiple);
             }
             for &(i, typed) in &given {
-                if let Err(p) = rules.check(f.basic, typed, &f.choices) {
-                    push(&f.name, i, RecordProblem::Value(p));
+                if let Err(p) = f.check_typed(rules, typed) {
+                    push(&f.name, i, p);
                 }
             }
         }
@@ -128,6 +131,8 @@ impl RecordProblem {
             Self::Missing => "missing",
             Self::NotMultiple => "not-multiple",
             Self::Value(p) => p.code(),
+            Self::WrongDimension => "quantity.wrong-dimension",
+            Self::DimensionUnknown => "dimension-unknown",
             Self::WrongType => "wrong-type",
             Self::NestedPath => "nested-path",
             Self::ReadOnly => "read-only",

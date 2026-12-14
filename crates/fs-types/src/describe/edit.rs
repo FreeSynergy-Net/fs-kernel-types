@@ -131,9 +131,9 @@ impl Edit {
             }
             let mut values = Vec::new();
             for (i, v) in given {
-                match rules.check(field.basic, v, &field.choices) {
+                match field.check_typed(rules, v) {
                     Ok(c) => values.push(c),
-                    Err(p) => push(i, RecordProblem::Value(p)),
+                    Err(p) => push(i, p),
                 }
             }
             out.push(FieldEdit {

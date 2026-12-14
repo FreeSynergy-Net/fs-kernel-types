@@ -11,8 +11,8 @@ use crate::types_capnp::BasicType;
 use crate::values::{EmailAddress, PhoneNumber};
 
 use crate::{
-    Address, BasicValue, Choice, Color, Date, DateTime, Duration, Flag, Image, Integer, Key,
-    Keywords, Language, Link, LocalDateTime, Measure, MultilineText, Name, ObjectId, Place,
+    Address, BasicValue, Choice, Color, Date, DateTime, Dimensions, Duration, Flag, Image, Integer,
+    Key, Keywords, Language, Link, LocalDateTime, Measure, MultilineText, Name, ObjectId, Place,
     Reference, Text, Time, TimeZoneName, TypeProblem, Whole,
 };
 
@@ -88,6 +88,8 @@ pub struct BasicRules {
     /// The rule of plain text: what a kind we do not know gets.
     text: Box<dyn Rule>,
     rules: Vec<Box<dyn Rule>>,
+    /// The dimensions a `measure` field may declare; none supplied = a field that declares one is refused.
+    dimensions: Option<Dimensions>,
 }
 
 fn boxed<T: BasicValue + 'static>() -> Box<dyn Rule> {
@@ -129,7 +131,22 @@ impl BasicRules {
         Self {
             text: boxed::<Text>(),
             rules,
+            dimensions: None,
         }
+    }
+
+    /// The same rules with the dimension registry a `measure` field is checked against (additive: without it, a field
+    /// that declares a dimension is refused).
+    #[must_use]
+    pub fn with_dimensions(mut self, dimensions: Dimensions) -> Self {
+        self.dimensions = Some(dimensions);
+        self
+    }
+
+    /// The dimension registry, when one was supplied.
+    #[must_use]
+    pub fn dimensions(&self) -> Option<&Dimensions> {
+        self.dimensions.as_ref()
     }
 
     /// The rule for `kind`; `unknown` and kinds from a newer schema get the rule of plain text.

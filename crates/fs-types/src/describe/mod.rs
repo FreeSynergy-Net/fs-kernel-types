@@ -8,6 +8,7 @@ mod describes;
 mod edit;
 mod edit_wire;
 mod field;
+mod field_check;
 mod inherit;
 mod kind_sheet;
 mod narrows;
