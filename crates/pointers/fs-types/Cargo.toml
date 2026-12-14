@@ -1,0 +1,19 @@
+# generated - do not edit. Written by `fs-release check-pointers --write` from data/rename-stage2-map.toml; removed again when the old name is retired.
+[package]
+name = "fs-types"
+version.workspace = true
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Moved to fs-kernel-types. This crate only re-exports it; switch your dependency to fs-kernel-types."
+readme = "README.md"
+repository = "https://github.com/FreeSynergy-Net/fs-kernel-types"
+publish = ["freesynergy"]
+
+[dependencies]
+fs-kernel-types = { path = "../../../crates/fs-types", version = "0.1.11", registry = "freesynergy" }
+
+[features]
+conformance = ["fs-kernel-types/conformance"]
+serde = ["fs-kernel-types/serde"]
+ucum = ["fs-kernel-types/ucum"]
+v7 = ["fs-kernel-types/v7"]
