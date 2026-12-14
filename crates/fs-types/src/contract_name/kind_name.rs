@@ -50,6 +50,17 @@ impl KindName {
     }
 }
 
+impl KindName {
+    /// The one spelling of the base kind of creative works (`extends = ["CreativeWork"]`).
+    ///
+    /// # Panics
+    /// Never: the word is a valid kind name.
+    #[must_use]
+    pub fn creative_work() -> Self {
+        Self::parse("CreativeWork").expect("`CreativeWork` is a valid kind name")
+    }
+}
+
 impl std::fmt::Display for KindName {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(&self.name)
