@@ -57,6 +57,11 @@ fn record_problem_codes_are_stable() {
             RecordProblem::Value(TypeProblem::BadMediaType),
             "media-type.bad",
         ),
+        (RecordProblem::Value(TypeProblem::BadGtin), "gtin.bad"),
+        (
+            RecordProblem::Value(TypeProblem::BadGtinCheckDigit),
+            "gtin.check-digit",
+        ),
     ];
     for (problem, code) in codes {
         assert_eq!(problem.code(), code);

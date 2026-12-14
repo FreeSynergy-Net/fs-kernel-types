@@ -48,6 +48,8 @@ num-bigint = { version = "0.4", default-features = false, features = ["std"] }
 num-traits = { version = "0.2", default-features = false, features = ["std"] }
 # The one reader of media types (RFC 6838; MIT, picoHz): `MediaTypeName` checks the syntax with it, no own parser.
 mediatype = "0.23"
+# The check digit of a GTIN (GS1; MIT or Apache-2.0, no dependencies): `Gtin` checks with it and adds the 14-digit form and the scope.
+gtin-validate = "1.3"
 # The UCUM table (Apache-2.0, edition 2024, no declared rust-version), pinned exactly; only behind the feature `ucum`.
 octofhir-ucum = { version = "=0.9.4", default-features = false, optional = true }
 

@@ -168,7 +168,8 @@ fn the_registry_and_the_wire_numbers_know_both() {
     assert_eq!(BasicType::try_from(26).unwrap(), BasicType::InlineText);
     assert_eq!(BasicType::try_from(27).unwrap(), BasicType::Measure);
     assert_eq!(BasicType::try_from(28).unwrap(), BasicType::MediaType);
-    assert!(BasicType::try_from(29).is_err());
+    assert_eq!(BasicType::try_from(29).unwrap(), BasicType::Gtin);
+    assert!(BasicType::try_from(30).is_err());
     assert_eq!(TypeProblem::BadTimeOfDay.code(), "time-of-day.bad");
     assert_eq!(TypeProblem::BadColor.code(), "color.bad");
 }
