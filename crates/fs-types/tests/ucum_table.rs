@@ -133,3 +133,73 @@ fn levels_are_in_the_log_domain_and_other_special_units_are_refused() {
         );
     }
 }
+
+/// The significant digits of the crate's factor (its mantissa has no trailing zero).
+fn digits(number: octofhir_ucum::Number) -> u32 {
+    number
+        .to_integer_and_exponent()
+        .0
+        .unsigned_abs()
+        .checked_ilog10()
+        .map_or(0, |n| n + 1)
+}
+
+#[test]
+fn every_unit_of_the_table_is_accepted_with_an_exact_factor_or_refused_with_bad_factor() {
+    // The gap the limit sits in: exact factors have at most 19 digits, rounded ones at least 27 (over all 312 units).
+    let (mut accepted, mut refused) = (0, 0);
+    for record in octofhir_ucum::get_all_units() {
+        let text = record.code;
+        let outcome = UcumTable.parse(text).and_then(|c| UcumTable.factor(&c));
+        match outcome {
+            Ok(_) => {
+                accepted += 1;
+                if let Ok(canonical) = octofhir_ucum::get_canonical_units(text) {
+                    assert!(
+                        digits(canonical.factor) < 20,
+                        "{text} accepted with a rounded factor"
+                    );
+                    assert!(
+                        digits(canonical.offset) < 20,
+                        "{text} accepted with a rounded offset"
+                    );
+                }
+            }
+            Err(QuantityProblem::BadFactor(_)) => refused += 1,
+            Err(other) => panic!("{text}: third outcome {other:?}"),
+        }
+    }
+    assert!(
+        accepted > 200 && refused > 10,
+        "{accepted} accepted, {refused} refused"
+    );
+}
+
+#[test]
+fn units_whose_factor_the_crate_has_rounded_are_refused() {
+    for text in [
+        "[ft_us]", "[in_us]", "[mi_us]", "[mil_us]", "[pi]", "Gb", "Oe",
+    ] {
+        assert!(
+            matches!(
+                UcumTable.factor(&code(text)),
+                Err(QuantityProblem::BadFactor(_))
+            ),
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn compound_units_without_one_property_are_refused() {
+    for text in ["m2", "/min", "mL/min", "km/h", "mmol/L"] {
+        assert!(
+            matches!(
+                UcumTable.factor(&code(text)),
+                Err(QuantityProblem::BadFactor(_))
+            ),
+            "{text}"
+        );
+    }
+    assert_eq!(factor("N.m").property(), &name("energy"));
+}
