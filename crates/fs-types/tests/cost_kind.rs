@@ -82,3 +82,86 @@ fn sum_rule_name_round_trips_and_refuses_an_unknown_word() {
         );
     }
 }
+
+mod cost_support;
+
+use cost_support::{dec, measure, money_dimension, quantity, time_dimension};
+use fs_kernel_types::{CostProblem, Exact};
+
+fn exact(text: &str) -> Exact {
+    Exact::from_decimal(&dec(text))
+}
+
+#[test]
+fn convert_in_dimension_adds_across_units_exactly() {
+    let time = time_dimension();
+    let total = SumRuleName::ConvertInDimension
+        .rule()
+        .sum(
+            &quantity(&time, "1", "ucum:h"),
+            &quantity(&time, "30", "ucum:min"),
+        )
+        .unwrap();
+    // In the unit of the first, exactly: 1 h + 30 min = 1.5 h.
+    assert_eq!(total.measure().unit, cost_support::unit("ucum:h"));
+    assert_eq!(total.base(), exact("5400"));
+    assert_eq!(total.measure().value.normalized(), dec("1.5").normalized());
+}
+
+#[test]
+fn same_unit_only_refuses_a_second_unit_even_inside_one_dimension() {
+    let time = time_dimension();
+    let refused = SumRuleName::SameUnitOnly.rule().sum(
+        &quantity(&time, "1", "ucum:h"),
+        &quantity(&time, "30", "ucum:min"),
+    );
+    assert_eq!(
+        refused,
+        Err(CostProblem::UnitsDiffer {
+            left: cost_support::unit("ucum:h"),
+            right: cost_support::unit("ucum:min"),
+        })
+    );
+    let same = SumRuleName::SameUnitOnly
+        .rule()
+        .sum(
+            &quantity(&time, "1", "ucum:h"),
+            &quantity(&time, "2", "ucum:h"),
+        )
+        .unwrap();
+    assert_eq!(same.base(), exact("10800"));
+}
+
+#[test]
+fn no_rule_adds_one_currency_to_another() {
+    let money = money_dimension();
+    for rule in [SumRuleName::SameUnitOnly, SumRuleName::ConvertInDimension] {
+        let refused = rule.rule().sum(
+            &quantity(&money, "1", "iso4217:EUR"),
+            &quantity(&money, "1", "iso4217:USD"),
+        );
+        assert!(refused.is_err(), "{rule}: EUR + USD must be refused");
+    }
+    let ok = SumRuleName::SameUnitOnly
+        .rule()
+        .sum(
+            &quantity(&money, "100", "iso4217:EUR"),
+            &quantity(&money, "50", "iso4217:EUR"),
+        )
+        .unwrap();
+    assert_eq!(ok.measure(), &measure("150", "iso4217:EUR"));
+}
+
+#[test]
+fn a_sum_across_two_dimensions_is_refused() {
+    let time = time_dimension();
+    let money = money_dimension();
+    let refused = SumRuleName::ConvertInDimension.rule().sum(
+        &quantity(&time, "1", "ucum:h"),
+        &quantity(&money, "1", "iso4217:EUR"),
+    );
+    assert!(
+        matches!(refused, Err(CostProblem::Quantity(_))),
+        "{refused:?}"
+    );
+}

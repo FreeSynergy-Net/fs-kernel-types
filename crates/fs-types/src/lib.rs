@@ -119,7 +119,10 @@ pub use contract_name::{
     DimensionName, KIND_KEY_MAX, KIND_NAME_MAX, KindKey, KindName, MARK_NAME_MAX, MarkName,
     PROVIDER_NAME_MAX, ProviderName,
 };
-pub use cost::{COST_KIND_NAME_MAX, CostKindName, SensitivityName, SumRuleName};
+pub use cost::{
+    COST_KIND_NAME_MAX, ConvertInDimension, CostKindName, CostProblem, SameUnitOnly,
+    SensitivityName, SumRule, SumRuleName,
+};
 pub use datetime::{Date, DateTime};
 pub use decimal::Decimal;
 pub use decimal_math::Rounding;
