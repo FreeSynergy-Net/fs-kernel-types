@@ -5,6 +5,7 @@ Version = tag.
 ## Unreleased
 
 - Tests only (UN-1b delta look, cards C1 and C2): `/[CFU]` and `[IU]2` are refused with `BadFactor` (kills the mutant that compares atoms without exponents), and the digit-gap sweep asserts how many units it skips (18), so a table change is visible. No code change. Written with AI help (Claude Sonnet 5.5, worker).
+- Package MV-2 (cut movies and catalogs as formats): the base kind `CreativeWork` (schema.org; extends `Object`). Own fields `name` (text), `description` (multiline text), `datePublished` (date), `inLanguage` (language), `licence` (text: a reference BY NAME, an SPDX-like expression, parsed by `fs-kernel-license` at the edge of the module; this crate does not depend on it), all editable and optional, labels `creative-work.*`, NO commands. Defined once as `kit::CREATIVE_WORK` (not in `kit::ALL`); `BaseKinds` now also answers the new `KindName::creative_work()`, so `extends = ["CreativeWork"]` resolves (fields resolved: `Object`'s, then these). Conformance row K9 `InheritRule::CreativeWorkBase`. `look` (poster, trailer) is not in this version (no media variant system yet). Additive only; `InheritRule` is `#[non_exhaustive]`, so no consumer matches it exhaustively; a consumer matching exhaustively on kinds published by `BaseKinds` is not affected (it is a lookup by name). Written with AI help (Claude Sonnet 5.5, worker).
 
 ## 0.1.11
 

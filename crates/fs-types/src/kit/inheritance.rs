@@ -1,9 +1,10 @@
 //! The conformance check of the resolution of kind sheets: what every [`PublishedKinds`] keeps, run by the test of each.
 //!
-//! Pattern: Specification – one check (rows K1 to K7 of the trait review of the module sheet), run by every implementor
+//! Pattern: Specification – one check (rows K1 to K9 of the trait review of the module sheet), run by every implementor
 //! of [`PublishedKinds`] and by the resolver itself. Every scenario lives in its own batch, so the answer of the
 //! published kinds only matters for names the scenarios do not define (`KitMissing`).
 
+use super::inheritance_creative_work::creative_work_base;
 use super::inheritance_narrowing::narrowing;
 use super::inheritance_object::object_base;
 use crate::types_capnp::BasicType;
@@ -33,6 +34,9 @@ pub enum InheritRule {
     /// K8: the published `Object` (when published) is not a valid kind with no parents and no commands, every field
     /// read-only, or a kind that extends it does not list its fields first.
     ObjectBase,
+    /// K9: the published `CreativeWork` (when published) does not extend exactly `Object`, has commands, does not list
+    /// the fields of `Object` first and unchanged, or has a read-only field of its own.
+    CreativeWorkBase,
 }
 
 /// Pattern: Value Object – one broken row.
@@ -220,11 +224,11 @@ fn whole(published: &dyn PublishedKinds) -> bool {
 
 type Row = (InheritRule, fn(&dyn PublishedKinds) -> bool);
 
-/// Runs the rows K1 to K7 against `published`. Empty answer = green. `published` must not know the names `KitRoot`, `KitA`,
+/// Runs the rows K1 to K9 against `published`. Empty answer = green. `published` must not know the names `KitRoot`, `KitA`,
 /// `KitB`, `KitC`, `KitD`, `KitChild` and `KitMissing`.
 #[must_use]
 pub fn run(published: &dyn PublishedKinds) -> Vec<InheritFault> {
-    let rows: [Row; 8] = [
+    let rows: [Row; 9] = [
         (InheritRule::Order, order),
         (InheritRule::Cycle, cycle),
         (InheritRule::UnknownParent, unknown_parent),
@@ -233,6 +237,7 @@ pub fn run(published: &dyn PublishedKinds) -> Vec<InheritFault> {
         (InheritRule::Commands, commands),
         (InheritRule::WholeKind, whole),
         (InheritRule::ObjectBase, object_base),
+        (InheritRule::CreativeWorkBase, creative_work_base),
     ];
     rows.into_iter()
         .filter(|(_, check)| !check(published))

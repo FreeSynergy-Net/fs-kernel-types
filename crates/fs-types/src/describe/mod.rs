@@ -4,6 +4,7 @@ mod allowed;
 mod catalog_file;
 mod check;
 mod command;
+mod creative_work_kind;
 mod describes;
 mod edit;
 mod edit_wire;
