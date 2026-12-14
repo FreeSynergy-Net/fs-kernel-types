@@ -50,6 +50,10 @@ fn record_problem_codes_are_stable() {
         (RecordProblem::WrongDimension, "quantity.wrong-dimension"),
         (RecordProblem::DimensionUnknown, "dimension-unknown"),
         (RecordProblem::Value(TypeProblem::BadColor), "color.bad"),
+        (
+            RecordProblem::Value(TypeProblem::BadMediaType),
+            "media-type.bad",
+        ),
     ];
     for (problem, code) in codes {
         assert_eq!(problem.code(), code);

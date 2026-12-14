@@ -33,10 +33,10 @@ fn document_extends_creative_work_and_adds_content_and_a_required_media_type() {
         got,
         [
             ("content", BasicType::MultilineText, false),
-            ("mediaType", BasicType::Choice, true)
+            ("mediaType", BasicType::MediaType, true)
         ]
     );
-    assert_eq!(own[1].choices, ["markdown", "plain"]);
+    assert_eq!(own[1].choices, Vec::<String>::new());
     assert!(own.iter().all(|x| !x.read_only));
 }
 
@@ -61,25 +61,46 @@ fn a_kind_extending_page_resolves_with_the_whole_chain_first() {
 }
 
 #[test]
-fn a_page_record_without_media_type_or_with_an_unknown_one_is_refused() {
+fn a_page_record_without_a_media_type_or_with_a_bad_one_is_refused() {
     let page = BaseKinds.kind(&KindName::page()).unwrap();
     let rules = BasicRules::standard();
-    let ok = page.check_record(
-        &rules,
-        &record(&[("mediaType", "markdown"), ("content", "# Hi")]),
-    );
-    assert_eq!(ok, vec![]);
+    for good in [
+        "text/markdown",
+        "text/x-rust",
+        "image/svg+xml",
+        "Text/Markdown",
+    ] {
+        let ok = page.check_record(&rules, &record(&[("mediaType", good), ("content", "x")]));
+        assert_eq!(ok, vec![], "{good}");
+    }
     let missing = page.check_record(&rules, &record(&[("content", "# Hi")]));
     assert!(
         missing
             .iter()
             .any(|i| i.field == "mediaType" && i.problem == RecordProblem::Missing)
     );
-    let unknown = page.check_record(&rules, &record(&[("mediaType", "application/x-evil")]));
-    assert!(
-        unknown
-            .iter()
-            .any(|i| i.field == "mediaType" && matches!(i.problem, RecordProblem::Value(_)))
+    for bad in [
+        "markdown",
+        "garbage",
+        "text/",
+        "/plain",
+        "text/markdown; charset=utf-8",
+        "a b/c",
+    ] {
+        let r = page.check_record(&rules, &record(&[("mediaType", bad)]));
+        assert!(
+            r.iter()
+                .any(|i| i.field == "mediaType" && matches!(i.problem, RecordProblem::Value(_))),
+            "{bad}"
+        );
+    }
+    // The syntax is the contract; a module refuses what it cannot show.
+    let evil = page.check_record(&rules, &record(&[("mediaType", "application/x-evil")]));
+    assert_eq!(evil, vec![]);
+    assert_eq!(
+        page.check_value(&rules, "mediaType", " Text/Markdown ")
+            .unwrap(),
+        "text/markdown"
     );
 }
 

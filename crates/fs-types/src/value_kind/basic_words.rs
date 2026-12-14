@@ -56,6 +56,7 @@ impl BasicType {
         Self::ObjectId,
         Self::InlineText,
         Self::Measure,
+        Self::MediaType,
     ];
 
     /// The word of the schema (`multilineText`); `unknown` for `Unknown`. Edge only (wire, file); inside use

@@ -13,16 +13,17 @@ pub const DOCUMENT_STANDARD: &str =
 /// The standard of the base kind `Page`.
 pub const PAGE_STANDARD: &str = "https://www.w3.org/TR/activitystreams-vocabulary/#dfn-page";
 
-/// The words of the `media_type` field of [`DOCUMENT`]: how `content` is written. A choice word is a label key (no
-/// slash), so `markdown` stands for the media type `text/markdown` (`CommonMark`) and `plain` for `text/plain`. `CommonMark`
-/// is first, so it is the default a frontend offers. The list grows by appending (data, no format registry here).
-pub const DOCUMENT_MEDIA_TYPES: &[&str] = &["markdown", "plain"];
+/// The media type `content` has when nobody says otherwise: `CommonMark`. ONE constant, data for a frontend or module
+/// that offers a default; there is no list of allowed types (the field accepts any syntactically valid media type).
+pub const DOCUMENT_DEFAULT_MEDIA_TYPE: &str = "text/markdown";
 
 /// The OWN fields of `Document` (the fields of `CreativeWork` come first when it is resolved). Not a storage group, so
 /// not in `kit::ALL`. Only ever appended.
 ///
 /// - `content`: the text itself, in the form `media_type` names; optional (an empty document is a document).
-/// - `media_type`: required; one of [`DOCUMENT_MEDIA_TYPES`]. Another word is refused by the field check.
+/// - `media_type`: required; a media type of RFC 6838 (basic type `mediaType`, e.g. [`DOCUMENT_DEFAULT_MEDIA_TYPE`] or
+///   `text/x-rust`). A word that is no media type (`markdown`) is refused; `application/x-evil` passes the field check:
+///   the module refuses what it cannot show.
 pub const DOCUMENT: Kit = Kit::new(
     "document",
     DOCUMENT_STANDARD,
@@ -36,11 +37,10 @@ pub const DOCUMENT: Kit = Kit::new(
         .label("document.content"),
         KitField::new(
             "media_type",
-            B::Choice,
+            B::MediaType,
             "https://www.w3.org/TR/activitystreams-vocabulary/#dfn-mediatype",
         )
         .required()
-        .choices(DOCUMENT_MEDIA_TYPES)
         .label("document.media-type"),
     ],
 );

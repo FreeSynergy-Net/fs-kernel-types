@@ -37,6 +37,7 @@ const STANDARDS: &[(BasicType, &str)] = &[
     (BasicType::ObjectId, "RFC 9562 UUIDv7"),
     (BasicType::InlineText, "ActivityStreams 2.0 content and tag"),
     (BasicType::Measure, "Valueflows Measure"),
+    (BasicType::MediaType, "RFC 6838 media type"),
 ];
 
 static LEAVES: LazyLock<Vec<BasicKind>> = LazyLock::new(|| {

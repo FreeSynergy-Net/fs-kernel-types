@@ -4,7 +4,7 @@ What is left to complete this repo. One open line per item; a done item is ticke
 
 - [ ] `crates/fs-types/tests/inherit.rs:41` the batch-order test compares only the length of the catalog file, not its bytes; compare the bytes, and add a reversed batch to the conformance row K1 (`crates/fs-types/src/kit/inheritance.rs:71`).
 - [ ] `crates/fs-types/src/describe/narrows.rs:56` narrowing a reference target to a kind that extends it is refused (only equal targets pass); allow it once kinds of kinds are referenced.
-- [ ] `crates/fs-types/src/kit/inheritance.rs:223` the doc says rows K1 to K7 but the check also runs K8; fix the doc and split the file (241 lines) into one file per row.
+- [ ] `crates/fs-types/src/kit/inheritance.rs:223` split the file (about 250 lines) into one file per row (the doc already says K1 to K9).
 - [ ] `crates/fs-types/src/describe/resolve.rs:73` `UnknownParent` could carry a hint when only the case differs from a known kind name (`object` against `Object`).
 - [ ] Trait review C1: record the pinned version of a parent in the catalog file (`extends` carries names only today); this is MS-3.
 - [ ] Trait review C2: an explicit `self` marker for command references instead of rebinding by name (needs a new schema field).
@@ -38,4 +38,6 @@ What is left to complete this repo. One open line per item; a done item is ticke
 - [ ] MV-2 card: the `licence` field is plain text by name; the module parses it with `fs-kernel-license` at its edge and refuses a bad expression; build that check in the first module that uses it (Movie).
 - [ ] MV-2 card: the Recipe diamond test (`extends = [CreativeWork, ValueFlows Recipe]`, agreeing `name` and `description`) belongs in the recipe module too; this crate has the generic test (`tests/creative_work_base.rs`).
 - [ ] MV-2 card: `name` becomes a text object (all languages in one object) when a basic type for text objects exists; `inLanguage` is single-valued until a multi-valued kit field exists.
-- [ ] MV-2 card: `Document.mediaType` words are `markdown` (`text/markdown`) and `plain` (`text/plain`) because choice words are label keys; the module maps them to the real media type at the edge; a code language media type (code slice) is appended as data when the code program needs it; the MediaType RFC 6838 value object (`ids::MediaType` is a bare String) can replace the choice when it is checked.
+- [ ] MV-2 card C1: one table `(kind, parent, kit, standard, label)` used by `describe/derived_kinds.rs` and row K9 (`kit/inheritance_creative_work.rs`) instead of three lists of the derived base kinds; a new derived kind is then one line.
+- [ ] MV-2 card C2: `ids::MediaType` is still a bare `pub String` (used by fs-kernel-objects v5); make it parse through `MediaTypeName` in the next breaking version.
+- [ ] MV-2 card C4: AS2 `Image`, `Audio`, `Video` as kinds extending `Document` (media base kind) when the media variants cut lands.

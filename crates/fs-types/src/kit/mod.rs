@@ -16,7 +16,7 @@ mod model;
 
 pub use catalog::{ALL, MEASURE, OBJECT, OBJECT_STANDARD, PERSON_REF, WALL_TIME, WALL_TIME_KINDS};
 pub use creative_work::{CREATIVE_WORK, CREATIVE_WORK_STANDARD};
-pub use document::{DOCUMENT, DOCUMENT_MEDIA_TYPES, DOCUMENT_STANDARD, PAGE_STANDARD};
+pub use document::{DOCUMENT, DOCUMENT_DEFAULT_MEDIA_TYPE, DOCUMENT_STANDARD, PAGE_STANDARD};
 pub use model::{Kit, KitField};
 #[cfg(feature = "conformance")]
 pub mod currency;

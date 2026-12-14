@@ -81,6 +81,8 @@ pub enum TypeProblem {
     BadTimeOfDay,
     /// Not a colour: `#rgb`, `#rgba`, `#rrggbb` or `#rrggbbaa` (CSS Color Level 4 hex notation).
     BadColor,
+    /// Not a media type: `type/subtype` or `type/subtype+suffix` (RFC 6838), without parameters.
+    BadMediaType,
     /// Not a decimal number: optional sign, digits, optional `.` and digits (`-12.50`); no exponent.
     BadDecimal,
     /// Not a unit: `iso4217:EUR` (three capital letters), `rec20:KGM` (one to three capital letters or digits), or an absolute IRI.
@@ -125,6 +127,7 @@ impl TypeProblem {
             Self::TimeZoneSpelling => "time-zone.spelling",
             Self::BadTimeOfDay => "time-of-day.bad",
             Self::BadColor => "color.bad",
+            Self::BadMediaType => "media-type.bad",
             Self::BadDecimal => "decimal.bad",
             Self::BadUnit => "unit.bad",
             Self::NotALeaf => "value-kind.not-a-leaf",
