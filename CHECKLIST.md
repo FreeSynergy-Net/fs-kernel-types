@@ -52,4 +52,8 @@ What is left to complete this repo. One open line per item; a done item is ticke
 - [ ] Review 0.1.13 card C-A2: a wrong family or a non-glTF type answers `BadMediaType` (a syntax code); give it its own code (e.g. `media-type.not-for-kind`).
 - [ ] Review 0.1.13 card C-A3: the entry `model-3d` resolves to `Model`, a value type and no published kind; align with schema.org `3DModel` (a MediaObject kind) or mark the entry as a value type.
 - [ ] Review 0.1.13 card C-A4: `Kit::field_descriptions` panics on a bad dimension name of a foreign crate's kit; check it in `Kit::new` or return a problem.
+- [ ] TP-1 card G-P1: take the GS1 General Specifications text (check digit, restricted prefixes 02, 04, 05, 20-29, 98, 99 and the GTIN-8 ranges) from the primary source and replace the review's list and the published examples in `tests/gtin.rs` where they differ.
+- [ ] TP-1 card G-VF: add the ValueFlows `ResourceSpecification` IRI to `kit::RESOURCE_SPECIFICATION` (standard and the fields `defaultUnit`, `dimension`) when the ValueFlows text is read.
+- [ ] TP-1 card: `ResourceSpecification.defaultUnit` and `dimension` are plain text fields (kit edge); check them against `UnitRef` and the dimension registry in the resource module (TP-2).
+- [ ] TP-1 card: `SpecificationRef::try_from(&Reference)` for the market edge (review T5) needs the kind of the target, which a bare `Reference` does not carry; the edge calls `SpecificationRef::from_reference` with the kind it read.
 

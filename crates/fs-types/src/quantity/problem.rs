@@ -52,6 +52,14 @@ pub enum QuantityProblem {
         /// The currency of the second.
         to: UnitRef,
     },
+    /// The quantity cannot be multiplied by a number: its scale has no true zero (a temperature point in `Cel`, a level in `dB`),
+    /// or its unit has an offset. `1.5 * 180 Cel` is not `270 Cel`.
+    NotScalable {
+        /// The dimension of the quantity.
+        dimension: DimensionName,
+        /// Its unit.
+        unit: UnitRef,
+    },
     /// The calculation itself failed (overflow, too many places).
     Math(MathProblem),
 }
@@ -72,6 +80,7 @@ impl QuantityProblem {
             Self::DuplicateDimension(_) => "quantity.duplicate-dimension",
             Self::BadUnit(_) => "quantity.bad-unit",
             Self::NoRate { .. } => "quantity.no-rate",
+            Self::NotScalable { .. } => "quantity.not-scalable",
             Self::Math(_) => "quantity.math",
         }
     }

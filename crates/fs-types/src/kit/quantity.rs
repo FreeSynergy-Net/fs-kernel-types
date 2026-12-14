@@ -8,7 +8,7 @@
 
 use crate::{
     CURRENCY_DIMENSION, CheckedName, Decimal, Dimension, DimensionName, Dimensions, Exact, Measure,
-    Quantity, QuantityProblem, UcumCode, UnitRef, UnitTable,
+    Quantity, QuantityProblem, ScaleName, UcumCode, UnitRef, UnitTable,
 };
 
 /// Which row is broken.
@@ -26,6 +26,9 @@ pub enum QuantityRule {
     SameBase,
     /// K6: two different units of the money dimension are compared, summed or converted instead of refused with `NoRate`.
     NoRate,
+    /// K7: a quantity on a linear scale is not scaled exactly (`3 * q` has three times the base of `q`, in its own unit), or one
+    /// on another scale is scaled instead of refused with `NotScalable`.
+    Scaling,
 }
 
 /// Pattern: Value Object - one broken row.
@@ -70,6 +73,9 @@ pub fn run(dimensions: &Dimensions, table: &dyn UnitTable) -> Vec<QuantityFault>
         }
         if !no_rate_ok(dimension) {
             fail(QuantityRule::NoRate);
+        }
+        if !scaling_ok(dimension) {
+            fail(QuantityRule::Scaling);
         }
     }
     faults
@@ -174,5 +180,27 @@ fn no_rate_ok(dimension: &Dimension) -> bool {
                 |r: Option<QuantityProblem>| matches!(r, Some(QuantityProblem::NoRate { .. }));
             no_rate(x.compare(&y).err()) && no_rate(x.sum(&y).err()) && no_rate(x.convert(b).err())
         })
+    })
+}
+
+/// K7. On a linear scale every unit scales exactly by three; on any other scale every unit is refused with `NotScalable`.
+fn scaling_ok(dimension: &Dimension) -> bool {
+    let by = Exact::from_i128(3);
+    dimension.units().all(|(unit, _)| {
+        let Some(q) = one(dimension, unit) else {
+            return false;
+        };
+        match q.scaled(&by) {
+            Ok(r) => {
+                dimension.scale() == ScaleName::Linear
+                    && r.base() == q.base().times(&by)
+                    && r.measure().unit == *unit
+                    && r.dimension() == q.dimension()
+            }
+            Err(problem) => {
+                dimension.scale() != ScaleName::Linear
+                    && matches!(problem, QuantityProblem::NotScalable { .. })
+            }
+        }
     })
 }

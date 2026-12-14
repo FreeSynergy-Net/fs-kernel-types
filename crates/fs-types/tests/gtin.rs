@@ -28,10 +28,7 @@ fn g2_a_wrong_check_digit_is_refused_with_a_typed_reason() {
         Gtin::parse("4006381333932"),
         Err(TypeProblem::BadGtinCheckDigit)
     );
-    assert_eq!(
-        Gtin::parse("96385075"),
-        Err(TypeProblem::BadGtinCheckDigit)
-    );
+    assert_eq!(Gtin::parse("96385075"), Err(TypeProblem::BadGtinCheckDigit));
     assert_eq!(Gtin::parse("40063813339"), Err(TypeProblem::BadGtin));
     assert_eq!(Gtin::parse("40063813339a1"), Err(TypeProblem::BadGtin));
     assert_eq!(Gtin::parse("4006 3813 33931"), Err(TypeProblem::BadGtin));
@@ -89,7 +86,10 @@ fn g4_restricted_circulation_numbers_tell_their_scope() {
 fn the_basic_type_gtin_is_in_the_rules() {
     let rules = BasicRules::standard();
     assert_eq!(<Gtin as BasicValue>::KIND, BasicType::Gtin);
-    assert!(rules.check(BasicType::Gtin, "4006381333931", &[]).unwrap() == "4006381333931");
+    assert_eq!(
+        rules.check(BasicType::Gtin, "4006381333931", &[]).unwrap(),
+        "4006381333931"
+    );
     assert_eq!(
         rules.check(BasicType::Gtin, "4006381333932", &[]),
         Err(TypeProblem::BadGtinCheckDigit)
