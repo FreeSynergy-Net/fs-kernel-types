@@ -82,6 +82,26 @@ fn g4_restricted_circulation_numbers_tell_their_scope() {
     assert_eq!(GtinScope::Restricted.word(), "restricted");
 }
 
+/// G5: a GTIN-8 and its GTIN-14 wrappers (any indicator digit) agree on the scope.
+#[test]
+fn g5_a_gtin8_and_its_gtin14_wrapper_agree() {
+    // RCN-8 `01234565` (first digit 0) and `21234569` (first digit 2): restricted alone and wrapped with other indicators.
+    for text in [
+        "01234565",
+        "00000001234565",
+        "10000001234562",
+        "30000001234566",
+        "21234569",
+        "10000021234566",
+    ] {
+        assert_eq!(gtin(text).scope(), GtinScope::Restricted, "{text}");
+    }
+    // An ordinary GTIN-8 (`96385074`) stays global alone and wrapped.
+    for text in ["96385074", "00000096385074", "10000096385071"] {
+        assert_eq!(gtin(text).scope(), GtinScope::Global, "{text}");
+    }
+}
+
 #[test]
 fn the_basic_type_gtin_is_in_the_rules() {
     let rules = BasicRules::standard();
