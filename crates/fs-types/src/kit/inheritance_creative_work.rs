@@ -1,23 +1,34 @@
-//! Row K9 of the resolution check: the base kind `CreativeWork`.
+//! Row K9 of the resolution check: the derived base kinds `CreativeWork`, `Document`, `Page`.
 //!
-//! Pattern: Specification – what `CreativeWork` must be wherever it is published; a published set without it is green.
+//! Pattern: Specification – what each derived base kind must be wherever it is published; a kind not published is green.
 
 use crate::{KindName, PublishedKinds};
 
-/// K9: `CreativeWork` (if published) passes `validate`, extends exactly `Object` (which must be published too), has no
-/// commands, lists the fields of `Object` first and unchanged, and every field of its own is editable.
+/// K9: each of `CreativeWork` (parent `Object`), `Document` (parent `CreativeWork`), `Page` (parent `Document`), if
+/// published, passes `validate`, extends exactly that parent (published too), has no commands, lists the parent's
+/// fields first and unchanged, and every field of its own is editable.
 pub(super) fn creative_work_base(published: &dyn PublishedKinds) -> bool {
-    let Some(base) = published.kind(&KindName::creative_work()) else {
+    [
+        (KindName::creative_work(), KindName::object()),
+        (KindName::document(), KindName::creative_work()),
+        (KindName::page(), KindName::document()),
+    ]
+    .iter()
+    .all(|(kind, parent)| extends_cleanly(published, kind, parent))
+}
+
+fn extends_cleanly(published: &dyn PublishedKinds, kind: &KindName, parent: &KindName) -> bool {
+    let Some(base) = published.kind(kind) else {
         return true;
     };
-    let Some(object) = published.kind(&KindName::object()) else {
+    let Some(above) = published.kind(parent) else {
         return false;
     };
-    let n = object.fields.len();
+    let n = above.fields.len();
     base.validate().is_ok()
-        && base.parents() == [KindName::object()]
+        && base.parents() == [parent.clone()]
         && base.commands.is_empty()
-        && base.fields.len() > n
-        && base.fields[..n] == object.fields[..]
+        && base.fields.len() >= n
+        && base.fields[..n] == above.fields[..]
         && base.fields[n..].iter().all(|f| !f.read_only)
 }

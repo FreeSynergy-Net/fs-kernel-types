@@ -59,6 +59,24 @@ impl KindName {
     pub fn creative_work() -> Self {
         Self::parse("CreativeWork").expect("`CreativeWork` is a valid kind name")
     }
+
+    /// The base kind of written documents (AS2 `Document`, extends `CreativeWork`).
+    ///
+    /// # Panics
+    /// Never: the word is a valid kind name.
+    #[must_use]
+    pub fn document() -> Self {
+        Self::parse("Document").expect("`Document` is a valid kind name")
+    }
+
+    /// The base kind of pages (AS2 `Page`, extends `Document`).
+    ///
+    /// # Panics
+    /// Never: the word is a valid kind name.
+    #[must_use]
+    pub fn page() -> Self {
+        Self::parse("Page").expect("`Page` is a valid kind name")
+    }
 }
 
 impl std::fmt::Display for KindName {
