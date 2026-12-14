@@ -203,3 +203,24 @@ fn compound_units_without_one_property_are_refused() {
     }
     assert_eq!(factor("N.m").property(), &name("energy"));
 }
+
+#[test]
+fn no_factor_of_the_table_sits_in_the_gap_the_digit_limit_stands_on() {
+    // The limit (20 digits) rests on a gap in `octofhir-ucum =0.9.4`: exact factors have at most 19 digits, rounded ones at
+    // least 27. A crate bump that puts a factor between 20 and 26 digits turns this red: re-probe the limit then.
+    const LIMIT: u32 = 20;
+    const FIRST_ROUNDED: u32 = 27;
+    for record in octofhir_ucum::get_all_units() {
+        let Ok(canonical) = octofhir_ucum::get_canonical_units(record.code) else {
+            continue;
+        };
+        for (what, number) in [("factor", canonical.factor), ("offset", canonical.offset)] {
+            let n = digits(number);
+            assert!(
+                !(LIMIT..FIRST_ROUNDED).contains(&n),
+                "{} has a {what} of {n} digits, in the gap {LIMIT}..{FIRST_ROUNDED}: re-probe ROUNDED_DIGITS",
+                record.code
+            );
+        }
+    }
+}

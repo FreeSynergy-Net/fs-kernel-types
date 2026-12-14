@@ -25,7 +25,9 @@ const NUMBER: &str = "number";
 /// of the table of `octofhir-ucum` 0.9.4): every exact factor has at most 19 significant digits (`[acr_br]`), every rounded
 /// one at least 27. The crate rounds to 28 digits but then strips trailing zeros, so a rounded factor (`[in_us]`, `[mil_us]`,
 /// `[mi_us]`, `Gb`, `Oe`) can show 27; the limit sits in the wide gap, far below that. Replace by a per-unit exact flag if
-/// upstream brings one (card in CHECKLIST.md).
+/// upstream brings one (card in CHECKLIST.md). The threshold rests on the exact pin `octofhir-ucum =0.9.4`: on EVERY bump of
+/// the crate, re-probe it (run the sweep over all units; the test `no_factor_of_the_table_sits_in_the_gap_the_digit_limit_stands_on`
+/// turns red when a factor lands between 20 and 26 digits).
 const ROUNDED_DIGITS: u32 = 20;
 
 /// Pattern: Adapter - the UCUM table (revision of the crate), read through `octofhir-ucum`. A unit without state: the table
