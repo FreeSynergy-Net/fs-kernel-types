@@ -14,9 +14,7 @@ use inherit_support::*;
 /// S1: the base extends `Object`, lists its fields first, and has the own fields of the kit, `name` required.
 #[test]
 fn s1_the_base_extends_object_and_has_the_own_fields_of_the_kit() {
-    let base = BaseKinds
-        .kind(&KindName::resource_specification())
-        .unwrap();
+    let base = BaseKinds.kind(&KindName::resource_specification()).unwrap();
     base.validate().unwrap();
     assert_eq!(base.parents(), [KindName::object()]);
     assert_eq!(base.commands, vec![]);
@@ -41,7 +39,7 @@ fn s1_the_base_extends_object_and_has_the_own_fields_of_the_kit() {
     assert_eq!(own.len(), RESOURCE_SPECIFICATION.fields.len());
 }
 
-/// S2: a kind that extends it (Product, then ProductGroup) resolves with the base fields first, nothing doubled.
+/// S2: a kind that extends it (`Product`, then `ProductGroup`) resolves with the base fields first, nothing doubled.
 #[test]
 fn s2_product_and_product_group_extend_it_in_a_chain() {
     let r = resolve(vec![

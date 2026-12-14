@@ -11,9 +11,9 @@ use crate::types_capnp::BasicType;
 use crate::values::{EmailAddress, PhoneNumber};
 
 use crate::{
-    Address, BasicValue, Choice, Color, Date, DateTime, Dimensions, Duration, Flag, Image, Integer,
-    Gtin, Key, Keywords, Language, Link, LocalDateTime, Measure, MediaTypeName, MultilineText, Name,
-    ObjectId, Place, Reference, Text, Time, TimeZoneName, TypeProblem, Whole,
+    Address, BasicValue, Choice, Color, Date, DateTime, Dimensions, Duration, Flag, Gtin, Image,
+    Integer, Key, Keywords, Language, Link, LocalDateTime, Measure, MediaTypeName, MultilineText,
+    Name, ObjectId, Place, Reference, Text, Time, TimeZoneName, TypeProblem, Whole,
 };
 
 /// The rules of one basic type, object safe.

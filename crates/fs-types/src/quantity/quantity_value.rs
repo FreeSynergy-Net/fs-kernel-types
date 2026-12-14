@@ -110,6 +110,34 @@ impl Quantity {
         self.cut(&exact, &[own], to.clone(), target)
     }
 
+    /// The quantity times a pure number, exact: `1.5 * 250 g` is `375 g`, in the unit of `self`, of the same dimension. Cut once,
+    /// with the rounding rule of the dimension, to the places that keep what the entered value had (the same rule as
+    /// [`Quantity::convert`]; data of the dimension). Only for a quantity on a ratio scale; money counts (a price times three).
+    ///
+    /// # Errors
+    /// [`QuantityProblem::NotScalable`] when the scale of the dimension has no true zero or the unit has an offset (a temperature
+    /// point, a level), [`QuantityProblem::Math`] when the result does not fit.
+    pub fn scaled(&self, by: &Exact) -> Result<Self, QuantityProblem> {
+        let ratio = self.dimension.scale().scale().scales_by_ratio();
+        if !ratio || !self.factor.offset().is_zero() {
+            return Err(QuantityProblem::NotScalable {
+                dimension: self.dimension.name().clone(),
+                unit: self.measure.unit.clone(),
+            });
+        }
+        let entered = Exact::from_decimal(&self.measure.value);
+        let own = Operand {
+            entered: self.measure.value,
+            in_result_unit: entered.clone(),
+        };
+        self.cut(
+            &entered.times(by),
+            &[own],
+            self.measure.unit.clone(),
+            self.factor.clone(),
+        )
+    }
+
     fn target(&self, to: &UnitRef) -> Result<&UnitFactor, QuantityProblem> {
         self.same_currency(to)?;
         if !self.measure.unit.same_annotations(to) {
