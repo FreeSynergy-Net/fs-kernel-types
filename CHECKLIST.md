@@ -19,3 +19,4 @@ What is left to complete this repo. One open line per item; a done item is ticke
 - [ ] PT-2b follow-up: callers adapt `Result<_, FieldStateProblem>` to `Ruling` (fs-kernel-decision) in the sort's door; one adapter, written with PT-3.
 - [ ] PT-2b follow-up: `FieldStates::adopting` takes `&[PartName]`; add a helper that takes the `FieldDescription`s of a template kind once PT-3 shows the call site (a field name is a `String` there, CV-2b).
 - [ ] PT-2b follow-up: the stored form of `FieldStates` (own values and inherited names) is the owner module's table; no capnp type here by design. If two modules want one wire form, add it in an appended schema struct.
+- [x] Trait review C-LC2 (2026-12-14): `Source` is provenance; the shared value object `Provenance` (where a fact came from) lives in fs-types, additive (`crates/fs-types/src/provenance.rs`). Next: the profile filter (PT-10) and imports use it instead of a new `Source`.
