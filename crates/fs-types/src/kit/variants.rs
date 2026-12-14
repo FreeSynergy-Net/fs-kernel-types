@@ -2,7 +2,7 @@
 //!
 //! Pattern: Specification – one check, run by every implementor.
 
-use crate::{Axis, CheckedName, ObjectName, Required, Surroundings, Used, Variants};
+use crate::{Axis, CheckedName, ObjectName, Required, Surroundings, Used, Variants, WhenMissing};
 
 /// Which rule is broken.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -20,6 +20,8 @@ pub enum VariantRule {
     UnstableName,
     /// The same question gets another answer.
     HiddenState,
+    /// An axis that never substitutes another value (`ShowNothing`) answers with a fallback to another value.
+    SubstitutedForm,
 }
 
 /// Pattern: Value Object – one broken rule.
@@ -44,6 +46,9 @@ pub fn run<K: Variants>(object: &K, samples: &[Surroundings]) -> Vec<VariantFaul
     {
         fail(VariantRule::UnstableName, 0);
     }
+    // The one place that reads `Axis::when_missing`: a `ShowNothing` axis is exempt from `EmptyForSome` (a missing
+    // form is missing for that viewer) and is never answered with another value.
+    let substitutes = matches!(<K::On as Axis>::when_missing(), WhenMissing::ShowAnother);
     let has_one = samples.iter().any(|s| object.show(s).value().is_some());
     for (at, around) in samples.iter().enumerate() {
         let shown = object.show(around);
@@ -54,8 +59,11 @@ pub fn run<K: Variants>(object: &K, samples: &[Surroundings]) -> Vec<VariantFaul
         {
             fail(VariantRule::HiddenState, at);
         }
-        if has_one && shown.value().is_none() {
+        if substitutes && has_one && shown.value().is_none() {
             fail(VariantRule::EmptyForSome, at);
+        }
+        if !substitutes && shown.fallback().is_some() {
+            fail(VariantRule::SubstitutedForm, at);
         }
         if shown.value().is_none() != (*shown.used() == Used::Missing) {
             fail(VariantRule::ValueAgainstUsed, at);
