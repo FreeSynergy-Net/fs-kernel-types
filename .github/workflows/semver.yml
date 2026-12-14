@@ -46,7 +46,7 @@ jobs:
           package: fs-kernel-types-records
           version: "0.1.6"
       - name: pointer probe (T2, every pointer member compiles against the old public API)
-        uses: FreeSynergy-Net/fs-tool-release/actions/pointer-probe@e4cafd764ca2c3080047769b5c635f9eb8a02e36
+        uses: FreeSynergy-Net/fs-tool-release/actions/pointer-probe@c56aa7d2997b28484d639303030d2bf595098a70
         with:
           repo: fs-kernel-types
 
