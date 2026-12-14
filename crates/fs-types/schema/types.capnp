@@ -188,6 +188,9 @@ struct TypeDescription {
   label    @3 :Text;                     # translation key of the type
   fields   @4 :List(FieldDescription);
   commands @5 :List(CommandDescription);
+  # Kind names of the parents (`Object`, `Person`), in listed order; written only when there are parents. `fields` and
+  # `commands` are already resolved: a reader never resolves again, and an older reader sees every field.
+  extends  @6 :List(Text);
 }
 
 # Every program that owns a data type implements this (the provider rule of ADR 0045 applies:

@@ -8,10 +8,12 @@ use crate::contract_name::MarkName;
 use crate::types_capnp::{
     BasicType, CommandKind, command_description, field_description, type_description,
 };
-use crate::{CheckedName, ValueKindName};
+use crate::{CheckedName, KindName, ValueKindName};
 use capnp::struct_list;
 
-use super::{CommandDescription, FieldDescription, TypeDescription, TypeRegistry};
+use super::{
+    CommandDescription, DescriptionProblem, FieldDescription, TypeDescription, TypeRegistry,
+};
 
 fn write_field(f: &FieldDescription, mut b: field_description::Builder<'_>) {
     b.set_name(&f.name);
@@ -93,6 +95,12 @@ impl TypeDescription {
             &self.fields,
             b.reborrow().init_fields(len(self.fields.len())),
         );
+        if !self.extends.is_empty() {
+            let mut parents = b.reborrow().init_extends(len(self.extends.len()));
+            for (i, parent) in (0..).zip(&self.extends) {
+                parents.set(i, parent.as_str());
+            }
+        }
         let mut cmds = b.init_commands(len(self.commands.len()));
         for (i, c) in (0..).zip(&self.commands) {
             let mut cb = cmds.reborrow().get(i);
@@ -114,6 +122,14 @@ impl TypeDescription {
         for c in r.get_commands()? {
             commands.push(read_command(c)?);
         }
+        // Parent names are parsed once, here at the edge; the fields are already resolved, so nothing resolves again.
+        let mut extends = Vec::new();
+        for parent in r.get_extends()? {
+            let text = parent?.to_str()?;
+            extends.push(KindName::parse(text).map_err(|_| {
+                capnp::Error::failed(DescriptionProblem::BadName(text.to_owned()).to_string())
+            })?);
+        }
         Ok(Self {
             name: r.get_name()?.to_string()?,
             program: r.get_program()?.to_string()?,
@@ -121,7 +137,7 @@ impl TypeDescription {
             label: r.get_label()?.to_string()?,
             fields: read_fields(r.get_fields()?)?,
             commands,
-            extends: Vec::new(),
+            extends,
         })
     }
 }
