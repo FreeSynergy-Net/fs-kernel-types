@@ -58,6 +58,13 @@ fn part_of(field: &FieldDescription) -> Result<Part, TypeProblem> {
         BasicType::Reference if field.target.is_empty() => Part::referred(name, leaf, count),
         BasicType::Reference => Part::referred(name, ValueKindName::parse(&field.target)?, count),
         BasicType::InlineText => Part::inline(name, ValueKindName::inline_text(), count),
+        BasicType::Measure => {
+            let part = Part::inline(name, leaf, count)?;
+            Ok(match &field.dimension {
+                Some(dimension) => part.with_dimension(dimension.clone()),
+                None => part,
+            })
+        }
         _ => Part::inline(name, leaf, count),
     }
 }

@@ -3,8 +3,10 @@
 //! Pattern: Value Object (the child entry of the Composite); a referred part is the Proxy of the reference names.
 
 use super::{BasicKind, Canonical, Choices, Count, ValueKindName, Written};
+use crate::describe::RecordProblem;
+use crate::describe::admit_dimension;
 use crate::types_capnp::BasicType;
-use crate::{CheckedName, TypeProblem};
+use crate::{BasicRules, CheckedName, DimensionName, TypeProblem};
 
 /// The longest name of a part, in bytes.
 pub const PART_NAME_MAX: usize = 64;
@@ -62,6 +64,7 @@ pub struct Part {
     count: Count,
     held: Held,
     choices: Option<Choices>,
+    dimension: Option<DimensionName>,
 }
 
 impl Part {
@@ -79,6 +82,7 @@ impl Part {
             count,
             held: Held::Inline,
             choices: None,
+            dimension: None,
         })
     }
 
@@ -91,6 +95,7 @@ impl Part {
             count,
             held: Held::Inline,
             choices: Some(choices),
+            dimension: None,
         })
     }
 
@@ -115,6 +120,7 @@ impl Part {
             count,
             held: Held::Referred,
             choices: None,
+            dimension: None,
         })
     }
 
@@ -163,5 +169,37 @@ impl Part {
             .and_then(BasicKind::of)
             .ok_or(TypeProblem::NotALeaf)?
             .check_with(written, list)
+    }
+
+    /// The same part, its `measure` values bound to the dimension `dimension` (a field's `dimension`, carried over).
+    #[must_use]
+    pub fn with_dimension(mut self, dimension: DimensionName) -> Self {
+        self.dimension = Some(dimension);
+        self
+    }
+
+    /// The dimension the unit of a `measure` value must belong to; none = a free unit.
+    #[must_use]
+    pub fn dimension(&self) -> Option<&DimensionName> {
+        self.dimension.as_ref()
+    }
+
+    /// Check one written value like [`Self::check`], and, for a `measure` part that declares a dimension, admit the unit
+    /// through the registry on `rules` (the rule of `FieldDescription::check_typed`, same place: `admit_dimension`).
+    ///
+    /// # Errors
+    /// The value's own problem; [`RecordProblem::DimensionUnknown`] or [`RecordProblem::WrongDimension`].
+    pub fn check_typed(
+        &self,
+        rules: &BasicRules,
+        written: &Written,
+    ) -> Result<Canonical, RecordProblem> {
+        let canonical = self.check(written).map_err(RecordProblem::Value)?;
+        match (&self.dimension, self.kind.as_basic()) {
+            (Some(name), Some(BasicType::Measure)) => {
+                admit_dimension(rules, name, canonical.as_str()).map(|()| canonical)
+            }
+            _ => Ok(canonical),
+        }
     }
 }

@@ -10,6 +10,7 @@ mod edit;
 mod edit_wire;
 mod field;
 mod field_check;
+pub(crate) use field_check::admit_dimension;
 mod inherit;
 mod kind_sheet;
 mod narrows;

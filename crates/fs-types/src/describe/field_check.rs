@@ -6,7 +6,7 @@
 //! WITH one and no registry (or no entry of that name) is refused, never passed as free (fail closed).
 
 use crate::types_capnp::BasicType;
-use crate::{BasicRules, BasicValue, Measure};
+use crate::{BasicRules, BasicValue, DimensionName, Measure};
 
 use super::{FieldDescription, RecordProblem};
 
@@ -27,14 +27,27 @@ impl FieldDescription {
         else {
             return Ok(canonical);
         };
-        let dimension = rules
-            .dimensions()
-            .and_then(|all| all.get(name))
-            .ok_or(RecordProblem::DimensionUnknown)?;
-        let measure = Measure::parse(&canonical).map_err(RecordProblem::Value)?;
-        dimension
-            .admit(measure)
-            .map(|_| canonical)
-            .map_err(|_| RecordProblem::WrongDimension)
+        admit_dimension(rules, name, &canonical).map(|()| canonical)
     }
+}
+
+/// The one place a canonical `measure` text meets the dimension its field or part declares (fail closed: no registry or no
+/// entry of that name is [`RecordProblem::DimensionUnknown`]). `FieldDescription::check_typed` and `Part::check_typed` both end here.
+///
+/// # Errors
+/// [`RecordProblem::DimensionUnknown`], [`RecordProblem::WrongDimension`], or the problem of the text as a `measure`.
+pub(crate) fn admit_dimension(
+    rules: &BasicRules,
+    name: &DimensionName,
+    canonical: &str,
+) -> Result<(), RecordProblem> {
+    let dimension = rules
+        .dimensions()
+        .and_then(|all| all.get(name))
+        .ok_or(RecordProblem::DimensionUnknown)?;
+    let measure = Measure::parse(canonical).map_err(RecordProblem::Value)?;
+    dimension
+        .admit(measure)
+        .map(|_| ())
+        .map_err(|_| RecordProblem::WrongDimension)
 }
