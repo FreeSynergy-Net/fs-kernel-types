@@ -34,10 +34,11 @@ impl GtinScope {
         }
     }
 
-    /// The scope of the 14 digits of a normalised GTIN: a number that fits eight digits is read as a GTIN-8, the rest by the
-    /// two digits after the indicator digit.
+    /// The scope of the 14 digits of a normalised GTIN (indicator digit first, then the GTIN-13 body). When the five digits after the
+    /// indicator are zero the body holds a GTIN-8 (alone, or wrapped in a GTIN-14 of any indicator), read by its first digit at
+    /// position 6; otherwise the prefix is the two digits after the indicator. The indicator digit never takes part.
     pub(crate) fn of_digits(digits: &str) -> Self {
-        let restricted = if digits[..6].bytes().all(|b| b == b'0') {
+        let restricted = if digits[1..6].bytes().all(|b| b == b'0') {
             digits[6..].starts_with(RESTRICTED_GTIN8_FIRST)
         } else {
             RESTRICTED_PREFIXES.contains(&&digits[1..3])
