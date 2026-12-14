@@ -30,6 +30,8 @@ pub use media_units::media_dimensions;
 pub use model::{Kit, KitField};
 pub use resource_specification::{RESOURCE_SPECIFICATION, RESOURCE_SPECIFICATION_STANDARD};
 #[cfg(feature = "conformance")]
+pub mod cost_kind;
+#[cfg(feature = "conformance")]
 pub mod currency;
 #[cfg(feature = "conformance")]
 pub mod inheritance;
