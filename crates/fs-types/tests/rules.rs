@@ -95,6 +95,7 @@ fn problem_codes_are_unique_translation_keys() {
         TypeProblem::BadFingerprint,
         TypeProblem::NotInList,
         TypeProblem::NotImage,
+        TypeProblem::NotModel,
         TypeProblem::BadKeyword,
         TypeProblem::NoParts,
         TypeProblem::BadCountryCode,

@@ -32,7 +32,8 @@
 //! * Kits (ADR 0098): [`kit`] ([`kit::Kit`], [`kit::KitField`], the kits `PERSON_REF`, `WALL_TIME`, `MEASURE`).
 //!
 //! * Text objects: [`variants`] ([`Variants`], one thing with all its variants inside) and its first kind, a text with all
-//!   its languages ([`Translated`], [`TextObject`]); feature `conformance`: the check `kit::variants::run`.
+//!   its languages ([`Translated`], [`TextObject`]); the form of a variant is the axis [`Medium`] (a picture, a 3D
+//!   [`Model`]), the media of one thing a [`Depiction`]; feature `conformance`: the check `kit::variants::run`.
 //!
 //! * Record address and whole edits: [`RecordAddress`] (`freesynergy://…?id=…`), [`WholeEdit`] / [`FieldChange`] / [`RecordEdit`] beside
 //!   [`FieldEdit`], the basic word `inlineText` with the field data [`AllowedMarks`] and [`Targets`].
@@ -85,6 +86,7 @@ mod location;
 mod location_parts;
 mod math_problem;
 mod measure;
+mod model;
 mod moment;
 mod name;
 mod number;
@@ -143,6 +145,7 @@ pub use location::{Location, RelativeTo};
 pub use location_parts::LocationParts;
 pub use math_problem::MathProblem;
 pub use measure::Measure;
+pub use model::Model;
 pub use moment::{LocalDateTime, Utc, Zone, ZoneKind};
 pub use name::Name;
 pub use number::{Flag, Integer, Whole};
@@ -171,8 +174,8 @@ pub use value_kind::{
 };
 pub use values::{ContactValue, EmailAddress, PhoneNumber, ValueProblem};
 pub use variants::{
-    AlreadyNamed, Axis, Chain, CommonSet, CommonSets, Coverage, Fallback, LanguageChain, Lookup,
-    NameProblem, Namespace, ObjectName, Override, Reason, Ref, Required, Shown, Surroundings, Used,
-    Variants,
+    AlreadyNamed, Axis, Chain, CommonSet, CommonSets, Coverage, Depiction, Fallback, LanguageChain,
+    Lookup, MEDIUM_NAME_MAX, MediaRef, Medium, MediumName, NameProblem, Namespace, ObjectName,
+    Override, Reason, Ref, Required, Shown, Surroundings, Used, Variants, WhenMissing,
 };
 pub use verb::ActivityKind;

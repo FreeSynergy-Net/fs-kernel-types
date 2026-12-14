@@ -87,6 +87,8 @@ pub enum TypeProblem {
     BadUnit,
     /// A value kind with parts has no text of its own to check: its parts check themselves.
     NotALeaf,
+    /// A 3D model needs a glTF media type: `model/gltf-binary` or `model/gltf+json`.
+    NotModel,
 }
 
 impl TypeProblem {
@@ -128,6 +130,7 @@ impl TypeProblem {
             Self::BadDecimal => "decimal.bad",
             Self::BadUnit => "unit.bad",
             Self::NotALeaf => "value-kind.not-a-leaf",
+            Self::NotModel => "model.not-model",
         }
     }
 }

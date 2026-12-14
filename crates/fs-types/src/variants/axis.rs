@@ -2,7 +2,7 @@
 //!
 //! Pattern: Strategy – each axis brings its own widening rule; the lookup in [`Chain`](super::Chain) is written once.
 
-use super::{Chain, Surroundings};
+use super::{Chain, Surroundings, WhenMissing};
 use crate::{BasicValue, Language};
 
 /// Pattern: Strategy – one axis a variant can differ on, with its own widening rule.
@@ -17,6 +17,13 @@ pub trait Axis: Clone + Eq + Send + Sync + Sized + 'static {
 
     /// The viewer's chain on this axis.
     fn wanted(around: &Surroundings) -> &Chain<Self>;
+
+    /// What a thing may do when the wanted value is missing. Default: another value may be shown, told as a fallback.
+    /// An axis whose values are not stand-ins for each other (the medium) answers [`WhenMissing::ShowNothing`].
+    #[must_use]
+    fn when_missing() -> WhenMissing {
+        WhenMissing::ShowAnother
+    }
 }
 
 /// RFC 4647 section 3.4 (Lookup): the last subtag goes, and a single-letter subtag that is then last goes with it.
