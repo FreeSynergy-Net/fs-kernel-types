@@ -12,7 +12,7 @@ use crate::values::{EmailAddress, PhoneNumber};
 
 use crate::{
     Address, BasicValue, Choice, Color, Date, DateTime, Dimensions, Duration, Flag, Image, Integer,
-    Key, Keywords, Language, Link, LocalDateTime, Measure, MediaTypeName, MultilineText, Name,
+    Gtin, Key, Keywords, Language, Link, LocalDateTime, Measure, MediaTypeName, MultilineText, Name,
     ObjectId, Place, Reference, Text, Time, TimeZoneName, TypeProblem, Whole,
 };
 
@@ -127,6 +127,7 @@ impl BasicRules {
             boxed::<ObjectId>(),
             boxed::<Measure>(),
             boxed::<MediaTypeName>(),
+            boxed::<Gtin>(),
             Box::new(WholeOnlyRule(BasicType::InlineText)),
         ];
         Self {
