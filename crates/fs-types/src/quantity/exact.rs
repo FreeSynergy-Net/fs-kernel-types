@@ -38,6 +38,12 @@ impl Exact {
         ))
     }
 
+    /// The whole number `value` (a unit table gives its digits as an integer and a power of ten).
+    #[must_use]
+    pub(crate) fn from_i128(value: i128) -> Self {
+        Self(BigRational::from_integer(BigInt::from(value)))
+    }
+
     /// `numerator / denominator`.
     ///
     /// # Errors

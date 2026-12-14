@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## Unreleased
+
+- Quantities, package UN-1b: the feature `ucum` and the type `UcumTable`, the `UnitTable` over the UCUM crate `octofhir-ucum`, the only place that knows it (Adapter; no type of the crate in any public signature). Reads a code through the crate (`UnknownUnit` for a unit the table lacks, `BadUnit` for a text that is no UCUM expression), turns the crate's decimal factor into an `Exact` without loss (no `f64`), and names the dimension by the UCUM `property` of the table (`electric current` is `electric-current`; a dimensionless unit or an annotation is `number`; `{piece}` and `{carton}` both have factor 1 and stay different through the annotation rule). Temperature points carry an exact offset (`Cel` = 273.15); `B`, `dB`, `B[SPL]`, `B[V]` carry the log-domain factor (`dB` = 1/10). Refused with `BadFactor`: a factor the crate rounded to its 28 digits (`[degF]`), special units that are no base-10 level or temperature point (`Np`, `bit`, `[pH]`), and compound units whose property the table does not name once (`km/h`, `mmol/L`). New dependency `octofhir-ucum`, pinned exactly `=0.9.4`, default features off, optional, only behind `ucum`; licence Apache-2.0; it declares no `rust-version` (edition 2024): it builds on our MSRV 1.89.0 (checked with the 1.89.0 toolchain, `cargo check -p fs-kernel-types --features ucum`). Tests `tests/ucum_table.rs` (features `ucum` and `conformance`) run the kit `kit::quantity::run` against the real table and assert that `g`, `kg` and `[lb_av]` exist. Additive, off by default. Working version, only lightly tested, may change. Written with AI help (Claude Sonnet 5.5, worker).
+
 ## 0.1.11
 
 - Renamed (name wave, stage 2): `fs-types` is now `fs-kernel-types`, `fs-records` is now `fs-kernel-types-records`, `fs-conformance` is now `fs-kernel-types-conformance`. The version line continues (0.1.10 -> 0.1.11); each old name gets one generated pointer version 0.1.11 that only re-exports the new crate, so old requirements keep working. No code change. Written with AI help (Claude Sonnet 5.5, worker).
