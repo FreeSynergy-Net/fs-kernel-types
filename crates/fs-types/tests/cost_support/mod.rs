@@ -3,7 +3,8 @@
 #![allow(dead_code)] // each test file uses a part of this
 
 use fs_kernel_types::{
-    CheckedName, Decimal, Dimension, DimensionName, Exact, Measure, Quantity, Rounding, ScaleName,
+    BasicValue, CheckedName, CostKind, CostKindName, Decimal, Dimension, DimensionName, Exact,
+    Measure, Quantity, Reference, RoleRef, Rounding, ScaleName, SensitivityName, SumRuleName,
     UnitFactor, UnitRef,
 };
 
@@ -80,4 +81,43 @@ pub fn points_dimension() -> Dimension {
 
 pub fn quantity(dimension: &Dimension, value: &str, unit_text: &str) -> Quantity {
     dimension.admit(measure(value, unit_text)).unwrap()
+}
+
+pub fn sensitivity(word: &str) -> SensitivityName {
+    SensitivityName::parse(word).unwrap()
+}
+
+pub fn kind_name(word: &str) -> CostKindName {
+    CostKindName::parse(word).unwrap()
+}
+
+/// Time, narrowed to hours and days (the dimension also holds s, min, wk).
+pub fn time_kind() -> CostKind {
+    CostKind::new(
+        CostKindName::time(),
+        time_dimension(),
+        vec![unit("ucum:h"), unit("ucum:d")],
+        SumRuleName::ConvertInDimension,
+        sensitivity("normal"),
+    )
+    .unwrap()
+}
+
+/// Points on a Fibonacci scale, with roles.
+pub fn points_kind() -> CostKind {
+    CostKind::new(
+        kind_name("cost.points"),
+        points_dimension(),
+        vec![unit("ucum:{point}")],
+        SumRuleName::SameUnitOnly,
+        sensitivity("normal"),
+    )
+    .unwrap()
+    .with_scale(["1", "2", "3", "5", "8", "13"].map(dec).to_vec())
+    .unwrap()
+    .with_role_split()
+}
+
+pub fn role(iri: &str) -> RoleRef {
+    RoleRef::new(Reference::parse(iri).unwrap())
 }
