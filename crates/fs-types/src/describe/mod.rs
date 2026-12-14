@@ -4,7 +4,7 @@ mod allowed;
 mod catalog_file;
 mod check;
 mod command;
-mod creative_work_kind;
+mod derived_kinds;
 mod describes;
 mod edit;
 mod edit_wire;
