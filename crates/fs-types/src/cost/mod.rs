@@ -12,16 +12,22 @@
 mod words;
 
 mod convert_in_dimension;
+mod cost;
+mod kind;
 mod kind_name;
 mod problem;
+mod role_ref;
 mod same_unit_only;
 mod sensitivity_name;
 mod sum_rule;
 mod sum_rule_name;
 
 pub use convert_in_dimension::ConvertInDimension;
+pub use cost::Cost;
+pub use kind::CostKind;
 pub use kind_name::{COST_KIND_NAME_MAX, CostKindName};
 pub use problem::CostProblem;
+pub use role_ref::RoleRef;
 pub use same_unit_only::SameUnitOnly;
 pub use sensitivity_name::SensitivityName;
 pub use sum_rule::SumRule;
