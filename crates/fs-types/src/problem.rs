@@ -83,6 +83,10 @@ pub enum TypeProblem {
     BadColor,
     /// Not a media type: `type/subtype` or `type/subtype+suffix` (RFC 6838), without parameters.
     BadMediaType,
+    /// Not a GTIN: only the digits 0 to 9, in the length 8, 12, 13 or 14.
+    BadGtin,
+    /// A GTIN whose last digit is not the GS1 check digit of the others.
+    BadGtinCheckDigit,
     /// Not a decimal number: optional sign, digits, optional `.` and digits (`-12.50`); no exponent.
     BadDecimal,
     /// Not a unit: `iso4217:EUR` (three capital letters), `rec20:KGM` (one to three capital letters or digits), or an absolute IRI.
@@ -128,6 +132,8 @@ impl TypeProblem {
             Self::BadTimeOfDay => "time-of-day.bad",
             Self::BadColor => "color.bad",
             Self::BadMediaType => "media-type.bad",
+            Self::BadGtin => "gtin.bad",
+            Self::BadGtinCheckDigit => "gtin.check-digit",
             Self::BadDecimal => "decimal.bad",
             Self::BadUnit => "unit.bad",
             Self::NotALeaf => "value-kind.not-a-leaf",
