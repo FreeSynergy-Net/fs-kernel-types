@@ -132,8 +132,8 @@ pub use contract_name::{
     MarkName, MediumName, PROVIDER_NAME_MAX, ProviderName,
 };
 pub use cost::{
-    COST_KIND_NAME_MAX, ConvertInDimension, CostKindName, CostProblem, SameUnitOnly,
-    SensitivityName, SumRule, SumRuleName,
+    COST_KIND_NAME_MAX, ConvertInDimension, Cost, CostKind, CostKindName, CostProblem, RoleRef,
+    SameUnitOnly, SensitivityName, SumRule, SumRuleName,
 };
 pub use datetime::{Date, DateTime};
 pub use decimal::Decimal;

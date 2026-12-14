@@ -86,7 +86,7 @@ fn sum_rule_name_round_trips_and_refuses_an_unknown_word() {
 mod cost_support;
 
 use cost_support::{dec, measure, money_dimension, quantity, time_dimension};
-use fs_kernel_types::{CostProblem, Exact};
+use fs_kernel_types::{BasicValue, CostKind, CostProblem, Exact, Reference, RoleRef};
 
 fn exact(text: &str) -> Exact {
     Exact::from_decimal(&dec(text))
@@ -164,4 +164,167 @@ fn a_sum_across_two_dimensions_is_refused() {
         matches!(refused, Err(CostProblem::Quantity(_))),
         "{refused:?}"
     );
+}
+
+fn sensitivity(word: &str) -> SensitivityName {
+    SensitivityName::parse(word).unwrap()
+}
+
+fn kind_name(word: &str) -> CostKindName {
+    CostKindName::parse(word).unwrap()
+}
+
+/// Time, narrowed to hours and days (the dimension also holds s, min, wk).
+fn time_kind() -> CostKind {
+    CostKind::new(
+        CostKindName::time(),
+        time_dimension(),
+        vec![cost_support::unit("ucum:h"), cost_support::unit("ucum:d")],
+        SumRuleName::ConvertInDimension,
+        sensitivity("normal"),
+    )
+    .unwrap()
+}
+
+/// Points on a Fibonacci scale, with roles.
+fn points_kind() -> CostKind {
+    CostKind::new(
+        kind_name("cost.points"),
+        cost_support::points_dimension(),
+        vec![cost_support::unit("ucum:{point}")],
+        SumRuleName::SameUnitOnly,
+        sensitivity("normal"),
+    )
+    .unwrap()
+    .with_scale(["1", "2", "3", "5", "8", "13"].map(dec).to_vec())
+    .unwrap()
+    .with_role_split()
+}
+
+fn role(iri: &str) -> RoleRef {
+    RoleRef::new(Reference::parse(iri).unwrap())
+}
+
+#[test]
+fn k13_a_unit_outside_the_kind_is_refused_even_when_the_dimension_holds_it() {
+    let kind = time_kind();
+    let cost = kind.admit(measure("2", "ucum:h"), None).unwrap();
+    assert_eq!(cost.kind(), &CostKindName::time());
+    assert_eq!(cost.quantity().measure(), &measure("2", "ucum:h"));
+    // `min` is in the dimension `time` but not in this kind.
+    assert_eq!(
+        kind.admit(measure("30", "ucum:min"), None),
+        Err(CostProblem::UnitNotAllowed {
+            kind: CostKindName::time(),
+            unit: cost_support::unit("ucum:min"),
+        })
+    );
+    // A unit of another dimension too.
+    assert!(matches!(
+        kind.admit(measure("1", "iso4217:EUR"), None),
+        Err(CostProblem::UnitNotAllowed { .. })
+    ));
+}
+
+#[test]
+fn a_kind_cannot_allow_a_unit_its_dimension_does_not_hold() {
+    let built = CostKind::new(
+        CostKindName::time(),
+        time_dimension(),
+        vec![cost_support::unit("ucum:h"), cost_support::unit("ucum:mo")],
+        SumRuleName::ConvertInDimension,
+        sensitivity("normal"),
+    );
+    assert!(
+        matches!(built, Err(CostProblem::UnitNotInDimension { .. })),
+        "{built:?}"
+    );
+    let empty = CostKind::new(
+        CostKindName::time(),
+        time_dimension(),
+        vec![],
+        SumRuleName::ConvertInDimension,
+        sensitivity("normal"),
+    );
+    assert_eq!(empty, Err(CostProblem::NoUnits(CostKindName::time())));
+}
+
+#[test]
+fn a_role_is_refused_where_the_kind_does_not_split_by_role() {
+    let someone = role("https://example.org/roles/ux");
+    assert_eq!(
+        time_kind().admit(measure("2", "ucum:h"), Some(someone.clone())),
+        Err(CostProblem::RoleNotAllowed(CostKindName::time()))
+    );
+    let cost = points_kind()
+        .admit(measure("3", "ucum:{point}"), Some(someone.clone()))
+        .unwrap();
+    assert_eq!(cost.role(), Some(&someone));
+    assert_eq!(
+        time_kind()
+            .admit(measure("2", "ucum:h"), None)
+            .unwrap()
+            .role(),
+        None
+    );
+}
+
+#[test]
+fn k19_entered_points_must_sit_on_the_scale() {
+    let kind = points_kind();
+    assert!(kind.admit(measure("5", "ucum:{point}"), None).is_ok());
+    // The same number written with another scale of digits is the same value.
+    assert!(kind.admit(measure("5.0", "ucum:{point}"), None).is_ok());
+    for off in ["4", "7.5", "0", "21"] {
+        assert_eq!(
+            kind.admit(measure(off, "ucum:{point}"), None),
+            Err(CostProblem::OffScale {
+                kind: kind_name("cost.points"),
+                value: dec(off),
+            }),
+            "{off}"
+        );
+    }
+}
+
+#[test]
+fn a_kind_without_a_scale_takes_any_value_and_an_empty_scale_is_refused() {
+    assert!(time_kind().admit(measure("7.5", "ucum:h"), None).is_ok());
+    let none = CostKind::new(
+        kind_name("cost.points"),
+        cost_support::points_dimension(),
+        vec![cost_support::unit("ucum:{point}")],
+        SumRuleName::SameUnitOnly,
+        sensitivity("normal"),
+    )
+    .unwrap()
+    .with_scale(vec![]);
+    assert_eq!(
+        none.err(),
+        Some(CostProblem::EmptyScale(kind_name("cost.points")))
+    );
+}
+
+#[test]
+fn a_kind_reads_back_what_it_was_given() {
+    let kind = points_kind();
+    assert_eq!(kind.name(), &kind_name("cost.points"));
+    assert_eq!(kind.sum_rule(), SumRuleName::SameUnitOnly);
+    assert_eq!(kind.sensitivity(), &sensitivity("normal"));
+    assert!(kind.takes_factors(), "factors are on by default (S4)");
+    assert!(kind.role_split());
+    assert!(!time_kind().role_split());
+    let money = CostKind::new(
+        kind_name("cost.money"),
+        money_dimension(),
+        vec![cost_support::unit("iso4217:EUR")],
+        SumRuleName::SameUnitOnly,
+        sensitivity("pay"),
+    )
+    .unwrap()
+    .without_factors()
+    .deriving_from(vec![CostKindName::time()]);
+    assert!(!money.takes_factors());
+    assert_eq!(money.may_derive_from(), &[CostKindName::time()]);
+    assert_eq!(money.dimension().name().as_str(), "currency");
 }

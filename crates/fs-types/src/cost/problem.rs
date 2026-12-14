@@ -3,7 +3,8 @@
 //! Pattern: Value object - a plain code with the names that explain it as payload, compared by value, never a sentence
 //! (ADR 0057); the same shape as [`crate::QuantityProblem`], which it wraps where the quantity calculation is the cause.
 
-use crate::{QuantityProblem, UnitRef};
+use super::CostKindName;
+use crate::{Decimal, QuantityProblem, UnitRef};
 
 /// Why a cost was refused. New codes are appended (`non_exhaustive`).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -18,6 +19,33 @@ pub enum CostProblem {
         /// The unit of the second.
         right: UnitRef,
     },
+    /// The unit is not one this cost kind allows (it may still be one its dimension holds).
+    UnitNotAllowed {
+        /// The kind that was asked.
+        kind: CostKindName,
+        /// The unit that is not allowed.
+        unit: UnitRef,
+    },
+    /// A kind may only narrow its dimension: it listed a unit the dimension does not hold.
+    UnitNotInDimension {
+        /// The kind that was built.
+        kind: CostKindName,
+        /// The unit the dimension does not hold.
+        unit: UnitRef,
+    },
+    /// A kind that allows no unit.
+    NoUnits(CostKindName),
+    /// A kind with a scale of entered values that lists none.
+    EmptyScale(CostKindName),
+    /// A role was given to a kind that does not split by role.
+    RoleNotAllowed(CostKindName),
+    /// An entered value is not on the scale of the kind.
+    OffScale {
+        /// The kind that was asked.
+        kind: CostKindName,
+        /// The value that is not on its scale.
+        value: Decimal,
+    },
 }
 
 impl CostProblem {
@@ -27,6 +55,12 @@ impl CostProblem {
         match self {
             Self::Quantity(_) => "cost.quantity",
             Self::UnitsDiffer { .. } => "cost.units-differ",
+            Self::UnitNotAllowed { .. } => "cost.unit-not-allowed",
+            Self::UnitNotInDimension { .. } => "cost.unit-not-in-dimension",
+            Self::NoUnits(_) => "cost.no-units",
+            Self::EmptyScale(_) => "cost.empty-scale",
+            Self::RoleNotAllowed(_) => "cost.role-not-allowed",
+            Self::OffScale { .. } => "cost.off-scale",
         }
     }
 }
