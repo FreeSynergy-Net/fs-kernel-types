@@ -210,8 +210,11 @@ fn no_factor_of_the_table_sits_in_the_gap_the_digit_limit_stands_on() {
     // least 27. A crate bump that puts a factor between 20 and 26 digits turns this red: re-probe the limit then.
     const LIMIT: u32 = 20;
     const FIRST_ROUNDED: u32 = 27;
+    const SKIPPED: usize = 18;
+    let mut skipped = 0;
     for record in octofhir_ucum::get_all_units() {
         let Ok(canonical) = octofhir_ucum::get_canonical_units(record.code) else {
+            skipped += 1;
             continue;
         };
         for (what, number) in [("factor", canonical.factor), ("offset", canonical.offset)] {
@@ -223,6 +226,11 @@ fn no_factor_of_the_table_sits_in_the_gap_the_digit_limit_stands_on() {
             );
         }
     }
+    // The sweep skips the units the crate cannot canonicalise; a bump that makes more of them fail would hollow it out.
+    assert_eq!(
+        skipped, SKIPPED,
+        "the number of units the sweep skips changed"
+    );
 }
 
 #[test]
@@ -234,4 +242,18 @@ fn two_different_arbitrary_units_are_not_of_the_same_property() {
         &name("amount-of-a-proliferating-organism")
     );
     assert_eq!(factor("[IU].1").property(), &name("arbitrary"));
+}
+
+#[test]
+fn an_arbitrary_atom_with_another_exponent_never_gets_the_plain_units_property() {
+    // `[CFU]` and `[IU]` exist as plain units; their reciprocal and square are of no table unit, so there is no property.
+    for text in ["/[CFU]", "[IU]2"] {
+        assert!(
+            matches!(
+                UcumTable.factor(&code(text)),
+                Err(QuantityProblem::BadFactor(_))
+            ),
+            "{text}"
+        );
+    }
 }

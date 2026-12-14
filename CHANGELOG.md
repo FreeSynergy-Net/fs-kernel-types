@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## Unreleased
+
+- Tests only (UN-1b delta look, cards C1 and C2): `/[CFU]` and `[IU]2` are refused with `BadFactor` (kills the mutant that compares atoms without exponents), and the digit-gap sweep asserts how many units it skips (18), so a table change is visible. No code change. Written with AI help (Claude Sonnet 5.5, worker).
+
 ## 0.1.11
 
 - Renamed (name wave, stage 2): `fs-types` is now `fs-kernel-types`, `fs-records` is now `fs-kernel-types-records`, `fs-conformance` is now `fs-kernel-types-conformance`. The version line continues (0.1.10 -> 0.1.11); each old name gets one generated pointer version 0.1.11 that only re-exports the new crate, so old requirements keep working. No code change. Written with AI help (Claude Sonnet 5.5, worker).
