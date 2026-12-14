@@ -120,8 +120,8 @@ pub use contract_name::{
     PROVIDER_NAME_MAX, ProviderName,
 };
 pub use cost::{
-    COST_KIND_NAME_MAX, ConvertInDimension, Cost, CostKind, CostKindName, CostKinds, CostProblem,
-    RoleRef, SameUnitOnly, SensitivityName, SumRule, SumRuleName,
+    COST_KIND_NAME_MAX, ConvertInDimension, Cost, CostKind, CostKindName, CostKindRow, CostKinds,
+    CostProblem, RoleRef, RowField, SameUnitOnly, SensitivityName, SumRule, SumRuleName,
 };
 pub use datetime::{Date, DateTime};
 pub use decimal::Decimal;
