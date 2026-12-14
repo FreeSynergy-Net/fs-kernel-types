@@ -3,10 +3,10 @@
 //! Pattern: Specification (the conformance checks run by the test of each implementor).
 #![cfg(feature = "conformance")]
 
-use fs_types::coded::{Coded, ErrorCode};
-use fs_types::contract_name::check_name;
-use fs_types::value_kind::{STANDARD_NAME_MAX, ValueKindCode, check_value_kind, check_value_kinds};
-use fs_types::{
+use fs_kernel_types::coded::{Coded, ErrorCode};
+use fs_kernel_types::contract_name::check_name;
+use fs_kernel_types::value_kind::{STANDARD_NAME_MAX, ValueKindCode, check_value_kind, check_value_kinds};
+use fs_kernel_types::{
     BasicKind, BasicType, CheckedName, FieldDescription, PartName, StandardName, TypeDescription,
     TypeProblem, TypeRegistry, ValueKindName, WholeKind, Written,
 };

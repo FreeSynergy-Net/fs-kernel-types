@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 
 fn schema_dir() -> PathBuf {
-    PathBuf::from(fs_types::SCHEMA_DIR)
+    PathBuf::from(fs_kernel_types::SCHEMA_DIR)
 }
 
 fn generate(request: &[u8], tag: &str) -> PathBuf {
@@ -57,7 +57,7 @@ fn own_compiler_output_is_committed() {
 #[test]
 fn schema_dir_holds_the_schema_and_its_file_id() {
     let text =
-        std::fs::read_to_string(Path::new(fs_types::SCHEMA_DIR).join("types.capnp")).unwrap();
+        std::fs::read_to_string(Path::new(fs_kernel_types::SCHEMA_DIR).join("types.capnp")).unwrap();
     assert!(
         text.contains("@0x916fad50f1c14440;"),
         "file id of types.capnp"
@@ -65,7 +65,7 @@ fn schema_dir_holds_the_schema_and_its_file_id() {
 }
 
 /// What a dependent crate does (README, "Using the schema"): its own schema says `import "/types.capnp"`, the compiler
-/// gets `SCHEMA_DIR` as import path, and the generated code points at `::fs_types::types_capnp` for the types.
+/// gets `SCHEMA_DIR` as import path, and the generated code points at `::fs_kernel_types::types_capnp` for the types.
 #[test]
 fn a_dependent_schema_imports_the_types_through_schema_dir() {
     let dir =
@@ -78,7 +78,7 @@ fn a_dependent_schema_imports_the_types_through_schema_dir() {
     .unwrap();
     let mut cmd = capnp_compiler::CompileCommand::new();
     cmd.src_prefix(&dir);
-    cmd.import_path(fs_types::SCHEMA_DIR);
+    cmd.import_path(fs_kernel_types::SCHEMA_DIR);
     cmd.file(dir.join("topic.capnp"));
     let request = cmd.run_bytes().expect("dependent compile");
     let out = dir.join("out");

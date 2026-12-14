@@ -15,10 +15,10 @@ use crate::ObjectId;
 /// The id of a vault entry.
 ///
 /// ```
-/// let id = fs_types::SecretId::new(fs_types::ObjectId([0xab; 16]));
+/// let id = fs_kernel_types::SecretId::new(fs_kernel_types::ObjectId([0xab; 16]));
 /// assert_eq!(id.to_string(), "abababab-abab-abab-abab-abababababab");
 /// assert_eq!(format!("{id:?}"), "SecretId(abababab-abab-abab-abab-abababababab)");
-/// assert_eq!(id.object_id(), fs_types::ObjectId([0xab; 16]));
+/// assert_eq!(id.object_id(), fs_kernel_types::ObjectId([0xab; 16]));
 /// ```
 #[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct SecretId(ObjectId);

@@ -5,8 +5,8 @@
 
 mod quantity_support;
 
-use fs_types::kit::quantity::{QuantityRule, run};
-use fs_types::{
+use fs_kernel_types::kit::quantity::{QuantityRule, run};
+use fs_kernel_types::{
     Dimension, Dimensions, Exact, Rounding, ScaleName, UcumCode, UnitFactor, UnitRef, UnitTable,
 };
 use quantity_support::{MemoryTable, dimension, exact, name, registry, unit};
@@ -31,10 +31,10 @@ fn k1_a_unit_of_another_property_in_the_table_goes_red() {
     // The entry says mass, the table says the unit "kg" is of "length".
     struct Skewed;
     impl UnitTable for Skewed {
-        fn parse(&self, text: &str) -> Result<UcumCode, fs_types::QuantityProblem> {
+        fn parse(&self, text: &str) -> Result<UcumCode, fs_kernel_types::QuantityProblem> {
             MemoryTable.parse(text)
         }
-        fn factor(&self, c: &UcumCode) -> Result<UnitFactor, fs_types::QuantityProblem> {
+        fn factor(&self, c: &UcumCode) -> Result<UnitFactor, fs_kernel_types::QuantityProblem> {
             let f = MemoryTable.factor(c)?;
             let property = if c.as_str() == "kg" {
                 name("length")
@@ -109,10 +109,10 @@ fn k1_a_mistyped_ucum_code_in_an_entry_goes_red() {
 struct Changed(&'static str, &'static str);
 
 impl UnitTable for Changed {
-    fn parse(&self, text: &str) -> Result<UcumCode, fs_types::QuantityProblem> {
+    fn parse(&self, text: &str) -> Result<UcumCode, fs_kernel_types::QuantityProblem> {
         MemoryTable.parse(text)
     }
-    fn factor(&self, c: &UcumCode) -> Result<UnitFactor, fs_types::QuantityProblem> {
+    fn factor(&self, c: &UcumCode) -> Result<UnitFactor, fs_kernel_types::QuantityProblem> {
         if c.as_str() == self.0 {
             return Ok(UnitFactor::new(name("mass"), exact(self.1), Exact::zero()).unwrap());
         }

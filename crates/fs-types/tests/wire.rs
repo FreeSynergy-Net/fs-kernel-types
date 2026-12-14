@@ -2,8 +2,8 @@
 
 use capnp::message::{Builder, ReaderOptions};
 use capnp::serialize;
-use fs_types::types_capnp::type_catalog;
-use fs_types::{
+use fs_kernel_types::types_capnp::type_catalog;
+use fs_kernel_types::{
     BasicType, CommandDescription, CommandKind, FieldDescription, TypeDescription, TypeRegistry,
 };
 

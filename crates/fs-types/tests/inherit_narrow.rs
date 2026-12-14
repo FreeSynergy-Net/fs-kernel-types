@@ -3,7 +3,7 @@
 //! Pattern: Specification (tests of `FieldDescription::narrows` and its use in `resolve`).
 mod inherit_support;
 
-use fs_types::{BasicType, CheckedName, DescriptionProblem as P, FieldDescription, Widening};
+use fs_kernel_types::{BasicType, CheckedName, DescriptionProblem as P, FieldDescription, Widening};
 
 use inherit_support::*;
 
@@ -82,8 +82,8 @@ fn every_widening_is_refused_with_its_name_and_every_narrowing_admitted() {
 
 #[test]
 fn marks_and_mention_targets_may_only_shrink() {
-    use fs_types::{AllowedMarks, Targets, ValueKindName};
-    let mark = |n: &str| fs_types::contract_name::MarkName::parse(n).unwrap();
+    use fs_kernel_types::{AllowedMarks, Targets, ValueKindName};
+    let mark = |n: &str| fs_kernel_types::contract_name::MarkName::parse(n).unwrap();
     let inline = |m: &[&str]| {
         FieldDescription::new("x", BasicType::InlineText)
             .label("t.x")

@@ -7,7 +7,7 @@ use async_trait::async_trait;
 use crate::codes::{ConformanceCode, keys};
 use crate::ids::{Need, RuleId};
 use crate::switches::Options;
-use fs_types::coded::{Code, Coded};
+use fs_kernel_types::coded::{Code, Coded};
 
 /// What a rule found.
 #[non_exhaustive]

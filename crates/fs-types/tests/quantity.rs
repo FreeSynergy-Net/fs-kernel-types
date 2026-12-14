@@ -4,7 +4,7 @@ mod quantity_support;
 
 use std::cmp::Ordering;
 
-use fs_types::{
+use fs_kernel_types::{
     Decimal, DimensionName, Dimensions, MathProblem, Measure, QuantityProblem, Rounding, ScaleName,
     TypeProblem, UnitFactor, UnitRef,
 };
@@ -16,7 +16,7 @@ fn m(value: &str, unit: &str) -> Measure {
 
 #[test]
 fn dimension_name_is_lower_kebab() {
-    let faults = fs_types::contract_name::check_name::<DimensionName>(
+    let faults = fs_kernel_types::contract_name::check_name::<DimensionName>(
         &["mass", "thermal-difference", "length2"],
         &[
             ("Mass", TypeProblem::Character),
@@ -175,7 +175,7 @@ fn t10_a_data_unit_and_a_ucum_unit_reach_the_same_base() {
     // A local unit is a unit of our own (an IRI), never a `ucum:` text.
     let local = UnitRef::parse("https://example.org/units/lb-local").unwrap();
     let f = |factor: &str| UnitFactor::new(name("mass"), exact(factor), exact("0")).unwrap();
-    let mass = fs_types::Dimension::new(
+    let mass = fs_kernel_types::Dimension::new(
         name("mass"),
         ScaleName::Linear,
         Rounding::HalfEven,
@@ -208,7 +208,7 @@ fn a_dimension_entry_is_checked_when_loaded() {
         UnitFactor::new(name(property), exact(factor), exact(offset)).unwrap()
     };
     let linear =
-        |units| fs_types::Dimension::new(name("mass"), ScaleName::Linear, Rounding::Down, units);
+        |units| fs_kernel_types::Dimension::new(name("mass"), ScaleName::Linear, Rounding::Down, units);
     let wrong = f("length", "1", "0");
     assert!(matches!(
         linear(vec![(unit("g"), wrong)]),

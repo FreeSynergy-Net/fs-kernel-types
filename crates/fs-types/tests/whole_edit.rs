@@ -1,6 +1,6 @@
 //! Whole edits: a whole is never touched by a `FieldEdit`, set and clear stay apart on the wire, unknown is refused.
 
-use fs_types::{
+use fs_kernel_types::{
     BasicRules, CheckedName, ChecksWhole, Edit, FieldChange, FieldDescription, FieldPath, Part,
     PartName, PartValue, Piece, RecordEdit, RecordIssue, RecordProblem, StandardName,
     TypeDescription, TypeProblem, ValueKind, ValueKindName, WholeChecks, WholeEdit, WholeValue,
@@ -23,7 +23,7 @@ impl ValueKind for Paragraph {
     fn parts(&self) -> &[Part] {
         &self.parts
     }
-    fn check(&self, _written: &Written) -> Result<fs_types::Canonical, TypeProblem> {
+    fn check(&self, _written: &Written) -> Result<fs_kernel_types::Canonical, TypeProblem> {
         Err(TypeProblem::NotALeaf)
     }
 }
@@ -55,7 +55,7 @@ fn kinds() -> One {
             Part::inline(
                 PartName::parse("text").unwrap(),
                 text,
-                fs_types::Count {
+                fs_kernel_types::Count {
                     min: 0,
                     max: Some(1),
                 },

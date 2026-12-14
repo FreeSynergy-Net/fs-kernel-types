@@ -2,7 +2,7 @@
 //!
 //! Pattern: Abstract factory (the suite makes its rules).
 
-use fs_conformance::{Rule, Suite, SuiteId};
+use fs_kernel_types_conformance::{Rule, Suite, SuiteId};
 
 use super::fixture::RecordsFixture;
 use super::{rules_filter, rules_read, rules_relevant, rules_rights};

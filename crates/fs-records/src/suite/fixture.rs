@@ -2,7 +2,7 @@
 //!
 //! Pattern: Strategy (the program supplies the fixture over its real store; the suite supplies [`super::MemoryBench`]).
 
-use fs_types::TypeDescription;
+use fs_kernel_types::TypeDescription;
 
 use crate::records::Records;
 

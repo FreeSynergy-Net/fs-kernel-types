@@ -1,6 +1,6 @@
 //! The record address: one canonical spelling, no port, `local` resolved before it leaves the device.
 
-use fs_types::{
+use fs_kernel_types::{
     AddressSite, BasicValue, CheckedName, ProviderName, RecordAddress, Reference, TypeProblem,
 };
 

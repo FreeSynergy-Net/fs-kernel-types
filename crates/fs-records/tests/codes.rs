@@ -1,6 +1,6 @@
 //! K1 of ENTWURF section 5 for `RecordsCode` (the suite's codes are in `suite.rs`).
-use fs_records::RecordsCode;
-use fs_records::coded::{ErrorCode, message_key};
+use fs_kernel_types_records::RecordsCode;
+use fs_kernel_types_records::coded::{ErrorCode, message_key};
 
 /// K1: every variant once in `ALL`, `as_str` unique kebab-case, `message_key` = prefix + name; 23 codes (22 of the draft + `limit-refused`).
 #[test]

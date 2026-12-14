@@ -3,7 +3,7 @@
 //! Pattern: Value objects (plain data; `is_conformant` and `is_proven` are the only questions).
 
 use crate::ids::{MutantId, Need, RuleId, SuiteId};
-use fs_types::coded::Code;
+use fs_kernel_types::coded::Code;
 
 /// One failed rule (or a frame check about a rule id) with the code unchanged.
 #[derive(Clone, Debug, PartialEq, Eq)]

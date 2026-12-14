@@ -6,7 +6,7 @@
 
 use std::collections::BTreeMap;
 
-use fs_types::{
+use fs_kernel_types::{
     BasicRules, BasicType, CommandDescription, CommandKind, DescribesType, FieldDescription,
     TypeDescription, TypeRegistry,
 };

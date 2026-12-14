@@ -3,8 +3,8 @@
 //! Pattern: Specification (the conformance check run by the test of each implementor of `PublishedKinds`).
 #![cfg(feature = "conformance")]
 
-use fs_types::kit::inheritance::{InheritRule, run};
-use fs_types::{BaseKinds, KindName, PublishedKinds, TypeDescription, TypeRegistry};
+use fs_kernel_types::kit::inheritance::{InheritRule, run};
+use fs_kernel_types::{BaseKinds, KindName, PublishedKinds, TypeDescription, TypeRegistry};
 
 #[test]
 fn the_base_kinds_are_green() {

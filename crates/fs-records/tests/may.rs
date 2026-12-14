@@ -1,8 +1,8 @@
 //! Decision 85/86 (c0, 18.11.2026): `may` names only rights; limits of the provider are the provider's (Regel 57).
 #![cfg(feature = "conformance")]
-use fs_conformance::{Options, run};
-use fs_records::suite::{Arrange, MemoryBench, RecordsFixture, RecordsSuite};
-use fs_records::{Flaw, Limits};
+use fs_kernel_types_conformance::{Options, run};
+use fs_kernel_types_records::suite::{Arrange, MemoryBench, RecordsFixture, RecordsSuite};
+use fs_kernel_types_records::{Flaw, Limits};
 
 /// K50: a record command she has the right to but the type marks `supported == false` is in `may`, also on a locked
 /// record; one she has no right to is not. The type command `import` (not supported yet) is in `Shape::may`.

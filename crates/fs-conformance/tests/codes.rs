@@ -1,5 +1,5 @@
 //! K16 of ENTWURF section 5 (ten codes since A3).
-use fs_conformance::{ConformanceCode, ErrorCode, message_key};
+use fs_kernel_types_conformance::{ConformanceCode, ErrorCode, message_key};
 
 /// K16: `ALL` lists every code once; names are unique kebab case; message keys are prefix and name.
 #[test]

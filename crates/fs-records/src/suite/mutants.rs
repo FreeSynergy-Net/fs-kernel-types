@@ -2,7 +2,7 @@
 //!
 //! Pattern: Strategy (`Mutant` over [`MemoryBench`]); ids `records-bench.<flaw>` (well-formed, unique; review A3).
 
-use fs_conformance::{Applied, Mutant, MutantId, RuleId};
+use fs_kernel_types_conformance::{Applied, Mutant, MutantId, RuleId};
 
 use super::bench::MemoryBench;
 use crate::records::Flaw;

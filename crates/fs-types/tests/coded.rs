@@ -1,5 +1,5 @@
 //! The module `coded`: codes with typed parameters (K-cases of the scaffold draft; each is a mutant target).
-use fs_types::coded::{Code, Coded, ErrorCode, Param, message_key};
+use fs_kernel_types::coded::{Code, Coded, ErrorCode, Param, message_key};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Demo {

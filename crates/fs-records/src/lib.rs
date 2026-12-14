@@ -24,7 +24,7 @@
 
 mod records;
 
-pub use fs_types::coded;
+pub use fs_kernel_types::coded;
 pub use records::*;
 
 #[cfg(feature = "conformance")]

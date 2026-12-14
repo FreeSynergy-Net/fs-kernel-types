@@ -17,7 +17,7 @@ use zeroize::{Zeroize, Zeroizing};
 /// `Debug` hides it, also inside `Option`, `Vec` and `{:#?}`:
 ///
 /// ```
-/// let s = fs_types::Secret::new(String::from("hunter2"));
+/// let s = fs_kernel_types::Secret::new(String::from("hunter2"));
 /// assert_eq!(format!("{s:?}"), "Secret(<hidden>)");
 /// assert!(!format!("{:#?}", Some(&s)).contains("hunter2"));
 /// assert_eq!(s.expose_secret(), "hunter2");
@@ -26,14 +26,14 @@ use zeroize::{Zeroize, Zeroizing};
 /// It cannot be cloned (a copy is a second place to wipe, and to leak):
 ///
 /// ```compile_fail
-/// let s = fs_types::Secret::new(String::from("x"));
+/// let s = fs_kernel_types::Secret::new(String::from("x"));
 /// let _copy = s.clone();
 /// ```
 ///
 /// It cannot be shown with `{}`:
 ///
 /// ```compile_fail
-/// let s = fs_types::Secret::new(String::from("x"));
+/// let s = fs_kernel_types::Secret::new(String::from("x"));
 /// let _text = format!("{s}");
 /// ```
 ///
@@ -46,7 +46,7 @@ use zeroize::{Zeroize, Zeroizing};
 ///
 /// ```compile_fail
 /// fn needs_serialize<T: serde::Serialize>(_: &T) {}
-/// needs_serialize(&fs_types::Secret::new(String::new()));
+/// needs_serialize(&fs_kernel_types::Secret::new(String::new()));
 /// ```
 pub struct Secret<T: Zeroize>(Zeroizing<T>);
 

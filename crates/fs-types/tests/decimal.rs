@@ -1,6 +1,6 @@
 //! `Decimal`: text form, exact arithmetic, explicit rounding, no wrap-around.
 
-use fs_types::{Decimal, MathProblem, Rounding, TypeProblem};
+use fs_kernel_types::{Decimal, MathProblem, Rounding, TypeProblem};
 
 fn d(s: &str) -> Decimal {
     Decimal::parse(s).unwrap()

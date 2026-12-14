@@ -3,15 +3,15 @@ use std::future::{Future, pending, ready};
 use std::pin::Pin;
 use std::task::{Context, Poll};
 
-use fs_records::coded::Param;
-use fs_records::{
+use fs_kernel_types_records::coded::Param;
+use fs_kernel_types_records::{
     CEILING_DEFAULT, Condition, FieldValue, Filter, Hidden, HiddenReason, Limits, RecordPage,
     RecordQuery, RecordView, RecordsCode, within,
 };
-use fs_types::{BasicType, PageCursor};
+use fs_kernel_types::{BasicType, PageCursor};
 
 fn code<T: std::fmt::Debug>(
-    r: Result<T, fs_records::coded::Coded<RecordsCode>>,
+    r: Result<T, fs_kernel_types_records::coded::Coded<RecordsCode>>,
 ) -> (RecordsCode, Vec<(String, String)>) {
     let e = r.unwrap_err();
     let ps = e
@@ -117,7 +117,7 @@ fn k21_limits() {
     assert_eq!(c1, RecordsCode::TooMany);
     assert!(has(&p1, "what", "nodes") && has(&p1, "max", "64"));
     let sorts = (0..5).fold(q(1), |q, _| {
-        q.sort_by(fs_records::SortBy::Order("rank".into()), false)
+        q.sort_by(fs_kernel_types_records::SortBy::Order("rank".into()), false)
     });
     assert!(has(&code(d.check_query(&sorts)).1, "what", "sort"));
     let names: Vec<String> = (0..65).map(|i| format!("f{i}")).collect();

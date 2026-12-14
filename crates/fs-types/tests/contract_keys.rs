@@ -4,8 +4,8 @@
 
 use std::collections::{BTreeMap, HashSet};
 
-use fs_types::TypeProblem;
-use fs_types::contract_name::{
+use fs_kernel_types::TypeProblem;
+use fs_kernel_types::contract_name::{
     COMMAND_KEY_MAX, COMMAND_WORD_MAX, CheckedName, CommandKey, CommandWord, KIND_KEY_MAX, KindKey,
 };
 

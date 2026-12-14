@@ -4,7 +4,7 @@ mod support;
 use std::cell::Cell;
 use std::rc::Rc;
 
-use fs_conformance::{
+use fs_kernel_types_conformance::{
     Coded, ConformanceCode, Need, Options, Param, Rule, RuleId, Suite, Verdict, run,
 };
 use support::*;
@@ -12,7 +12,7 @@ use support::*;
 async fn run_with<G: Fn() -> Vec<Box<dyn Rule<dyn Counter>>>>(
     g: G,
     o: &Options,
-) -> fs_conformance::Report {
+) -> fs_kernel_types_conformance::Report {
     let mut f = FakeCounter::new();
     run(&Custom(g), &mut f as &mut dyn Counter, o).await
 }
@@ -180,14 +180,14 @@ async fn k8_order() {
 async fn k15_dyn() {
     let rule: Box<dyn Rule<dyn Counter>> = Box::new(Fixed("a.b", Verdict::Pass));
     let mut f = FakeCounter::new();
-    let cx = fs_conformance::Cx::new(Options::default());
+    let cx = fs_kernel_types_conformance::Cx::new(Options::default());
     assert_eq!(
         rule.check(&mut f as &mut dyn Counter, &cx).await,
         Verdict::Pass
     );
     let suite: &dyn Suite<dyn Counter> = &DemoSuite;
     assert_eq!(suite.rules().len(), 3);
-    let m: Box<dyn fs_conformance::Mutant<dyn Counter>> = demo_mutants().remove(0);
+    let m: Box<dyn fs_kernel_types_conformance::Mutant<dyn Counter>> = demo_mutants().remove(0);
     assert_eq!(m.must_fail(), vec![ADD_SUMS]);
 }
 
@@ -198,7 +198,7 @@ impl Rule<dyn Counter> for HoldsRc {
     fn id(&self) -> RuleId {
         RuleId::new("a.rc")
     }
-    async fn check(&self, _f: &mut Fx, _cx: &fs_conformance::Cx) -> Verdict {
+    async fn check(&self, _f: &mut Fx, _cx: &fs_kernel_types_conformance::Cx) -> Verdict {
         let held = Rc::clone(&self.0);
         tokio::task::yield_now().await;
         held.set(held.get() + 1);

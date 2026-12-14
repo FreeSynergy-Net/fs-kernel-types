@@ -1,6 +1,6 @@
 //! `TimeZoneName` (basic type `timeZone`, `@23`): an IANA tz database name, strict.
 
-use fs_types::{BasicRules, BasicType, BasicValue, TimeZoneName, TypeProblem};
+use fs_kernel_types::{BasicRules, BasicType, BasicValue, TimeZoneName, TypeProblem};
 
 fn bad(typed: &str) -> TypeProblem {
     TimeZoneName::parse(typed).expect_err("should be refused")

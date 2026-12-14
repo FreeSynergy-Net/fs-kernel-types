@@ -4,7 +4,7 @@ mod quantity_support;
 
 use std::cmp::Ordering;
 
-use fs_types::{Decimal, Exact, MathProblem, Measure, QuantityProblem, Rounding, ScaleName};
+use fs_kernel_types::{Decimal, Exact, MathProblem, Measure, QuantityProblem, Rounding, ScaleName};
 use quantity_support::{dimension, exact, unit};
 
 fn m(value: &str, unit: &str) -> Measure {
@@ -15,7 +15,7 @@ fn m(value: &str, unit: &str) -> Measure {
 fn m1_convert_and_sum_keep_the_value() {
     let mass = dimension("mass", ScaleName::Linear);
     let q = |v, u| mass.admit(m(v, u)).unwrap();
-    let text = |x: &fs_types::Quantity| x.measure().to_parts().0;
+    let text = |x: &fs_kernel_types::Quantity| x.measure().to_parts().0;
     assert_eq!(text(&q("500", "g").convert(&unit("kg")).unwrap()), "0.5");
     assert_eq!(text(&q("1", "kg").sum(&q("400", "g")).unwrap()), "1.4");
     assert_eq!(text(&q("1", "kg").sum(&q("500", "g")).unwrap()), "1.5");
@@ -91,7 +91,7 @@ fn exact_is_exact_and_rounds_only_when_told() {
 fn m5_a_sum_that_does_not_terminate_keeps_every_summand() {
     let mass = dimension("mass", ScaleName::Linear);
     let q = |v, u| mass.admit(m(v, u)).unwrap();
-    let text = |x: &fs_types::Quantity| x.measure().to_parts().0;
+    let text = |x: &fs_kernel_types::Quantity| x.measure().to_parts().0;
     // 1 g is 0.0022046... lb: the gram must show
     assert_eq!(text(&q("1", "[lb_av]").sum(&q("1", "g")).unwrap()), "1.002");
     assert_eq!(

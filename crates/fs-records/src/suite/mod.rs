@@ -1,6 +1,6 @@
 //! The conformance suite `records` (feature `conformance`): what every `Records` provider must do, checked through a fixture
 //! ([`RecordsFixture`]); the standard one is [`MemoryBench`] over [`crate::records::MemoryRecords`]. Every rule has a mutant of
-//! the bench that makes it fail ([`bench_mutants`], `fs_conformance::prove`).
+//! the bench that makes it fail ([`bench_mutants`], `fs_kernel_types_conformance::prove`).
 //!
 //! A program runs it in its tests with its own fixture (fs-tasks: a fixture over `LocalTasks` behind its `Records` adapter,
 //! `tasks_v2` follow-up). fs-conformance is never in the normal graph: this module exists only with the feature (review A4).

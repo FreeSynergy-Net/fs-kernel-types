@@ -2,7 +2,7 @@
 
 use std::cmp::Ordering;
 
-use fs_types::{Decimal, MathProblem, Measure, TypeProblem, UnitRef};
+use fs_kernel_types::{Decimal, MathProblem, Measure, TypeProblem, UnitRef};
 
 fn eur(s: &str) -> Measure {
     Measure::from_parts(s, "iso4217:EUR").unwrap()

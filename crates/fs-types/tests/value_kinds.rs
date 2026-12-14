@@ -2,8 +2,8 @@
 //!
 //! Pattern: Specification (one case per promise of a signature; the shared checks are in `value_kinds_kit.rs`).
 
-use fs_types::value_kind::{PART_NAME_MAX, STANDARD_NAME_MAX, VALUE_KIND_NAME_MAX};
-use fs_types::{
+use fs_kernel_types::value_kind::{PART_NAME_MAX, STANDARD_NAME_MAX, VALUE_KIND_NAME_MAX};
+use fs_kernel_types::{
     BasicKind, BasicRules, BasicType, CheckedName, Choices, Count, DescriptionProblem,
     FieldDescription, Held, KindName, Part, PartName, StandardName, TypeDescription, TypeProblem,
     TypeRegistry, ValueKind, ValueKindName, ValueKinds, WholeKind, Written,

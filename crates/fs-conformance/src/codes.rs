@@ -2,7 +2,7 @@
 //!
 //! Pattern: none, an enum with total `match`es (as fs-rpc `code/kind.rs`). A code is never renamed or reused once released.
 
-use fs_types::coded::ErrorCode;
+use fs_kernel_types::coded::ErrorCode;
 
 /// What the frame found wrong, without a sentence. Message key: `conformance-error-` and the name.
 #[non_exhaustive]

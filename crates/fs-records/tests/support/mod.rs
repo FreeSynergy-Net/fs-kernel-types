@@ -2,12 +2,12 @@
 //! field (`secret` of `a`), and helpers to read the parameters of a code.
 #![allow(dead_code)]
 
-use fs_records::coded::{Coded, Param};
-use fs_records::{
+use fs_kernel_types_records::coded::{Coded, Param};
+use fs_kernel_types_records::{
     Group, GroupingDescription, MemoryRecords, OrderDescription, RecordsCode, Row, SearchPolicy,
     Shape, path,
 };
-use fs_types::{BasicType, CommandDescription, FieldDescription, TypeDescription};
+use fs_kernel_types::{BasicType, CommandDescription, FieldDescription, TypeDescription};
 
 pub const S1: &str = "list-1";
 pub const S2: &str = "list-2";

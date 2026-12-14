@@ -6,7 +6,7 @@
 
 use std::cmp::Ordering;
 
-use fs_types::{FieldDescription, PageCursor};
+use fs_kernel_types::{FieldDescription, PageCursor};
 
 use super::codes::{RecordsCode, keys};
 use super::memory::{Flaw, MemoryRecords};

@@ -1,6 +1,6 @@
 //! `SecretId`: shows only the id, orders and hashes like the id, never carries a value.
 
-use fs_types::{ObjectId, Secret, SecretId};
+use fs_kernel_types::{ObjectId, Secret, SecretId};
 
 #[test]
 fn display_and_debug_print_only_the_id() {

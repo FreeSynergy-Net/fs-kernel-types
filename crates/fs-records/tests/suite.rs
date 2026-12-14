@@ -1,8 +1,8 @@
 //! K1 (suite codes), K27-K29 of ENTWURF section 5: the suite, its proof with the 26 bench mutants, `dyn` use.
 #![cfg(feature = "conformance")]
-use fs_conformance::{ErrorCode, Options, Suite, message_key, prove, run};
-use fs_records::suite::{MemoryBench, RecordsFixture, RecordsSuite, SuiteCode, bench_mutants};
-use fs_records::{RecordQuery, Records};
+use fs_kernel_types_conformance::{ErrorCode, Options, Suite, message_key, prove, run};
+use fs_kernel_types_records::suite::{MemoryBench, RecordsFixture, RecordsSuite, SuiteCode, bench_mutants};
+use fs_kernel_types_records::{RecordQuery, Records};
 
 /// K1 (suite): every variant once, unique kebab names, `message_key` = prefix + name.
 #[test]

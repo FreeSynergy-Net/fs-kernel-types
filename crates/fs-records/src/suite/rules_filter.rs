@@ -9,7 +9,7 @@ use super::check::{Stop, arrange, call, refused, rule, wrong};
 use super::codes::{SuiteCode, keys};
 use super::fixture::Arrange;
 use crate::records::{Condition, Filter, RecordQuery, RecordsCode, SearchKind, path};
-use fs_conformance::Coded;
+use fs_kernel_types_conformance::Coded;
 
 fn is(c: Condition) -> Filter {
     Filter::Is(c)
@@ -36,7 +36,7 @@ rule!(
         let facts = arrange(f, cx, Arrange::Five)?;
         let (Some(v), Some(_)) = (facts.values.get(..3), facts.ids.get(4)) else {
             return Err(Stop::Verdict(
-                cx.missing(fs_conformance::Need::new("fixture.five-values")),
+                cx.missing(fs_kernel_types_conformance::Need::new("fixture.five-values")),
             ));
         };
         let t = facts.text.as_str();
@@ -176,7 +176,7 @@ rule!(
             .find(|k| !shape.search.allowed().contains(k))
         else {
             return Err(Stop::Verdict(
-                cx.missing(fs_conformance::Need::new("fixture.restricted-search")),
+                cx.missing(fs_kernel_types_conformance::Need::new("fixture.restricted-search")),
             ));
         };
         let mut q = RecordQuery::new(&facts.data_type, 10);
@@ -205,7 +205,7 @@ rule!(
         }
         if !f.touch() {
             return Err(Stop::Verdict(
-                cx.missing(fs_conformance::Need::new("fixture.touch")),
+                cx.missing(fs_kernel_types_conformance::Need::new("fixture.touch")),
             ));
         }
         match f.records().changes(&q, &old).await {

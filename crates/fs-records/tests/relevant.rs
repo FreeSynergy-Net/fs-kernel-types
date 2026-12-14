@@ -1,7 +1,7 @@
 //! K43-K47 of ENTWURF section 15: the search kind `relevant`, estimates, snippets.
 mod support;
 
-use fs_records::{
+use fs_kernel_types_records::{
     EstimateKind, FieldValue, Hidden, HiddenReason, Limits, RecordPage, RecordQuery, RecordView,
     Records, RecordsCode, SearchKind, SearchPolicy, Snippet,
 };
@@ -18,7 +18,7 @@ fn page(
         revision: 1,
         values: vec![FieldValue {
             path: vec!["title".into()],
-            basic: fs_types::BasicType::Text,
+            basic: fs_kernel_types::BasicType::Text,
             values: vec!["x".into()],
         }],
         hidden: vec![Hidden {

@@ -1,7 +1,7 @@
 //! K39-K41 of ENTWURF section 14: search policy, search kinds in `find`, `changes`.
 mod support;
 
-use fs_records::{RecordQuery, Records, RecordsCode, SearchKind, SearchPolicy};
+use fs_kernel_types_records::{RecordQuery, Records, RecordsCode, SearchKind, SearchPolicy};
 use support::{code, has, memory_with};
 
 /// K39: a policy needs an allowed default and no kind twice; `complete_only` never opens; no choice gives the default.

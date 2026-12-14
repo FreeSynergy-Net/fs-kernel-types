@@ -1,8 +1,8 @@
 //! `ValueProblem::code()` and `RecordProblem::code()`: stable translation key suffixes, in the pattern of
 //! `TypeProblem::code()` (one module for every program; the consumers drop their own tables).
 
-use fs_types::values::ValueProblem;
-use fs_types::{RecordProblem, TypeProblem};
+use fs_kernel_types::values::ValueProblem;
+use fs_kernel_types::{RecordProblem, TypeProblem};
 
 #[test]
 fn value_problem_codes_are_stable() {

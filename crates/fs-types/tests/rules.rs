@@ -1,6 +1,6 @@
 //! The registry of rules reaches every kind by `BasicType` alone.
 
-use fs_types::{BasicRules, BasicType, TypeProblem};
+use fs_kernel_types::{BasicRules, BasicType, TypeProblem};
 
 #[test]
 fn every_known_kind_has_its_own_rule() {

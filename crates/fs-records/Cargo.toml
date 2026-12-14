@@ -1,5 +1,5 @@
 [package]
-name = "fs-records"
+name = "fs-kernel-types-records"
 description = "The one way every FreeSynergy program lets a frontend READ its records (ADR 0087 Nachtrag, stage E3): the trait `Records` (filter, sort, page, group, project, as the asking person), its values, size and time limits, and an in-memory double. The suite every provider runs sits behind the feature `conformance`."
 version.workspace = true
 edition.workspace = true
@@ -11,11 +11,11 @@ readme = "README.md"
 
 [features]
 # The suite (`RecordsSuite`) and its bench. Never in `default`: fs-conformance stays out of the normal graph (review A4).
-conformance = ["dep:fs-conformance", "dep:async-trait"]
+conformance = ["dep:fs-kernel-types-conformance", "dep:async-trait"]
 
 [dependencies]
-fs-types = { path = "../fs-types", version = "0.1.10", registry = "freesynergy" }
-fs-conformance = { path = "../fs-conformance", version = "0.1.10", registry = "freesynergy", optional = true }
+fs-kernel-types = { path = "../fs-types", version = "0.1.10", registry = "freesynergy" }
+fs-kernel-types-conformance = { path = "../fs-conformance", version = "0.1.10", registry = "freesynergy", optional = true }
 async-trait = { version = "0.1", optional = true }
 
 [dev-dependencies]

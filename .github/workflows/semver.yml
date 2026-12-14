@@ -33,17 +33,17 @@ jobs:
       - name: semver fs-types
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@2a63db92f5f04c45a3e512978aa65ad78ad143f0
         with:
-          package: fs-types
+          package: fs-kernel-types
           version: "0.1.6"
       - name: semver fs-conformance
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@2a63db92f5f04c45a3e512978aa65ad78ad143f0
         with:
-          package: fs-conformance
+          package: fs-kernel-types-conformance
           version: "0.1.6"
       - name: semver fs-records
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@2a63db92f5f04c45a3e512978aa65ad78ad143f0
         with:
-          package: fs-records
+          package: fs-kernel-types-records
           version: "0.1.6"
 
   selftest:
@@ -64,7 +64,7 @@ jobs:
           SEMVER: ${{ steps.tool.outputs.semver-checks }}
         run: |
           set -euo pipefail
-          "$SEMVER" semver-checks check-release --release-type minor --baseline-rev HEAD -p fs-types
+          "$SEMVER" semver-checks check-release --release-type minor --baseline-rev HEAD -p fs-kernel-types
       - name: mutant (a public method made private must be red)
         env:
           SEMVER: ${{ steps.tool.outputs.semver-checks }}
@@ -72,7 +72,7 @@ jobs:
           set +e -u
           sed -i 's/^    pub fn red(&self) -> u8 {/    fn red(\&self) -> u8 {/' crates/fs-types/src/color.rs
           git diff --quiet && { echo "selftest broken: the mutant did not apply"; exit 2; }
-          "$SEMVER" semver-checks check-release --release-type minor --baseline-rev HEAD -p fs-types 2>&1 | tee "$RUNNER_TEMP/mutant.log"
+          "$SEMVER" semver-checks check-release --release-type minor --baseline-rev HEAD -p fs-kernel-types 2>&1 | tee "$RUNNER_TEMP/mutant.log"
           rc=${PIPESTATUS[0]}
           if [ "$rc" -ne 0 ] && grep -q 'inherent_method_missing' "$RUNNER_TEMP/mutant.log"; then
             echo "selftest ok: the mutant was detected (rc=$rc, lint inherent_method_missing)"
@@ -87,7 +87,7 @@ jobs:
           git checkout -- .
           sed -i '/^pub enum ZoneKind {/,/^}/ s/^    Custom,$/    Custom,\n    ExtraMutant,/' crates/fs-types/src/moment.rs
           git diff --quiet && { echo "selftest broken: the mutant did not apply"; exit 2; }
-          "$SEMVER" semver-checks check-release --release-type minor --baseline-rev HEAD -p fs-types 2>&1 | tee "$RUNNER_TEMP/mutant2.log"
+          "$SEMVER" semver-checks check-release --release-type minor --baseline-rev HEAD -p fs-kernel-types 2>&1 | tee "$RUNNER_TEMP/mutant2.log"
           rc=${PIPESTATUS[0]}
           if [ "$rc" -ne 0 ] && grep -q 'enum_variant_added' "$RUNNER_TEMP/mutant2.log"; then
             echo "selftest ok: the new variant was detected (rc=$rc, lint enum_variant_added)"

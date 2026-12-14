@@ -3,7 +3,7 @@
 //! Pattern: Builder (test data) – sheets and registries made in one line.
 #![allow(dead_code)]
 
-use fs_types::{
+use fs_kernel_types::{
     BaseKinds, BasicType, CheckedName, CommandDescription, DescriptionProblem as P,
     FieldDescription, KindName, KindSheet, PartName, TypeDescription, TypeRegistry,
 };

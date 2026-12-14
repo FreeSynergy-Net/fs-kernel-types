@@ -3,7 +3,7 @@
 //!
 //! Pattern: Strategy – [`Variants`] is the one interface; every kind is its own object. Told the [`Surroundings`], it
 //! answers with one variant and says how it chose ([`Shown`]). Everyone else holds a name ([`ObjectName`], [`Ref`]),
-//! never a copy. The shared check of an implementor is `fs_types::kit::variants` (feature `conformance`).
+//! never a copy. The shared check of an implementor is `fs_kernel_types::kit::variants` (feature `conformance`).
 
 mod axis;
 mod chain;

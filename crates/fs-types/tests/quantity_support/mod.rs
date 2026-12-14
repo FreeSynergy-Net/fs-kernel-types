@@ -2,7 +2,7 @@
 
 #![allow(dead_code)] // each test file uses a part of this
 
-use fs_types::{
+use fs_kernel_types::{
     CheckedName, Decimal, Dimension, DimensionName, Dimensions, Exact, QuantityProblem, Rounding,
     ScaleName, UcumCode, UnitFactor, UnitRef, UnitTable,
 };

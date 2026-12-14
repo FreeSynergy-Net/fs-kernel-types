@@ -3,7 +3,7 @@
 //! Pattern: Specification (tests of `TypeRegistry::resolve`).
 mod inherit_support;
 
-use fs_types::{
+use fs_kernel_types::{
     BaseKinds, CheckedName, DescriptionProblem as P, FieldDescription, KindName, KindSheet,
     PublishedKinds, TypeDescription, TypeRegistry, Widening,
 };
@@ -254,9 +254,9 @@ fn a_failure_during_admission_rolls_the_registry_back() {
     let newer = Newer(
         TypeDescription::new("Newer", "fs-test", "Test", "t")
             .field(f("x"))
-            .command(fs_types::CommandDescription::new(
+            .command(fs_kernel_types::CommandDescription::new(
                 "grow",
-                fs_types::CommandKind::Unknown,
+                fs_kernel_types::CommandKind::Unknown,
                 "t.grow",
             )),
     );

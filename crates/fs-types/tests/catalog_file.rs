@@ -1,6 +1,6 @@
 //! T11 of the cut `module-kit`: the catalog file comes back the same, and the same registry is the same bytes.
 
-use fs_types::{BasicType, FieldDescription, TypeDescription, TypeRegistry};
+use fs_kernel_types::{BasicType, FieldDescription, TypeDescription, TypeRegistry};
 
 fn person() -> TypeDescription {
     TypeDescription::new("Person", "fs-people", "RFC 9553 Card", "person").field(

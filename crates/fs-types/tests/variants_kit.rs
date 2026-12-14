@@ -3,8 +3,8 @@
 //! Pattern: Specification (the conformance check run by the test of each implementor).
 #![cfg(feature = "conformance")]
 
-use fs_types::kit::variants::{VariantRule, run};
-use fs_types::{
+use fs_kernel_types::kit::variants::{VariantRule, run};
+use fs_kernel_types::{
     BasicValue, CommonSet, CommonSets, Coverage, Language, LanguageChain, ObjectName, Override,
     Reason, Required, Shown, Surroundings, Text, TextObject, Translated, Variants,
 };

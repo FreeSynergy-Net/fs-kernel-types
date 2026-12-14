@@ -5,7 +5,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use async_trait::async_trait;
-use fs_conformance::{
+use fs_kernel_types_conformance::{
     Code, Coded, ConformanceCode, Cx, Param, Rule, RuleId, Suite, SuiteId, Verdict, keys,
 };
 

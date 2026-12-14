@@ -1,5 +1,5 @@
 [package]
-name = "regenerate"
+name = "fs-kernel-types-regenerate"
 description = "Regenerates the committed Rust code of fs-types (src/types_capnp.rs) from its schema with our own compiler"
 version.workspace = true
 edition.workspace = true
@@ -10,3 +10,7 @@ publish = false
 [dependencies]
 capnp-compiler = { git = "https://github.com/FreeSynergy/fs-capnpc", tag = "v0.0.1" }
 capnpc = "0.27"
+
+[[bin]]
+name = "regenerate"
+path = "src/main.rs"

@@ -1,7 +1,7 @@
 //! `MemoryRecords`: one data type in memory, for tests, demos and the workbench adapters of F3 (as `MemoryBoard` in
 //! fs-components `board/source.rs`). It keeps rights per record and field, so the rights rules can be tested without a server.
 //!
-//! [`Flaw`] switches on one wrong behaviour each; they exist only so that the suite can be proven (`fs_conformance::prove`):
+//! [`Flaw`] switches on one wrong behaviour each; they exist only so that the suite can be proven (`fs_kernel_types_conformance::prove`):
 //! a real provider has none of them.
 //!
 //! Pattern: Fake object (Strategy behind [`Records`]) + switches for mutants (the form of fs-tasks `mutation.rs`).
@@ -9,7 +9,7 @@
 use std::cell::{Cell, RefCell};
 use std::future::ready;
 
-use fs_types::TypeDescription;
+use fs_kernel_types::TypeDescription;
 
 use super::api::{Pending, Records};
 use super::codes::{RecordsCode, keys};

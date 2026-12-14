@@ -7,8 +7,8 @@ use super::check::{Stop, arrange, call, rule};
 use super::codes::{SuiteCode, keys};
 use super::fixture::Arrange;
 use crate::records::{RecordQuery, RecordView};
-use fs_conformance::Coded;
-use fs_types::TypeDescription;
+use fs_kernel_types_conformance::Coded;
+use fs_kernel_types::TypeDescription;
 
 fn first(ids: &[String]) -> String {
     ids.first().cloned().unwrap_or_default()
@@ -156,7 +156,7 @@ rule!(
         for command in [&facts.right_command, &facts.type_command] {
             if !unsupported(&types, &facts.data_type, command) {
                 return Err(Stop::Verdict(
-                    cx.missing(fs_conformance::Need::new("fixture.unsupported-command")),
+                    cx.missing(fs_kernel_types_conformance::Need::new("fixture.unsupported-command")),
                 ));
             }
         }

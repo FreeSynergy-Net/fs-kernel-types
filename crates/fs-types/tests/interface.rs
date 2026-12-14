@@ -1,5 +1,5 @@
-//! `fs_types::interface`: name and version, name and need (ADR 0045).
-use fs_types::interface::{InterfaceProblem, InterfaceReq, InterfaceVersion};
+//! `fs_kernel_types::interface`: name and version, name and need (ADR 0045).
+use fs_kernel_types::interface::{InterfaceProblem, InterfaceReq, InterfaceVersion};
 
 fn v(t: &str) -> InterfaceVersion {
     t.parse().unwrap()

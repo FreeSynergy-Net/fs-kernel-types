@@ -1,6 +1,6 @@
 //! `Location` (JSCalendar shape) and the `Place` / `GeoPoint` normalisation in both directions.
 
-use fs_types::{
+use fs_kernel_types::{
     Address, AddressKind, BasicValue, GeoPoint, Link, Location, LocationParts, Place, RelativeTo,
     TypeProblem, Zone,
 };

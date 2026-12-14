@@ -3,7 +3,7 @@
 //!
 //! Pattern: Value objects.
 
-use fs_types::{BasicType, PageCursor};
+use fs_kernel_types::{BasicType, PageCursor};
 
 use super::codes::{RecordsCode, keys};
 use crate::coded::Coded;

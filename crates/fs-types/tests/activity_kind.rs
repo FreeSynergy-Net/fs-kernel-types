@@ -1,6 +1,6 @@
 //! `ActivityKind`: the stored words are stable, an unknown word is refused.
 
-use fs_types::{ActivityKind, TypeProblem};
+use fs_kernel_types::{ActivityKind, TypeProblem};
 
 const WORDS: [&str; 16] = [
     "Create",

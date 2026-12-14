@@ -11,7 +11,7 @@ use crate::ids::{Need, RuleId};
 use crate::outcome::{Failure, MutantReport, Report, Skip};
 use crate::proof::{Applied, Mutant};
 use crate::switches::Options;
-use fs_types::coded::Coded;
+use fs_kernel_types::coded::Coded;
 
 /// The id failures of a list of rules: malformed ids, then duplicates (each duplicate once). Empty = the ids are fine.
 fn id_failures<F: ?Sized>(rules: &[Box<dyn Rule<F>>]) -> Vec<Failure> {

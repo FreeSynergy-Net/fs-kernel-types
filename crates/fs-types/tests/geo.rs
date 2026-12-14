@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use fs_types::{
+use fs_kernel_types::{
     AccuracyLevel, BasicValue, FixSource, GeoPoint, Place, PositionFix, TypeProblem, Utc,
 };
 

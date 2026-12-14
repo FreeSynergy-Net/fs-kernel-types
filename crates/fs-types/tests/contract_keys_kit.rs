@@ -3,8 +3,8 @@
 //! Pattern: Specification (the conformance check run by the test of each implementor).
 #![cfg(feature = "conformance")]
 
-use fs_types::TypeProblem;
-use fs_types::contract_name::{
+use fs_kernel_types::TypeProblem;
+use fs_kernel_types::contract_name::{
     COMMAND_KEY_MAX, COMMAND_WORD_MAX, CommandKey, CommandWord, KIND_KEY_MAX, KindKey,
     PROVIDER_NAME_MAX, ProviderName, check_name,
 };

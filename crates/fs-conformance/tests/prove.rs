@@ -3,7 +3,7 @@ mod support;
 
 use std::cell::Cell;
 
-use fs_conformance::{Applied, ConformanceCode, Mutant, MutantId, Options, prove, run};
+use fs_kernel_types_conformance::{Applied, ConformanceCode, Mutant, MutantId, Options, prove, run};
 use support::*;
 
 fn fresh() -> Box<dyn Counter> {
@@ -12,7 +12,7 @@ fn fresh() -> Box<dyn Counter> {
 
 fn inert(
     id: &'static str,
-    must: Vec<fs_conformance::RuleId>,
+    must: Vec<fs_kernel_types_conformance::RuleId>,
     applied: Applied,
 ) -> Vec<Box<dyn Mutant<dyn Counter>>> {
     vec![Box::new(Inert { id, must, applied })]
@@ -108,7 +108,7 @@ async fn k13_not_applicable() {
 async fn k14_unknown_rule() {
     let ms = inert(
         "demo.u",
-        vec![fs_conformance::RuleId::new("demo.nope")],
+        vec![fs_kernel_types_conformance::RuleId::new("demo.nope")],
         Applied::Yes,
     );
     let r = prove(&DemoSuite, &fresh, &ms, &Options::default()).await;

@@ -1,6 +1,6 @@
 //! `Provenance` and `PersonProfileRef`: every origin with a place keeps it, the one without keeps none; a profile ref keeps its IRI.
 
-use fs_types::{BasicValue, Origin, PersonProfileRef, Provenance, Reference};
+use fs_kernel_types::{BasicValue, Origin, PersonProfileRef, Provenance, Reference};
 
 fn place() -> Reference {
     Reference::parse("https://example.org/connections/1").expect("a reference")

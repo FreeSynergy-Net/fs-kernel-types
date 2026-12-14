@@ -1,7 +1,7 @@
 //! `contract_name`: the form of a kind name, the type description that carries one, and the conformance check.
 
-use fs_types::contract_name::{CheckedName, KIND_NAME_MAX, KindName};
-use fs_types::{DescriptionProblem, TypeDescription, TypeProblem, TypeRegistry};
+use fs_kernel_types::contract_name::{CheckedName, KIND_NAME_MAX, KindName};
+use fs_kernel_types::{DescriptionProblem, TypeDescription, TypeProblem, TypeRegistry};
 
 const GOOD: [&str; 6] = ["Person", "Task", "a", "scene.mesh", "A-b_c.1", "Z9"];
 
@@ -72,8 +72,8 @@ fn the_registry_admits_no_type_whose_name_is_no_kind_name() {
 #[cfg(feature = "conformance")]
 mod conformance {
     use super::{BAD, GOOD};
-    use fs_types::TypeProblem;
-    use fs_types::contract_name::{CheckedName, KindName, check_name};
+    use fs_kernel_types::TypeProblem;
+    use fs_kernel_types::contract_name::{CheckedName, KindName, check_name};
 
     #[test]
     fn kind_name_passes_the_check_of_checked_names() {

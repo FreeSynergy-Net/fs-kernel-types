@@ -3,7 +3,7 @@
 //! Pattern: Specification (tests of the commands of `resolve`).
 mod inherit_support;
 
-use fs_types::{
+use fs_kernel_types::{
     BasicType, CommandDescription, CommandKind, DescriptionProblem as P, FieldDescription,
 };
 

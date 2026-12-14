@@ -5,7 +5,7 @@ mod helpers;
 pub use helpers::*;
 
 use async_trait::async_trait;
-use fs_conformance::{
+use fs_kernel_types_conformance::{
     Applied, Coded, Cx, ErrorCode, Mutant, MutantId, Need, Rule, RuleId, Suite, SuiteId, Verdict,
 };
 

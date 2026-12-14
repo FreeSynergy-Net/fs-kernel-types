@@ -1,18 +1,18 @@
 //! K24-K26 and K30 of ENTWURF section 5: `MemoryRecords` and `RecordView`.
 mod support;
 
-use fs_records::{
+use fs_kernel_types_records::{
     Condition, Flaw, HiddenReason, Limits, MemoryRecords, RecordQuery, RecordView, Records,
     RecordsCode, SearchPolicy, SortBy, path,
 };
-use fs_types::{BasicType, PageCursor};
+use fs_kernel_types::{BasicType, PageCursor};
 use support::{S2, memory, note_type, shape};
 
-fn ids(page: &fs_records::RecordPage) -> Vec<&str> {
+fn ids(page: &fs_kernel_types_records::RecordPage) -> Vec<&str> {
     page.items.iter().map(|r| r.id.as_str()).collect()
 }
 
-async fn find(m: &MemoryRecords, q: &RecordQuery) -> fs_records::RecordPage {
+async fn find(m: &MemoryRecords, q: &RecordQuery) -> fs_kernel_types_records::RecordPage {
     m.find(q).await.unwrap()
 }
 
@@ -197,7 +197,7 @@ async fn k26_view_helpers() {
     assert_eq!(v.hidden[0].reason, HiddenReason::NoRight);
     assert!(v.check_hidden().is_ok());
     let mut bad = v.clone();
-    bad.values.push(fs_records::FieldValue {
+    bad.values.push(fs_kernel_types_records::FieldValue {
         path: st("secret"),
         basic: BasicType::Text,
         values: vec!["leak".into()],

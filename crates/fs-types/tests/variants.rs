@@ -1,6 +1,6 @@
 //! `variants` and the text kind: names, the lookup, what is told, the shared sets, the override.
 
-use fs_types::{
+use fs_kernel_types::{
     BasicValue, CheckedName, CommonSet, CommonSets, Language, LanguageChain, Lookup, NameProblem,
     ObjectName, Override, Reason, Ref, Required, Surroundings, Text, TextObject, Translated,
     TypeProblem, Used, Variants,
@@ -27,7 +27,7 @@ fn text(called: &str, values: &[(&str, &str)]) -> TextObject {
     TextObject::new(name(called), all)
 }
 
-fn word(shown: &fs_types::Shown<&Text>) -> Option<String> {
+fn word(shown: &fs_kernel_types::Shown<&Text>) -> Option<String> {
     shown.value().map(|v| v.canonical())
 }
 

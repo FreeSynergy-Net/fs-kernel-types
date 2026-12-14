@@ -8,7 +8,7 @@ use super::check::{Stop, arrange, call, refused, rule, wrong};
 use super::codes::{SuiteCode, keys};
 use super::fixture::Arrange;
 use crate::records::{Condition, RecordQuery, RecordsCode, SortBy, path};
-use fs_conformance::Coded;
+use fs_kernel_types_conformance::Coded;
 
 fn query(facts: &super::Facts, size: u32) -> RecordQuery {
     let q = RecordQuery::new(&facts.data_type, size);
@@ -188,7 +188,7 @@ rule!(
         )?;
         if !f.touch() {
             return Err(Stop::Verdict(
-                cx.missing(fs_conformance::Need::new("fixture.touch")),
+                cx.missing(fs_kernel_types_conformance::Need::new("fixture.touch")),
             ));
         }
         let after = call(

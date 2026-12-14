@@ -2,11 +2,11 @@
 //! optional grouping, the fields it shows, a page (`position` or cursor, and `size` = JMAP `limit`).
 //!
 //! Closed forms only (ADR 0087 Nachtrag points 5, 12): no expression, no query language. Values are canonical texts of the
-//! field's basic type (as `fs_types::FieldEdit::values`), never JSON.
+//! field's basic type (as `fs_kernel_types::FieldEdit::values`), never JSON.
 //!
 //! Pattern: Value object with a Builder-style chain.
 
-use fs_types::PageCursor;
+use fs_kernel_types::PageCursor;
 
 use super::filter::Filter;
 use super::search::SearchKind;

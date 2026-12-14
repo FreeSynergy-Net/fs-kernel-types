@@ -1,6 +1,6 @@
 //! The shared types of the topic crates: construction, refusals, the time forms of ADR 0085.
 
-use fs_types::{
+use fs_kernel_types::{
     Attendee, BasicValue, ContactAddress, Date, LocalDateTime, ObjectId, PageCursor, PersonArt,
     PersonRef, Problem, Reference, Revision, TypeProblem, Utc, Zone, ZoneKind,
 };

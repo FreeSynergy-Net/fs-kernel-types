@@ -1,6 +1,6 @@
 //! The one `ObjectId`: `UUIDv7` only by construction, and the stored form of `uuid::Uuid`.
 
-use fs_types::{ObjectId, TypeProblem};
+use fs_kernel_types::{ObjectId, TypeProblem};
 
 const V7: &str = "0190f2c0-7b1e-7abc-8def-0123456789ab";
 const V4: &str = "0190f2c0-7b1e-4abc-8def-0123456789ab";

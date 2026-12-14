@@ -1,6 +1,6 @@
 //! A data type used by several test files.
 
-use fs_types::{
+use fs_kernel_types::{
     BasicType, CommandDescription, CommandKind, DescribesType, FieldDescription, TypeDescription,
 };
 

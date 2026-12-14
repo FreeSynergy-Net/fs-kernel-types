@@ -2,8 +2,8 @@
 //! word is always its variant, and `ContactAddress` takes every absolute URI except the unsafe schemes.
 
 use capnp::message::Builder;
-use fs_types::types_capnp::{address_component, name_component};
-use fs_types::{
+use fs_kernel_types::types_capnp::{address_component, name_component};
+use fs_kernel_types::{
     Address, AddressKind, ContactAddress, Link, Location, LocationParts, Name, NameKind,
     RelativeTo, TypeProblem,
 };
@@ -196,7 +196,7 @@ fn contact_address_and_link_share_one_list_of_unsafe_schemes() {
             "{bad}"
         );
         assert_eq!(
-            <Link as fs_types::BasicValue>::parse(bad).err(),
+            <Link as fs_kernel_types::BasicValue>::parse(bad).err(),
             Some(TypeProblem::UnsafeScheme),
             "{bad}"
         );

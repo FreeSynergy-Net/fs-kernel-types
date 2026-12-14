@@ -2,8 +2,8 @@
 //!
 //! Pattern: Table-driven test – every kit of `ALL` goes through the same checks.
 
-use fs_types::kit::{ALL, Kit, KitField, MEASURE, PERSON_REF, WALL_TIME, WALL_TIME_KINDS};
-use fs_types::{
+use fs_kernel_types::kit::{ALL, Kit, KitField, MEASURE, PERSON_REF, WALL_TIME, WALL_TIME_KINDS};
+use fs_kernel_types::{
     BasicRules, BasicType, BasicValue, LocalDateTime, ObjectId, PERSON_ART_WORDS, PersonArt,
 };
 

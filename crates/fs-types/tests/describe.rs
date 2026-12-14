@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 mod support;
 
-use fs_types::{
+use fs_kernel_types::{
     BasicRules, BasicType, CommandKind, DescribesType, DescriptionProblem as P, FieldDescription,
     RecordIssue, RecordProblem, TypeDescription, TypeProblem, TypeRegistry,
 };
@@ -79,7 +79,7 @@ fn a_record_is_checked_by_the_rules_of_its_fields() {
                 "emails",
                 1,
                 RecordProblem::Value(TypeProblem::Contact(
-                    fs_types::values::ValueProblem::MissingAt
+                    fs_kernel_types::values::ValueProblem::MissingAt
                 ))
             ),
             issue("kind", 0, RecordProblem::NotMultiple),

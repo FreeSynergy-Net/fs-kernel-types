@@ -1,6 +1,6 @@
 //! Structured basic types: name, address, image, choice.
 
-use fs_types::{Address, AddressKind, BasicValue, Choice, Image, Name, NameKind, TypeProblem};
+use fs_kernel_types::{Address, AddressKind, BasicValue, Choice, Image, Name, NameKind, TypeProblem};
 
 #[test]
 fn name_from_components_displays_in_order() {

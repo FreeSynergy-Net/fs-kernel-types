@@ -8,7 +8,7 @@
 
 use std::cmp::Ordering;
 
-use fs_types::{BasicType, FieldDescription};
+use fs_kernel_types::{BasicType, FieldDescription};
 
 use super::codes::{RecordsCode, keys};
 use super::filter::Filter;

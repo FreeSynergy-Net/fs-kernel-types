@@ -2,7 +2,7 @@
 //!
 //! Pattern: Fixture over a Fake object.
 
-use fs_types::{BasicType, CommandDescription, CommandKind, FieldDescription, TypeDescription};
+use fs_kernel_types::{BasicType, CommandDescription, CommandKind, FieldDescription, TypeDescription};
 
 use super::fixture::{Arrange, Facts, RecordsFixture};
 use crate::records::{

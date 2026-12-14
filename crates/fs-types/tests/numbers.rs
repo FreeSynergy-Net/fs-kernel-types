@@ -1,6 +1,6 @@
 //! `Integer`, `Whole`, `Flag`, `Duration` and the day arithmetic of `Date` (0.0.3).
 
-use fs_types::{
+use fs_kernel_types::{
     BasicRules, BasicType, BasicValue, Date, Duration, Flag, Integer, TypeProblem, Whole,
 };
 

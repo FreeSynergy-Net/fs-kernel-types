@@ -2,7 +2,7 @@
 
 mod support;
 
-use fs_types::{
+use fs_kernel_types::{
     BasicType, CommandDescription, CommandKind, DescribesType, DescriptionProblem as P,
     FieldDescription, TypeDescription,
 };

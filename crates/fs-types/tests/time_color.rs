@@ -1,6 +1,6 @@
 //! `Time` (RFC 3339 partial-time) and `Color` (CSS hex) (0.0.5).
 
-use fs_types::{BasicRules, BasicType, BasicValue, Color, Time, TypeProblem};
+use fs_kernel_types::{BasicRules, BasicType, BasicValue, Color, Time, TypeProblem};
 
 fn canon<T: BasicValue>(typed: &str) -> String {
     T::parse(typed).unwrap().canonical()

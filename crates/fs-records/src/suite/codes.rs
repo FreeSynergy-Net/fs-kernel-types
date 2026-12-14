@@ -2,7 +2,7 @@
 //!
 //! Pattern: none, an enum with total `match`es; append only.
 
-use fs_conformance::ErrorCode;
+use fs_kernel_types_conformance::ErrorCode;
 
 /// What a rule found wrong.
 #[non_exhaustive]

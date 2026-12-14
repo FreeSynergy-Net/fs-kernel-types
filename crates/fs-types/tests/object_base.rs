@@ -3,7 +3,7 @@
 //! Pattern: Specification (tests of `BaseKinds` and `TypeRegistry::resolve` over the base kind).
 mod inherit_support;
 
-use fs_types::{
+use fs_kernel_types::{
     BaseKinds, CheckedName, DescriptionProblem as P, KindName, PublishedKinds, TypeDescription,
     TypeRegistry,
 };
@@ -99,7 +99,7 @@ impl PublishedKinds for Editable {
 #[cfg(feature = "conformance")]
 #[test]
 fn the_conformance_row_is_green_and_can_go_red() {
-    use fs_types::kit::inheritance::{InheritRule, run};
+    use fs_kernel_types::kit::inheritance::{InheritRule, run};
     assert_eq!(run(&BaseKinds), vec![]);
     let bad = TypeDescription::new("Object", "fs-test", "Test", "object").field(f("id"));
     let faults = run(&Editable(bad));

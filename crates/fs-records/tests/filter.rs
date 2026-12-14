@@ -1,14 +1,14 @@
 //! K31-K38 of ENTWURF section 14: the filter tree, `position`, unreadable records and hidden fields in filters.
 mod support;
 
-use fs_records::{Condition, Filter, RecordQuery, Records, RecordsCode, SortBy, path};
+use fs_kernel_types_records::{Condition, Filter, RecordQuery, Records, RecordsCode, SortBy, path};
 use support::{code, has, memory};
 
 fn term(t: &str) -> Filter {
     Filter::Is(Condition::Term(t.into()))
 }
 
-fn ids(page: &fs_records::RecordPage) -> Vec<&str> {
+fn ids(page: &fs_kernel_types_records::RecordPage) -> Vec<&str> {
     page.items.iter().map(|r| r.id.as_str()).collect()
 }
 
@@ -82,7 +82,7 @@ fn k34_when_is_flat_and() {
 #[cfg(feature = "conformance")]
 #[tokio::test]
 async fn k35_tree_on_bench() {
-    use fs_records::suite::{Arrange, MemoryBench, RecordsFixture};
+    use fs_kernel_types_records::suite::{Arrange, MemoryBench, RecordsFixture};
     let mut bench = MemoryBench::new();
     let facts = bench.arrange(Arrange::Five).unwrap();
     let v = &facts.values;
@@ -118,7 +118,7 @@ async fn k35_tree_on_bench() {
 #[cfg(feature = "conformance")]
 #[tokio::test]
 async fn k36_position() {
-    use fs_records::suite::{Arrange, MemoryBench, RecordsFixture};
+    use fs_kernel_types_records::suite::{Arrange, MemoryBench, RecordsFixture};
     let mut bench = MemoryBench::new();
     bench.arrange(Arrange::Five).unwrap();
     let q = RecordQuery::new("Note", 2);

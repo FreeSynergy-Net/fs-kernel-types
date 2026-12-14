@@ -5,8 +5,8 @@ mod inherit_support;
 
 use capnp::message::Builder;
 use capnp::serialize;
-use fs_types::types_capnp::type_catalog::describe_results;
-use fs_types::{
+use fs_kernel_types::types_capnp::type_catalog::describe_results;
+use fs_kernel_types::{
     BasicType, CheckedName, FieldDescription, KindName, PublishedKinds, TypeDescription,
     TypeRegistry,
 };

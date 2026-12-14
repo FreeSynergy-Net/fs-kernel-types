@@ -1,6 +1,6 @@
 //! `TimeSpec` and `TimeSpan`: built from the instant, day and duration types that already exist.
 
-use fs_types::{TimeSpan, TimeSpec, TypeProblem};
+use fs_kernel_types::{TimeSpan, TimeSpec, TypeProblem};
 
 fn ts(s: &str) -> TimeSpec {
     TimeSpec::parse(s).unwrap()
