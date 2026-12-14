@@ -35,9 +35,9 @@ rule!(
     |f, cx| {
         let facts = arrange(f, cx, Arrange::Five)?;
         let (Some(v), Some(_)) = (facts.values.get(..3), facts.ids.get(4)) else {
-            return Err(Stop::Verdict(
-                cx.missing(fs_kernel_types_conformance::Need::new("fixture.five-values")),
-            ));
+            return Err(Stop::Verdict(cx.missing(
+                fs_kernel_types_conformance::Need::new("fixture.five-values"),
+            )));
         };
         let t = facts.text.as_str();
         let xor = Filter::Xor(vec![
@@ -175,9 +175,9 @@ rule!(
             .into_iter()
             .find(|k| !shape.search.allowed().contains(k))
         else {
-            return Err(Stop::Verdict(
-                cx.missing(fs_kernel_types_conformance::Need::new("fixture.restricted-search")),
-            ));
+            return Err(Stop::Verdict(cx.missing(
+                fs_kernel_types_conformance::Need::new("fixture.restricted-search"),
+            )));
         };
         let mut q = RecordQuery::new(&facts.data_type, 10);
         q.search = Some(outside);

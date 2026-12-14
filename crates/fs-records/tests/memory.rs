@@ -1,11 +1,11 @@
 //! K24-K26 and K30 of ENTWURF section 5: `MemoryRecords` and `RecordView`.
 mod support;
 
+use fs_kernel_types::{BasicType, PageCursor};
 use fs_kernel_types_records::{
     Condition, Flaw, HiddenReason, Limits, MemoryRecords, RecordQuery, RecordView, Records,
     RecordsCode, SearchPolicy, SortBy, path,
 };
-use fs_kernel_types::{BasicType, PageCursor};
 use support::{S2, memory, note_type, shape};
 
 fn ids(page: &fs_kernel_types_records::RecordPage) -> Vec<&str> {

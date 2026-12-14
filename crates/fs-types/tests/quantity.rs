@@ -207,8 +207,9 @@ fn a_dimension_entry_is_checked_when_loaded() {
     let f = |property: &str, factor: &str, offset: &str| {
         UnitFactor::new(name(property), exact(factor), exact(offset)).unwrap()
     };
-    let linear =
-        |units| fs_kernel_types::Dimension::new(name("mass"), ScaleName::Linear, Rounding::Down, units);
+    let linear = |units| {
+        fs_kernel_types::Dimension::new(name("mass"), ScaleName::Linear, Rounding::Down, units)
+    };
     let wrong = f("length", "1", "0");
     assert!(matches!(
         linear(vec![(unit("g"), wrong)]),

@@ -42,9 +42,9 @@ rule!(
         let facts = arrange(f, cx, Arrange::Five)?;
         let shape = call(f.records().shape(&facts.data_type).await)?;
         if shape.search.allowed().contains(&SearchKind::Relevant) {
-            return Err(Stop::Verdict(
-                cx.missing(fs_kernel_types_conformance::Need::new("fixture.no-relevant")),
-            ));
+            return Err(Stop::Verdict(cx.missing(
+                fs_kernel_types_conformance::Need::new("fixture.no-relevant"),
+            )));
         }
         let mut q = RecordQuery::new(&facts.data_type, 10);
         q.search = Some(SearchKind::Relevant);

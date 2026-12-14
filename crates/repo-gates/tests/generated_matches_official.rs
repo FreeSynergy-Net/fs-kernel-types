@@ -56,8 +56,8 @@ fn own_compiler_output_is_committed() {
 
 #[test]
 fn schema_dir_holds_the_schema_and_its_file_id() {
-    let text =
-        std::fs::read_to_string(Path::new(fs_kernel_types::SCHEMA_DIR).join("types.capnp")).unwrap();
+    let text = std::fs::read_to_string(Path::new(fs_kernel_types::SCHEMA_DIR).join("types.capnp"))
+        .unwrap();
     assert!(
         text.contains("@0x916fad50f1c14440;"),
         "file id of types.capnp"

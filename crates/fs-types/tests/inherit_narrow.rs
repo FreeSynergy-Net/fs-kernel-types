@@ -3,7 +3,9 @@
 //! Pattern: Specification (tests of `FieldDescription::narrows` and its use in `resolve`).
 mod inherit_support;
 
-use fs_kernel_types::{BasicType, CheckedName, DescriptionProblem as P, FieldDescription, Widening};
+use fs_kernel_types::{
+    BasicType, CheckedName, DescriptionProblem as P, FieldDescription, Widening,
+};
 
 use inherit_support::*;
 

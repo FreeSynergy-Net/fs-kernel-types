@@ -3,7 +3,9 @@ mod support;
 
 use std::cell::Cell;
 
-use fs_kernel_types_conformance::{Applied, ConformanceCode, Mutant, MutantId, Options, prove, run};
+use fs_kernel_types_conformance::{
+    Applied, ConformanceCode, Mutant, MutantId, Options, prove, run,
+};
 use support::*;
 
 fn fresh() -> Box<dyn Counter> {
