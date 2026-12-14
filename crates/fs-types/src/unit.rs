@@ -4,11 +4,12 @@
 //! (ISO 4217), as in Valueflows `om2:Unit`; hours, pieces and kilograms are units the same way.
 //!
 //! Text form, one string for AS2 and JSON-LD: `iso4217:EUR` (ISO 4217 alphabetic code, three capital letters),
-//! `rec20:KGM` (UN/ECE Recommendation 20 common code, one to three capital letters or digits), or an absolute IRI for
+//! `rec20:KGM` (UN/ECE Recommendation 20 common code, one to three capital letters or digits), `ucum:kg` (a UCUM code,
+//! see [`UcumCode`]; the lists `iso4217:` and `rec20:` stay as they are), or an absolute IRI for
 //! a unit of our own (`https://example.org/units/service-hour`). The text is checked for its form only; whether the
 //! code exists is the catalogue's to say (no copy of the ISO list is kept here).
 
-use crate::{BasicValue, Reference, TypeProblem};
+use crate::{BasicValue, Reference, TypeProblem, UcumCode};
 
 /// An ISO 4217 alphabetic currency code; only [`UnitRef::currency`] builds one, so it is always three capital letters.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -43,12 +44,15 @@ pub enum UnitRef {
     Currency(CurrencyCode),
     /// A unit of measure, UN/ECE Recommendation 20 common code (`KGM`, `HUR`, `C62`).
     Ece(EceCode),
+    /// A unit of measure, UCUM code (`kg`, `[lb_av]`, `Cel`).
+    Ucum(UcumCode),
     /// A unit named by an absolute IRI.
     Own(Reference),
 }
 
 const CURRENCY: &str = "iso4217:";
 const ECE: &str = "rec20:";
+const UCUM: &str = "ucum:";
 
 impl UnitRef {
     /// A currency from its ISO 4217 alphabetic code.
@@ -74,6 +78,14 @@ impl UnitRef {
             .ok_or(TypeProblem::BadUnit)
     }
 
+    /// A unit of measure from its UCUM code (form only; the unit table says whether the unit exists).
+    ///
+    /// # Errors
+    /// The problem of [`UcumCode::parse`].
+    pub fn ucum(code: &str) -> Result<Self, TypeProblem> {
+        UcumCode::parse(code).map(Self::Ucum)
+    }
+
     /// Whether this is a currency (money is a unit of this kind).
     #[must_use]
     pub fn is_currency(&self) -> bool {
@@ -83,7 +95,7 @@ impl UnitRef {
     /// Read the text form.
     ///
     /// # Errors
-    /// [`TypeProblem::Empty`], [`TypeProblem::BadUnit`] (a known prefix with a wrong code), or the problem of
+    /// [`TypeProblem::Empty`], [`TypeProblem::BadUnit`] (a known prefix with a wrong code; for `ucum:` also the problems of [`UcumCode::parse`]), or the problem of
     /// [`Reference`] for a unit of our own.
     pub fn parse(typed: &str) -> Result<Self, TypeProblem> {
         let t = typed.trim();
@@ -96,6 +108,9 @@ impl UnitRef {
         if let Some(code) = t.strip_prefix(ECE) {
             return Self::ece(code);
         }
+        if let Some(code) = t.strip_prefix(UCUM) {
+            return Self::ucum(code);
+        }
         Reference::parse(t).map(Self::Own)
     }
 
@@ -105,6 +120,7 @@ impl UnitRef {
         match self {
             Self::Currency(c) => format!("{CURRENCY}{}", c.as_str()),
             Self::Ece(c) => format!("{ECE}{}", c.as_str()),
+            Self::Ucum(c) => format!("{UCUM}{}", c.as_str()),
             Self::Own(r) => r.canonical(),
         }
     }

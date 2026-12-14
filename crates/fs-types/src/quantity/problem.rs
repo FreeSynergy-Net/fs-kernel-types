@@ -1,0 +1,86 @@
+//! `QuantityProblem`: why a measure is no quantity, or why a calculation with quantities has no result.
+//!
+//! Pattern: Value object - a plain code with the names that explain it as payload, compared by value, never a sentence
+//! (ADR 0057); the same shape as [`crate::MathProblem`].
+
+use crate::{DimensionName, MathProblem, TypeProblem, UcumCode, UnitRef};
+
+/// Why a quantity was refused. New codes are appended (`non_exhaustive`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum QuantityProblem {
+    /// The unit does not belong to the dimension (a mass in a length field, or a unit of another list).
+    WrongDimension {
+        /// The dimension that was asked.
+        dimension: DimensionName,
+        /// The unit that does not belong to it.
+        unit: UnitRef,
+    },
+    /// Two quantities of different dimensions cannot be compared, summed or converted into each other.
+    OtherDimension {
+        /// The dimension of the first.
+        left: DimensionName,
+        /// The dimension of the second.
+        right: DimensionName,
+    },
+    /// The unit table does not know the unit.
+    UnknownUnit(UcumCode),
+    /// Two points on an affine scale cannot be added (20 Cel + 20 Cel).
+    PointPlusPoint,
+    /// Values on a logarithmic scale order, they do not add.
+    NotAdditive,
+    /// Units with different annotations are different things (`{piece}` against `{carton}`).
+    AnnotationMismatch {
+        /// The unit of the first.
+        left: UcumCode,
+        /// The unit of the second.
+        right: UcumCode,
+    },
+    /// A unit factor of zero, or an offset on a scale that has none.
+    BadFactor,
+    /// A dimension entry lists the same unit twice, or the registry already holds the name.
+    Duplicate,
+    /// The text of a unit is no UCUM code.
+    BadUnit(TypeProblem),
+    /// The calculation itself failed (overflow, too many places).
+    Math(MathProblem),
+}
+
+impl QuantityProblem {
+    /// The stable code, as a translation key suffix (`problem.<code>`).
+    #[must_use]
+    pub fn code(&self) -> &'static str {
+        match self {
+            Self::WrongDimension { .. } => "quantity.wrong-dimension",
+            Self::OtherDimension { .. } => "quantity.other-dimension",
+            Self::UnknownUnit(_) => "quantity.unknown-unit",
+            Self::PointPlusPoint => "quantity.point-plus-point",
+            Self::NotAdditive => "quantity.not-additive",
+            Self::AnnotationMismatch { .. } => "quantity.annotation-mismatch",
+            Self::BadFactor => "quantity.bad-factor",
+            Self::Duplicate => "quantity.duplicate",
+            Self::BadUnit(_) => "quantity.bad-unit",
+            Self::Math(_) => "quantity.math",
+        }
+    }
+}
+
+impl From<MathProblem> for QuantityProblem {
+    fn from(problem: MathProblem) -> Self {
+        Self::Math(problem)
+    }
+}
+
+impl From<TypeProblem> for QuantityProblem {
+    fn from(problem: TypeProblem) -> Self {
+        Self::BadUnit(problem)
+    }
+}
+
+impl std::fmt::Display for QuantityProblem {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "problem.{}", self.code())
+    }
+}
+
+impl std::error::Error for QuantityProblem {}

@@ -91,6 +91,7 @@ mod person_profile_ref;
 mod place;
 mod problem;
 mod provenance;
+mod quantity;
 mod record_address;
 mod rule;
 mod secret;
@@ -101,6 +102,7 @@ mod time_of_day;
 mod time_spec;
 mod time_zone;
 mod translated;
+mod ucum_code;
 mod unit;
 mod value;
 pub mod value_kind;
@@ -111,8 +113,9 @@ pub use address::Address;
 pub use choice::Choice;
 pub use color::Color;
 pub use contract_name::{
-    COMMAND_KEY_MAX, COMMAND_WORD_MAX, CheckedName, CommandKey, CommandWord, KIND_KEY_MAX,
-    KIND_NAME_MAX, KindKey, KindName, MARK_NAME_MAX, MarkName, PROVIDER_NAME_MAX, ProviderName,
+    COMMAND_KEY_MAX, COMMAND_WORD_MAX, CheckedName, CommandKey, CommandWord, DIMENSION_NAME_MAX,
+    DimensionName, KIND_KEY_MAX, KIND_NAME_MAX, KindKey, KindName, MARK_NAME_MAX, MarkName,
+    PROVIDER_NAME_MAX, ProviderName,
 };
 pub use datetime::{Date, DateTime};
 pub use decimal::Decimal;
@@ -146,6 +149,10 @@ pub use person_profile_ref::PersonProfileRef;
 pub use place::Place;
 pub use problem::TypeProblem;
 pub use provenance::{Origin, Provenance};
+pub use quantity::{
+    AffineScale, Difference, Dimension, Dimensions, Exact, LinearScale, LogarithmicScale, Quantity,
+    QuantityProblem, Scale, ScaleName, UnitFactor, UnitTable,
+};
 pub use record_address::{AddressSite, RECORD_SCHEME, RecordAddress};
 pub use rule::{BasicRules, Rule};
 pub use secret::Secret;
@@ -157,6 +164,7 @@ pub use time_spec::{TimeSpan, TimeSpec};
 pub use time_zone::TimeZoneName;
 pub use translated::{Line, Prose, Translated};
 pub use types_capnp::BasicType;
+pub use ucum_code::{UCUM_CODE_MAX, UcumCode};
 pub use unit::{CurrencyCode, EceCode, UnitRef};
 pub use value::BasicValue;
 pub use value_kind::{

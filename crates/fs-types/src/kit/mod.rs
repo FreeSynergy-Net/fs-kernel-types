@@ -21,4 +21,6 @@ mod inheritance_narrowing;
 #[cfg(feature = "conformance")]
 mod inheritance_object;
 #[cfg(feature = "conformance")]
+pub mod quantity;
+#[cfg(feature = "conformance")]
 pub mod variants;

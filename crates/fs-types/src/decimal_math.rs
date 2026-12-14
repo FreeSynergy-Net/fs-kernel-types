@@ -26,6 +26,22 @@ pub enum Rounding {
     HalfEven,
 }
 
+impl Rounding {
+    /// Whether a cut-off remainder pushes the result one step away from zero. `negative`: the exact result is below
+    /// zero; `half`: the remainder against half of the divisor; `odd`: the kept whole part is odd. The one place of
+    /// the rule, shared by `Decimal` and `Exact`.
+    pub(crate) fn goes_away(self, negative: bool, half: std::cmp::Ordering, odd: bool) -> bool {
+        match self {
+            Self::Down => false,
+            Self::Up => true,
+            Self::Floor => negative,
+            Self::Ceiling => !negative,
+            Self::HalfUp => half.is_ge(),
+            Self::HalfEven => half.is_gt() || (half.is_eq() && odd),
+        }
+    }
+}
+
 const fn pow10(n: u32) -> Option<i128> {
     10i128.checked_pow(n)
 }
@@ -144,14 +160,7 @@ fn divide(num: i128, den: i128, mode: Rounding) -> Result<i128, MathProblem> {
         .checked_mul(2)
         .ok_or(MathProblem::Overflow)?;
     let half = twice.cmp(&den.unsigned_abs());
-    let away = match mode {
-        Rounding::Down => false,
-        Rounding::Up => true,
-        Rounding::Floor => sign < 0,
-        Rounding::Ceiling => sign > 0,
-        Rounding::HalfUp => half.is_ge(),
-        Rounding::HalfEven => half.is_gt() || (half.is_eq() && q % 2 != 0),
-    };
+    let away = mode.goes_away(sign < 0, half, q % 2 != 0);
     if away {
         q.checked_add(sign).ok_or(MathProblem::Overflow)
     } else {

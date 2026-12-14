@@ -11,3 +11,8 @@ What is left to complete this repo. One open line per item; a done item is ticke
 - [ ] Trait review C3: `TypeDescription.name`, `program` and `standard` stay `String` until the checked-name change CV-2b; `KindSheet::kind()` already returns `KindName`.
 - [ ] MS-3: parent pinned versions in the catalog file (see C1), emitter side and reader side.
 - [ ] `crates/fs-types/src/describe/resolve.rs` document that a child cannot extend a parent with parts this version does not know (the emitter must be at least as new as the catalogs it extends).
+- [ ] UN-1b: the `UnitTable` adapter over `octofhir-ucum` (pin exactly, feature `ucum`; build it on MSRV 1.89 in CI first; card: UCUM table terms of use in the licence list).
+- [ ] UN-1: `Dimension::moved_by` takes the step in the SAME dimension; a step in a separate difference dimension (`thermal-difference`) needs a data link between the two entries (decide with UN-2).
+- [ ] UN-1: the generic data-entry registry base (cross-check D1) is not built: `Dimensions` is the plain `BTreeMap` registry of the review; extract the base when the second kind of it (task outcomes, deal kinds) needs it.
+- [ ] UN-1: `Scale::check_unit` and `Dimension::from_table` are not in the review signatures; confirm them in the bundle review.
+

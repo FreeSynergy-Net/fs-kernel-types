@@ -8,6 +8,7 @@
 mod checked_name;
 mod command_key;
 mod command_word;
+mod dimension_name;
 mod key_parts;
 mod kind_key;
 mod kind_name;
@@ -19,6 +20,7 @@ mod provider_name;
 pub use checked_name::CheckedName;
 pub use command_key::{COMMAND_KEY_MAX, CommandKey};
 pub use command_word::{COMMAND_WORD_MAX, CommandWord};
+pub use dimension_name::{DIMENSION_NAME_MAX, DimensionName};
 pub use kind_key::{KIND_KEY_MAX, KindKey};
 pub use kind_name::{KIND_NAME_MAX, KindName};
 pub use mark_name::{MARK_NAME_MAX, MarkName};
