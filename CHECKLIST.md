@@ -41,3 +41,6 @@ What is left to complete this repo. One open line per item; a done item is ticke
 - [ ] MV-2 card C1: one table `(kind, parent, kit, standard, label)` used by `describe/derived_kinds.rs` and row K9 (`kit/inheritance_creative_work.rs`) instead of three lists of the derived base kinds; a new derived kind is then one line.
 - [ ] MV-2 card C2: `ids::MediaType` is still a bare `pub String` (used by fs-kernel-objects v5); make it parse through `MediaTypeName` in the next breaking version.
 - [ ] MV-2 card C4: AS2 `Image`, `Audio`, `Video` as kinds extending `Document` (media base kind) when the media variants cut lands.
+- [ ] LN-5 (a): shipped rows (`cost.time`, `cost.points`, `cost.money`), `CostKindRow::parse`, `cost_dimensions` builder, the conformance kit `kit::cost_kind::run` and the UCUM test (commits 5 to 7 of the plan, `/srv/FreeSynergy/.scratch/c2/LN5-PLAN.md`).
+- [ ] LN-5 card: `CostKinds` becomes the second kind of `Entries<N, E>` when post-tag item 17 lands; `SumRuleName` becomes a registry when a third sum rule comes.
+- [ ] LN-5 card: the rules of the sensitivity class `pay` (share per board, sums from at least 3 contributors, k17) are the door's (LN-6); this crate only names the class, no kit row here proves them.
