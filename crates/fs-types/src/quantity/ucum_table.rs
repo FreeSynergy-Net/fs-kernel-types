@@ -6,8 +6,9 @@
 //! that decimal is turned into an [`Exact`] without loss.
 //!
 //! What it refuses with [`QuantityProblem::BadFactor`] (the unit is in the table, but has no exact linear or logarithmic
-//! factor): a factor the crate had to round to its 28 digits (Fahrenheit, `[degRe]`), a special unit that is neither a
-//! temperature point nor a base-10 level (`[pH]`, `Np`, `bit`, `%[slope]`, `hp_X`).
+//! factor): a factor of [`ROUNDED_DIGITS`] or more significant digits, which the crate has rounded (`[in_us]`, `[ft_us]`,
+//! `[pi]`, `Gb`), a special unit that is neither a temperature point nor a base-10 level (`[degF]`, `[degRe]`, `[pH]`, `Np`,
+//! `bit`, `%[slope]`, `hp_X`), and a unit whose property the table does not name once (`m2`, `/min`, `km/h`).
 
 use octofhir_ucum::{
     Case, ErrorKind, EvalResult, Number, SpecialKind, UcumError, UnitExpr, evaluate, get_all_units,
@@ -20,8 +21,12 @@ use crate::{CheckedName, DimensionName, TypeProblem, UcumCode, UnitRef};
 /// The property of a unit without a name in the table (`1`, an annotation on its own): UCUM calls it a number.
 const NUMBER: &str = "number";
 
-/// The digits of the crate's number at which it has rounded: such a factor is not exact.
-const ROUNDED_DIGITS: u32 = 28;
+/// From this many significant digits a factor of the crate counts as rounded, not exact. Evidence (probe over all 312 units
+/// of the table of `octofhir-ucum` 0.9.4): every exact factor has at most 19 significant digits (`[acr_br]`), every rounded
+/// one at least 27. The crate rounds to 28 digits but then strips trailing zeros, so a rounded factor (`[in_us]`, `[mil_us]`,
+/// `[mi_us]`, `Gb`, `Oe`) can show 27; the limit sits in the wide gap, far below that. Replace by a per-unit exact flag if
+/// upstream brings one (card in CHECKLIST.md).
+const ROUNDED_DIGITS: u32 = 20;
 
 /// Pattern: Adapter - the UCUM table (revision of the crate), read through `octofhir-ucum`. A unit without state: the table
 /// is compiled into the crate.
@@ -84,7 +89,7 @@ fn exact(number: Number) -> Option<Exact> {
 }
 
 /// The UCUM `property` of the unit: that of the atom of a simple unit (`kg` is of `g`), else the one property all units of
-/// the same dimension share. `None` when the table names none or several (`N.m` is energy and torque).
+/// the same dimension share. `None` when the table names none or several (`m2` is area and more).
 fn property_of(expression: &UnitExpr, result: &EvalResult) -> Option<DimensionName> {
     let named = match expression {
         UnitExpr::Annotation(_) | UnitExpr::Numeric(_) if result.is_scalar() => Some(NUMBER),
@@ -120,4 +125,20 @@ fn shared_property(result: &EvalResult) -> Option<DimensionName> {
 /// A UCUM property as the name of a dimension (`electric current` is `electric-current`).
 fn name(property: &str) -> Option<DimensionName> {
     DimensionName::parse(&property.to_lowercase().replace(' ', "-")).ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn number(text: &str) -> Number {
+        Number::parse(text).unwrap()
+    }
+
+    #[test]
+    fn a_factor_of_twenty_digits_is_rounded_and_nineteen_are_exact() {
+        assert!(exact(number("1234567890123456789")).is_some());
+        assert!(exact(number("12345678901234567891")).is_none());
+        assert!(exact(number("0.0000000000000000012345")).is_some());
+    }
 }
