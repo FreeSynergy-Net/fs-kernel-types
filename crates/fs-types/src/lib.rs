@@ -26,6 +26,7 @@
 //! * Value kinds: [`value_kind`] ([`ValueKind`], [`ValueKindName`], [`ValueKinds`]; feature `conformance`: its checks).
 //!
 //! * Profile reference and provenance (unreleased): [`PersonProfileRef`] (one person profile, never the account) and [`Provenance`] with [`Origin`] (where a fact came from).
+//! * Field states (unreleased): [`field_states`] types [`FieldStates`] (inherit, own, empty; the owner's form), [`Resolved`] (values only, for readers), [`TemplateRule`] (per sort); feature `conformance`: the check `kit::field_states::run`.
 //!
 //! * Kits (ADR 0098): [`kit`] ([`kit::Kit`], [`kit::KitField`], the kits `PERSON_REF`, `WALL_TIME`, `MEASURE`).
 //!
@@ -68,6 +69,7 @@ mod decimal;
 mod decimal_math;
 pub mod describe;
 mod duration;
+mod field_states;
 mod fix;
 mod geo;
 mod ids;
@@ -124,6 +126,9 @@ pub use describe::{
     TypeDescription, TypeRegistry, WholeChecks, WholeEdit, WholeValue, Widening,
 };
 pub use duration::Duration;
+pub use field_states::{
+    FieldState, FieldStateProblem, FieldStates, Resolved, Sensitivity, StartState, TemplateRule,
+};
 pub use fix::{AccuracyLevel, FixSource, PositionFix};
 pub use geo::GeoPoint;
 pub use ids::{FileRef, MediaType, ObjectId, Revision};

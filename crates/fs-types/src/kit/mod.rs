@@ -15,6 +15,8 @@ mod model;
 pub use catalog::{ALL, MEASURE, OBJECT, OBJECT_STANDARD, PERSON_REF, WALL_TIME, WALL_TIME_KINDS};
 pub use model::{Kit, KitField};
 #[cfg(feature = "conformance")]
+pub mod field_states;
+#[cfg(feature = "conformance")]
 pub mod inheritance;
 #[cfg(feature = "conformance")]
 mod inheritance_lineage;
