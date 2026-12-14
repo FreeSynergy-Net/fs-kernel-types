@@ -48,3 +48,8 @@ What is left to complete this repo. One open line per item; a done item is ticke
 - [ ] MB-1 card: the entry `pixel-count` (`ucum:{pixel}`) is ours because UCUM names the property of an annotation `number`; run the quantity kit `kit::quantity::run` over `media_dimensions` once the units cut fixes a `{pixel}` entry and align the name; no `{pixel}` entry exists in the units data yet.
 - [ ] MB-1 card: `Model` holds a `MediaTypeName` (checked, lower case), not the released `MediaType(pub String)`; remove the double definition `MediaType` / `MediaTypeName` (and fs-kernel-formats `MediaType(String)`) in one step.
 - [ ] MB-1 card: the media kits have no `licence` of their own beyond the `CreativeWork` field; `fs-kernel-license` decides `may(Distribute)` at the module edge (R3).
+- [ ] Review 0.1.13 card C-A1: `MediaKit::admits` is not reached by `TypeDescription::check_record` (a record of kind ImageObject with `audio/ogg` passes); put the media family on the field as data (like `dimension`) so the record check enforces it once, `admits` delegating.
+- [ ] Review 0.1.13 card C-A2: a wrong family or a non-glTF type answers `BadMediaType` (a syntax code); give it its own code (e.g. `media-type.not-for-kind`).
+- [ ] Review 0.1.13 card C-A3: the entry `model-3d` resolves to `Model`, a value type and no published kind; align with schema.org `3DModel` (a MediaObject kind) or mark the entry as a value type.
+- [ ] Review 0.1.13 card C-A4: `Kit::field_descriptions` panics on a bad dimension name of a foreign crate's kit; check it in `Kit::new` or return a problem.
+
