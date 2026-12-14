@@ -4,10 +4,11 @@
 //! of [`PublishedKinds`] and by the resolver itself. Every scenario lives in its own batch, so the answer of the
 //! published kinds only matters for names the scenarios do not define (`KitMissing`).
 
+use super::inheritance_narrowing::narrowing;
 use crate::types_capnp::BasicType;
 use crate::{
     CheckedName, CommandDescription, CommandKind, DescriptionProblem as P, FieldDescription,
-    KindName, KindSheet, PublishedKinds, TypeDescription, TypeRegistry, WholeKind, Widening,
+    KindName, KindSheet, PublishedKinds, TypeDescription, TypeRegistry, WholeKind,
 };
 
 /// Which row is broken.
@@ -38,15 +39,15 @@ pub struct InheritFault {
     pub rule: InheritRule,
 }
 
-fn kind(name: &str) -> KindName {
+pub(super) fn kind(name: &str) -> KindName {
     KindName::parse(name).expect("a kit name")
 }
 
-fn field(name: &str, basic: BasicType) -> FieldDescription {
+pub(super) fn field(name: &str, basic: BasicType) -> FieldDescription {
     FieldDescription::new(name, basic).label(&format!("kit.{}", name.to_lowercase()))
 }
 
-fn sheet(name: &str, fields: Vec<FieldDescription>, parents: &[&str]) -> KindSheet {
+pub(super) fn sheet(name: &str, fields: Vec<FieldDescription>, parents: &[&str]) -> KindSheet {
     let mut own = TypeDescription::new(name, "fs-kit", "Kit", "kit");
     for f in fields {
         own = own.field(f);
@@ -123,78 +124,6 @@ fn unknown_parent(published: &dyn PublishedKinds) -> bool {
         })
 }
 
-/// One row of the narrowing table: the inherited line, the child's line, the refusal (`None` = admitted).
-fn narrowing_rows() -> Vec<(FieldDescription, FieldDescription, Option<Widening>)> {
-    let t = |n: &str| field(n, BasicType::Text);
-    let choice = |keys: &[&str]| field("x", BasicType::Choice).choices(keys);
-    let reference = |target: &str| {
-        let r = field("x", BasicType::Reference);
-        if target.is_empty() {
-            r
-        } else {
-            r.target(target)
-        }
-    };
-    vec![
-        (t("x"), field("x", BasicType::Name), Some(Widening::Basic)),
-        (t("x"), t("x").multiple(), Some(Widening::Multiple)),
-        (t("x").multiple(), t("x"), Some(Widening::Multiple)),
-        (
-            t("x").read_only(),
-            t("x"),
-            Some(Widening::ReadOnlyToEditable),
-        ),
-        (
-            t("x").required(),
-            t("x"),
-            Some(Widening::RequiredToOptional),
-        ),
-        (
-            choice(&["a", "b"]),
-            choice(&["a", "c"]),
-            Some(Widening::MoreChoices),
-        ),
-        (
-            reference("Person"),
-            reference("Task"),
-            Some(Widening::WiderTarget),
-        ),
-        (
-            reference("Person"),
-            reference(""),
-            Some(Widening::WiderTarget),
-        ),
-        (t("x"), t("x").required(), None),
-        (t("x"), t("x").read_only(), None),
-        (t("x"), t("x").label("kit.other"), None),
-        (choice(&["a", "b"]), choice(&["a"]), None),
-        (reference(""), reference("Person"), None),
-        (reference("Person"), reference("Person"), None),
-    ]
-}
-
-/// K4: every refused row is refused with its widening, every allowed row admitted.
-fn narrowing(published: &dyn PublishedKinds) -> bool {
-    narrowing_rows()
-        .into_iter()
-        .all(|(inherited, child, expected)| {
-            let mut reg = TypeRegistry::new();
-            let r = reg.resolve(
-                vec![
-                    sheet("KitRoot", vec![inherited], &[]),
-                    sheet("KitChild", vec![child], &["KitRoot"]),
-                ],
-                published,
-            );
-            match (r, expected) {
-                (Ok(_), None) => true,
-                (Err(P::NotNarrowing { widening, .. }), Some(w)) => widening == w,
-                _ => false,
-            }
-        })
-}
-
-/// K5: two parents that disagree are refused; a child line that narrows both settles it.
 fn diamond(published: &dyn PublishedKinds) -> bool {
     let parents = || {
         vec![
