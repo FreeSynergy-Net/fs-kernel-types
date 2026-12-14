@@ -294,38 +294,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d9c4f5dac5e15c24eb999c26181a6ca40b39fe946cbe4c263c7209467bc83af2"
 
 [[package]]
-name = "fs-conformance"
-version = "0.1.10"
-dependencies = [
- "async-trait",
- "fs-types",
- "tokio",
-]
-
-[[package]]
-name = "fs-records"
-version = "0.1.10"
-dependencies = [
- "async-trait",
- "fs-conformance",
- "fs-types",
- "tokio",
-]
-
-[[package]]
-name = "fs-set-times"
-version = "0.20.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "94e7099f6313ecacbe1256e8ff9d617b75d1bcb16a6fddef94866d225a01a14a"
-dependencies = [
- "io-lifetimes",
- "rustix 1.1.6",
- "windows-sys 0.59.0",
-]
-
-[[package]]
-name = "fs-types"
-version = "0.1.10"
+name = "fs-kernel-types"
+version = "0.1.11"
 dependencies = [
  "capnp",
  "chrono",
@@ -347,6 +317,54 @@ dependencies = [
  "unicode-normalization",
  "uuid",
  "zeroize",
+]
+
+[[package]]
+name = "fs-kernel-types-conformance"
+version = "0.1.11"
+dependencies = [
+ "async-trait",
+ "fs-kernel-types",
+ "tokio",
+]
+
+[[package]]
+name = "fs-kernel-types-records"
+version = "0.1.11"
+dependencies = [
+ "async-trait",
+ "fs-kernel-types",
+ "fs-kernel-types-conformance",
+ "tokio",
+]
+
+[[package]]
+name = "fs-kernel-types-regenerate"
+version = "0.1.11"
+dependencies = [
+ "capnp-compiler",
+ "capnpc",
+]
+
+[[package]]
+name = "fs-kernel-types-repo-gates"
+version = "0.1.11"
+dependencies = [
+ "capnp-compiler",
+ "capnpc",
+ "capnpc-embedded",
+ "fs-kernel-types",
+]
+
+[[package]]
+name = "fs-set-times"
+version = "0.20.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "94e7099f6313ecacbe1256e8ff9d617b75d1bcb16a6fddef94866d225a01a14a"
+dependencies = [
+ "io-lifetimes",
+ "rustix 1.1.6",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -870,24 +888,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "76afc826de14238e6e8c374ddcc1fa19e374fd8dd986b0d2af0d02377261d83c"
 dependencies = [
  "getrandom 0.3.4",
-]
-
-[[package]]
-name = "regenerate"
-version = "0.1.10"
-dependencies = [
- "capnp-compiler",
- "capnpc",
-]
-
-[[package]]
-name = "repo-gates"
-version = "0.1.10"
-dependencies = [
- "capnp-compiler",
- "capnpc",
- "capnpc-embedded",
- "fs-types",
 ]
 
 [[package]]
