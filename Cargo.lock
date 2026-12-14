@@ -300,6 +300,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 
 [[package]]
+name = "fs-conformance"
+version = "0.1.11"
+dependencies = [
+ "fs-kernel-types-conformance",
+]
+
+[[package]]
 name = "fs-kernel-types"
 version = "0.1.11"
 dependencies = [
@@ -364,6 +371,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-records"
+version = "0.1.11"
+dependencies = [
+ "fs-kernel-types-records",
+]
+
+[[package]]
 name = "fs-set-times"
 version = "0.20.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -372,6 +386,13 @@ dependencies = [
  "io-lifetimes",
  "rustix 1.1.6",
  "windows-sys 0.59.0",
+]
+
+[[package]]
+name = "fs-types"
+version = "0.1.11"
+dependencies = [
+ "fs-kernel-types",
 ]
 
 [[package]]
