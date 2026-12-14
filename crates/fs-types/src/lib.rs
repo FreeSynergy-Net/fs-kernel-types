@@ -25,6 +25,8 @@
 //!
 //! * Value kinds: [`value_kind`] ([`ValueKind`], [`ValueKindName`], [`ValueKinds`]; feature `conformance`: its checks).
 //!
+//! * Field states (unreleased): [`field_states`] types [`FieldStates`] (inherit, own, empty; the owner's form), [`Resolved`] (values only, for readers), [`TemplateRule`] (per sort); feature `conformance`: the check `kit::field_states::run`.
+//!
 //! * Kits (ADR 0098): [`kit`] ([`kit::Kit`], [`kit::KitField`], the kits `PERSON_REF`, `WALL_TIME`, `MEASURE`).
 //!
 //! * Text objects: [`variants`] ([`Variants`], one thing with all its variants inside) and its first kind, a text with all
@@ -66,6 +68,7 @@ mod decimal;
 mod decimal_math;
 pub mod describe;
 mod duration;
+mod field_states;
 mod fix;
 mod geo;
 mod ids;
@@ -121,6 +124,9 @@ pub use describe::{
     TypeDescription, TypeRegistry, WholeChecks, WholeEdit, WholeValue, Widening,
 };
 pub use duration::Duration;
+pub use field_states::{
+    FieldState, FieldStateProblem, FieldStates, Resolved, Sensitivity, StartState, TemplateRule,
+};
 pub use fix::{AccuracyLevel, FixSource, PositionFix};
 pub use geo::GeoPoint;
 pub use ids::{FileRef, MediaType, ObjectId, Revision};
