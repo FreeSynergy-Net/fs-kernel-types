@@ -56,4 +56,6 @@ What is left to complete this repo. One open line per item; a done item is ticke
 - [ ] TP-1 card G-VF: add the ValueFlows `ResourceSpecification` IRI to `kit::RESOURCE_SPECIFICATION` (standard and the fields `defaultUnit`, `dimension`) when the ValueFlows text is read.
 - [ ] TP-1 card: `ResourceSpecification.defaultUnit` and `dimension` are plain text fields (kit edge); check them against `UnitRef` and the dimension registry in the resource module (TP-2).
 - [ ] TP-1 card: `SpecificationRef::try_from(&Reference)` for the market edge (review T5) needs the kind of the target, which a bare `Reference` does not carry; the edge calls `SpecificationRef::from_reference` with the kind it read.
-
+- [ ] LN-5 (a): shipped rows (`cost.time`, `cost.points`, `cost.money`), `CostKindRow::parse`, `cost_dimensions` builder, the conformance kit `kit::cost_kind::run` and the UCUM test (commits 5 to 7 of the plan, `/srv/FreeSynergy/.scratch/c2/LN5-PLAN.md`).
+- [ ] LN-5 card: `CostKinds` becomes the second kind of `Entries<N, E>` when post-tag item 17 lands; `SumRuleName` becomes a registry when a third sum rule comes.
+- [ ] LN-5 card: the rules of the sensitivity class `pay` (share per board, sums from at least 3 contributors, k17) are the door's (LN-6); this crate only names the class, no kit row here proves them.

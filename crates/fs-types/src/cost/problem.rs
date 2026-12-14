@@ -39,6 +39,10 @@ pub enum CostProblem {
     EmptyScale(CostKindName),
     /// A role was given to a kind that does not split by role.
     RoleNotAllowed(CostKindName),
+    /// The registry already holds a kind of this name.
+    DuplicateKind(CostKindName),
+    /// The registry holds no kind of this name.
+    UnknownKind(CostKindName),
     /// An entered value is not on the scale of the kind.
     OffScale {
         /// The kind that was asked.
@@ -60,6 +64,8 @@ impl CostProblem {
             Self::NoUnits(_) => "cost.no-units",
             Self::EmptyScale(_) => "cost.empty-scale",
             Self::RoleNotAllowed(_) => "cost.role-not-allowed",
+            Self::DuplicateKind(_) => "cost.duplicate-kind",
+            Self::UnknownKind(_) => "cost.unknown-kind",
             Self::OffScale { .. } => "cost.off-scale",
         }
     }
