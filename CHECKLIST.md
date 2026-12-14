@@ -34,8 +34,8 @@ What is left to complete this repo. One open line per item; a done item is ticke
 - [ ] UN-2 card K4: kit row for several parents: parent A `mass`, parent B `length`: a child that does not restate is `ParentsDisagree`, one restating `mass` is `DimensionChanged`; A `mass` and B free, child without a dimension is `DimensionDropped`.
 - [ ] UN-2 card K5: see the CHANGELOG entry: how a 0.1.11 reader or writer treats `measure` and `dimension`; decide whether the next release needs a note at installation.
 - [ ] UN-2 card K6: keep the worker report of UN-2 (`/srv/FreeSynergy/.scratch/c3/un2/REPORT.md`) at the final state of the head under review.
-- [x] MV-2 (14.12.2026): fs-types base kind `CreativeWork` (fields only, grows).
 - [ ] MV-2 card: `CreativeWork.look` (poster 2D, trailer video) is left out: there is no media variant system in this crate; add the field when the variants cut for media (`Look`/`Depiction`) lands.
 - [ ] MV-2 card: the `licence` field is plain text by name; the module parses it with `fs-kernel-license` at its edge and refuses a bad expression; build that check in the first module that uses it (Movie).
 - [ ] MV-2 card: the Recipe diamond test (`extends = [CreativeWork, ValueFlows Recipe]`, agreeing `name` and `description`) belongs in the recipe module too; this crate has the generic test (`tests/creative_work_base.rs`).
 - [ ] MV-2 card: `name` becomes a text object (all languages in one object) when a basic type for text objects exists; `inLanguage` is single-valued until a multi-valued kit field exists.
+- [ ] MV-2 card: `Document.mediaType` words are `markdown` (`text/markdown`) and `plain` (`text/plain`) because choice words are label keys; the module maps them to the real media type at the edge; a code language media type (code slice) is appended as data when the code program needs it; the MediaType RFC 6838 value object (`ids::MediaType` is a bare String) can replace the choice when it is checked.
