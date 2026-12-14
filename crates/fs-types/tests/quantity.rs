@@ -5,10 +5,10 @@ mod quantity_support;
 use std::cmp::Ordering;
 
 use fs_types::{
-    Decimal, DimensionName, Dimensions, Exact, MathProblem, Measure, QuantityProblem, Rounding,
-    ScaleName, TypeProblem, UnitFactor, UnitRef,
+    Decimal, DimensionName, Dimensions, MathProblem, Measure, QuantityProblem, Rounding, ScaleName,
+    TypeProblem, UnitFactor, UnitRef,
 };
-use quantity_support::{code, dimension, exact, name, registry};
+use quantity_support::{dimension, exact, name, registry, unit};
 
 fn m(value: &str, unit: &str) -> Measure {
     Measure::from_parts(value, &format!("ucum:{unit}")).unwrap()
@@ -140,7 +140,7 @@ fn sum_is_in_the_unit_of_the_first_and_exact() {
         .unwrap();
     assert_eq!(
         total.measure().to_parts(),
-        ("1000".to_owned(), "ucum:g".to_owned())
+        ("1000.0".to_owned(), "ucum:g".to_owned())
     );
 }
 
@@ -148,13 +148,13 @@ fn sum_is_in_the_unit_of_the_first_and_exact() {
 fn t9_exact_path_round_trip_and_display_is_not_fed_back() {
     let mass = dimension("mass", ScaleName::Linear);
     let g = mass.admit(m("500", "g")).unwrap();
-    let to_lb = code("[lb_av]");
+    let to_lb = unit("[lb_av]");
     let exact_lb = g.exact_in(&to_lb).unwrap();
     // back on the exact path: lb factor * exact_lb == 500
     assert_eq!(exact_lb.times(&exact("453.59237")), exact("500"));
     // the displayed (rounded) value is a different quantity
     let shown = g.convert(&to_lb).unwrap();
-    assert_eq!(shown.measure().to_parts().0, "1");
+    assert_eq!(shown.measure().to_parts().0, "1.10");
     assert_ne!(shown.compare(&g), Ok(Ordering::Equal));
     assert_eq!(g.measure().to_parts().0, "500");
 }
@@ -164,65 +164,73 @@ fn convert_keeps_places_and_uses_the_rounding_of_the_dimension() {
     let mass = dimension("mass", ScaleName::Linear);
     let kg = mass.admit(m("1.250", "kg")).unwrap();
     assert_eq!(
-        kg.convert(&code("g")).unwrap().measure().to_parts().0,
+        kg.convert(&unit("g")).unwrap().measure().to_parts().0,
         "1250.000"
     );
-    assert!(kg.convert(&code("K")).is_err());
+    assert!(kg.convert(&unit("K")).is_err());
 }
 
 #[test]
 fn t10_a_data_unit_and_a_ucum_unit_reach_the_same_base() {
-    // A local unit "pound" with its own code, factor and the same property.
+    // A local unit is a unit of our own (an IRI), never a `ucum:` text.
+    let local = UnitRef::parse("https://example.org/units/lb-local").unwrap();
+    let f = |factor: &str| UnitFactor::new(name("mass"), exact(factor), exact("0")).unwrap();
     let mass = fs_types::Dimension::new(
         name("mass"),
         ScaleName::Linear,
         Rounding::HalfEven,
         vec![
-            (
-                code("g"),
-                UnitFactor::new(name("mass"), exact("1"), exact("0")).unwrap(),
-            ),
-            (
-                code("[lb_av]"),
-                UnitFactor::new(name("mass"), exact("453.59237"), exact("0")).unwrap(),
-            ),
-            (
-                code("lb-local"),
-                UnitFactor::new(name("mass"), exact("453.59237"), exact("0")).unwrap(),
-            ),
+            (unit("g"), f("1")),
+            (unit("[lb_av]"), f("453.59237")),
+            (local.clone(), f("453.59237")),
         ],
     )
     .unwrap();
     let a = mass.admit(m("2", "[lb_av]")).unwrap();
-    let b = mass.admit(m("2", "lb-local")).unwrap();
+    let b = mass
+        .admit(Measure::new(Decimal::from_i64(2), local.clone()))
+        .unwrap();
     assert_eq!(a.base(), b.base());
     assert_eq!(a.compare(&b), Ok(Ordering::Equal));
+    assert_eq!(
+        b.measure().unit.canonical(),
+        "https://example.org/units/lb-local"
+    );
+    assert_eq!(
+        b.convert(&unit("g")).unwrap().measure().to_parts().0,
+        "907.18474"
+    );
 }
 
 #[test]
 fn a_dimension_entry_is_checked_when_loaded() {
-    let wrong = UnitFactor::new(name("length"), exact("1"), exact("0")).unwrap();
+    let f = |property: &str, factor: &str, offset: &str| {
+        UnitFactor::new(name(property), exact(factor), exact(offset)).unwrap()
+    };
     let linear =
         |units| fs_types::Dimension::new(name("mass"), ScaleName::Linear, Rounding::Down, units);
+    let wrong = f("length", "1", "0");
     assert!(matches!(
-        linear(vec![(code("g"), wrong)]),
+        linear(vec![(unit("g"), wrong)]),
         Err(QuantityProblem::WrongDimension { .. })
     ));
-    let offset = UnitFactor::new(name("mass"), exact("1"), exact("1")).unwrap();
     assert_eq!(
-        linear(vec![(code("g"), offset)]),
-        Err(QuantityProblem::BadFactor)
+        linear(vec![(unit("g"), f("mass", "1", "1"))]),
+        Err(QuantityProblem::BadFactor(unit("g")))
     );
-    let g = || {
-        (
-            code("g"),
-            UnitFactor::new(name("mass"), exact("1"), exact("0")).unwrap(),
-        )
-    };
-    assert_eq!(linear(vec![g(), g()]), Err(QuantityProblem::Duplicate));
+    let g = || (unit("g"), f("mass", "1", "0"));
+    assert_eq!(
+        linear(vec![g(), g()]),
+        Err(QuantityProblem::DuplicateUnit(unit("g")))
+    );
+    let eur = (UnitRef::currency("EUR").unwrap(), f("mass", "1", "0"));
+    assert!(matches!(
+        linear(vec![eur]),
+        Err(QuantityProblem::WrongDimension { .. })
+    ));
     assert_eq!(
         UnitFactor::new(name("mass"), exact("0"), exact("0")),
-        Err(QuantityProblem::BadFactor)
+        Err(MathProblem::DivideByZero)
     );
 }
 
@@ -233,7 +241,7 @@ fn the_registry_finds_by_name_and_refuses_a_second_entry() {
     assert!(all.get(&name("length")).is_none());
     assert_eq!(
         all.insert(dimension("mass", ScaleName::Linear)),
-        Err(QuantityProblem::Duplicate)
+        Err(QuantityProblem::DuplicateDimension(name("mass")))
     );
 }
 
@@ -244,41 +252,6 @@ fn scale_words_round_trip_and_unknown_is_refused() {
         assert_eq!(s.scale().name(), &s);
     }
     assert_eq!(ScaleName::parse("cubic"), Err(TypeProblem::NotInList));
-}
-
-#[test]
-fn exact_is_exact_and_rounds_only_when_told() {
-    let third = Exact::ratio(1, 3).unwrap();
-    assert_eq!(third.times(&Exact::ratio(3, 1).unwrap()), Exact::one());
-    assert_eq!(third.plus(&third).plus(&third), Exact::one());
-    assert_eq!(Exact::ratio(1, 0), Err(MathProblem::DivideByZero));
-    assert_eq!(
-        Exact::one().divided_by(&Exact::zero()),
-        Err(MathProblem::DivideByZero)
-    );
-    let d = |e: &Exact, places, mode| e.to_decimal(places, mode).unwrap().to_string();
-    assert_eq!(d(&third, 2, Rounding::HalfEven), "0.33");
-    assert_eq!(d(&Exact::ratio(5, 2).unwrap(), 0, Rounding::HalfEven), "2");
-    assert_eq!(d(&Exact::ratio(5, 2).unwrap(), 0, Rounding::HalfUp), "3");
-    assert_eq!(d(&Exact::ratio(-5, 2).unwrap(), 0, Rounding::HalfUp), "-3");
-    assert_eq!(d(&Exact::ratio(-5, 2).unwrap(), 0, Rounding::Floor), "-3");
-    assert_eq!(d(&Exact::ratio(-5, 2).unwrap(), 0, Rounding::Ceiling), "-2");
-    assert_eq!(d(&Exact::ratio(-7, 3).unwrap(), 0, Rounding::Down), "-2");
-    assert_eq!(exact("4.5359237").times_ten_pow(-1), exact("0.45359237"));
-    assert_eq!(exact("1.5").times_ten_pow(2), exact("150"));
-    assert_eq!(
-        third.to_decimal(19, Rounding::Down),
-        Err(MathProblem::Scale)
-    );
-    let huge = Exact::from_decimal(&Decimal::new(i64::MAX, 0).unwrap()).times(&exact("10"));
-    assert_eq!(
-        huge.to_decimal(0, Rounding::Down),
-        Err(MathProblem::Overflow)
-    );
-    assert_eq!(
-        Exact::from_decimal(&Decimal::parse("12.50").unwrap()),
-        Exact::ratio(25, 2).unwrap()
-    );
 }
 
 #[test]

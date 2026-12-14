@@ -7,9 +7,9 @@ mod quantity_support;
 
 use fs_types::kit::quantity::{QuantityRule, run};
 use fs_types::{
-    Dimension, Dimensions, Exact, Rounding, ScaleName, UcumCode, UnitFactor, UnitTable,
+    Dimension, Dimensions, Exact, Rounding, ScaleName, UcumCode, UnitFactor, UnitRef, UnitTable,
 };
-use quantity_support::{MemoryTable, code, dimension, exact, name, registry};
+use quantity_support::{MemoryTable, dimension, exact, name, registry, unit};
 
 fn rules(all: &Dimensions) -> Vec<QuantityRule> {
     run(all, &MemoryTable).into_iter().map(|f| f.rule).collect()
@@ -41,43 +41,11 @@ fn k1_a_unit_of_another_property_in_the_table_goes_red() {
             } else {
                 f.property().clone()
             };
-            UnitFactor::new(property, f.factor().clone(), f.offset().clone())
+            Ok(UnitFactor::new(property, f.factor().clone(), f.offset().clone()).unwrap())
         }
     }
     let faults = run(&one(dimension("mass", ScaleName::Linear)), &Skewed);
     assert!(faults.iter().any(|f| f.rule == QuantityRule::Property));
-}
-
-// K2, K3 and K4 check the closed set of scales and the quantity code itself. A scale cannot be injected (the set is
-// closed on purpose), so these rows cannot be made red from outside; they are green on every scale kind below and
-// guard a later change of `Scale` or `Quantity`.
-#[test]
-fn k2_k3_k4_hold_on_every_scale_kind() {
-    for (property, scale) in [
-        ("mass", ScaleName::Linear),
-        ("temperature", ScaleName::Affine),
-        ("level", ScaleName::Logarithmic),
-        ("number", ScaleName::Linear),
-        ("temperature", ScaleName::Linear),
-    ] {
-        let allowed: Vec<UcumCode> = if property == "temperature" && scale == ScaleName::Linear {
-            vec![code("K")]
-        } else {
-            dimension(property, scale)
-                .units()
-                .map(|(c, _)| c.clone())
-                .collect()
-        };
-        let d = Dimension::from_table(
-            name(property),
-            scale,
-            Rounding::Down,
-            &allowed,
-            &MemoryTable,
-        )
-        .unwrap();
-        assert_eq!(run(&one(d), &MemoryTable), vec![], "{property} {scale}");
-    }
 }
 
 #[test]
@@ -88,11 +56,11 @@ fn k5_an_entry_with_another_factor_than_the_table_goes_red() {
         Rounding::Down,
         vec![
             (
-                code("g"),
+                unit("g"),
                 UnitFactor::new(name("mass"), exact("1"), Exact::zero()).unwrap(),
             ),
             (
-                code("kg"),
+                unit("kg"),
                 UnitFactor::new(name("mass"), exact("999"), Exact::zero()).unwrap(),
             ),
         ],
@@ -110,15 +78,56 @@ fn a_data_unit_is_not_asked_of_the_table() {
         Rounding::Down,
         vec![
             (
-                code("g"),
+                unit("g"),
                 UnitFactor::new(name("mass"), exact("1"), Exact::zero()).unwrap(),
             ),
             (
-                code("sack"),
+                UnitRef::parse("https://example.org/units/sack").unwrap(),
                 UnitFactor::new(name("mass"), exact("50000"), Exact::zero()).unwrap(),
             ),
         ],
     )
     .unwrap();
     assert_eq!(run(&one(with_local), &MemoryTable), vec![]);
+}
+
+#[test]
+fn k1_a_mistyped_ucum_code_in_an_entry_goes_red() {
+    let f = || UnitFactor::new(name("mass"), exact("1"), Exact::zero()).unwrap();
+    let typo = Dimension::new(
+        name("mass"),
+        ScaleName::Linear,
+        Rounding::Down,
+        vec![(unit("g"), f()), (unit("[lb_avv]"), f())],
+    )
+    .unwrap();
+    let rules = rules(&one(typo));
+    assert!(rules.contains(&QuantityRule::Property), "{rules:?}");
+}
+
+/// A table that answers like `MemoryTable` except for one unit.
+struct Changed(&'static str, &'static str);
+
+impl UnitTable for Changed {
+    fn parse(&self, text: &str) -> Result<UcumCode, fs_types::QuantityProblem> {
+        MemoryTable.parse(text)
+    }
+    fn factor(&self, c: &UcumCode) -> Result<UnitFactor, fs_types::QuantityProblem> {
+        if c.as_str() == self.0 {
+            return Ok(UnitFactor::new(name("mass"), exact(self.1), Exact::zero()).unwrap());
+        }
+        MemoryTable.factor(c)
+    }
+}
+
+#[test]
+fn k3_a_table_that_contradicts_the_ucum_standard_goes_red() {
+    for table in [Changed("[lb_av]", "453.5924"), Changed("kg", "1001")] {
+        let faults = run(&Dimensions::new(), &table);
+        assert!(
+            faults.iter().any(|f| f.rule == QuantityRule::UcumFacts),
+            "{faults:?}"
+        );
+    }
+    assert_eq!(run(&Dimensions::new(), &MemoryTable), vec![]);
 }

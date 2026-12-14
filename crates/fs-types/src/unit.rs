@@ -86,6 +86,16 @@ impl UnitRef {
         UcumCode::parse(code).map(Self::Ucum)
     }
 
+    /// Whether both units carry the same annotations (`{piece}` against `{carton}` are different things). Only two UCUM
+    /// units can differ in it; any other pair agrees.
+    #[must_use]
+    pub fn same_annotations(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Ucum(a), Self::Ucum(b)) => a.same_annotations(b),
+            _ => true,
+        }
+    }
+
     /// Whether this is a currency (money is a unit of this kind).
     #[must_use]
     pub fn is_currency(&self) -> bool {

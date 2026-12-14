@@ -100,6 +100,37 @@ impl Exact {
         Ok(Self(&self.0 / &rhs.0))
     }
 
+    /// The fewest decimal places in `min..=max` at which the number is a terminating decimal that fits a [`Decimal`];
+    /// `None` when there is none (`1/3`, or a value too large).
+    #[must_use]
+    pub fn places_exact(&self, min: u8, max: u8) -> Option<u8> {
+        (min..=max.min(Decimal::MAX_SCALE)).find(|&places| {
+            self.to_decimal(places, Rounding::Down)
+                .is_ok_and(|cut| Self::from_decimal(&cut) == *self)
+        })
+    }
+
+    /// The power of ten `m` with `0.1 <= |self| / 10^m < 1` (the digits in front of the point, or minus the zeros
+    /// behind it); 0 for zero.
+    #[must_use]
+    pub fn magnitude(&self) -> i32 {
+        if self.is_zero() {
+            return 0;
+        }
+        let (ten, mut v, mut m) = (BigInt::from(10), self.0.abs(), 0);
+        let tenth = BigRational::new(BigInt::one(), ten.clone());
+        let ten = BigRational::from_integer(ten);
+        while v >= BigRational::one() {
+            v /= &ten;
+            m += 1;
+        }
+        while v < tenth {
+            v *= &ten;
+            m -= 1;
+        }
+        m
+    }
+
     /// The number cut to `places` decimal places with `mode` (the caller always names the mode).
     ///
     /// # Errors

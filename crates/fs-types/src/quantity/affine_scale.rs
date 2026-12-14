@@ -3,7 +3,7 @@
 //! Pattern: Strategy - one of the three scales behind [`Scale`].
 
 use super::{Difference, Exact, QuantityProblem, Scale, ScaleName, UnitFactor};
-use crate::Decimal;
+use crate::{Decimal, UnitRef};
 
 /// Pattern: Strategy - a temperature point: `base = value * factor + offset` (0 Cel is 273.15 K). A point plus a point is
 /// refused; a point plus a step (a difference) is the point moved.
@@ -15,7 +15,7 @@ impl Scale for AffineScale {
         &ScaleName::Affine
     }
 
-    fn check_unit(&self, _unit: &UnitFactor) -> Result<(), QuantityProblem> {
+    fn check_unit(&self, _unit: &UnitRef, _factor: &UnitFactor) -> Result<(), QuantityProblem> {
         Ok(())
     }
 

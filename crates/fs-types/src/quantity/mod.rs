@@ -15,6 +15,7 @@ mod dimensions;
 mod exact;
 mod linear_scale;
 mod logarithmic_scale;
+mod places;
 mod problem;
 mod quantity_value;
 mod scale;

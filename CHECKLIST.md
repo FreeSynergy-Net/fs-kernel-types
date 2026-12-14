@@ -12,7 +12,10 @@ What is left to complete this repo. One open line per item; a done item is ticke
 - [ ] MS-3: parent pinned versions in the catalog file (see C1), emitter side and reader side.
 - [ ] `crates/fs-types/src/describe/resolve.rs` document that a child cannot extend a parent with parts this version does not know (the emitter must be at least as new as the catalogs it extends).
 - [ ] UN-1b: the `UnitTable` adapter over `octofhir-ucum` (pin exactly, feature `ucum`; build it on MSRV 1.89 in CI first; card: UCUM table terms of use in the licence list).
-- [ ] UN-1: `Dimension::moved_by` takes the step in the SAME dimension; a step in a separate difference dimension (`thermal-difference`) needs a data link between the two entries (decide with UN-2).
+- [ ] UN-1: `Quantity::moved_by` takes the step in the SAME dimension; a step in a separate difference dimension (`thermal-difference`) needs a data link between the two entries (decide with UN-2).
 - [ ] UN-1: the generic data-entry registry base (cross-check D1) is not built: `Dimensions` is the plain `BTreeMap` registry of the review; extract the base when the second kind of it (task outcomes, deal kinds) needs it.
-- [ ] UN-1: `Scale::check_unit` and `Dimension::from_table` are not in the review signatures; confirm them in the bundle review.
+- [ ] UN-1 card C2: the unit prefixes `iso4217:`, `rec20:` and `ucum:` are case-sensitive (`UCUM:kg` reads as an own unit); decide once for all three lists (accept the scheme case-insensitively, write it lower case).
+- [ ] UN-1b card C3: for UCUM special units (`B`, `dB`, `Np`, `B[SPL]` ...) the adapter's `UnitFactor` must be the log-domain factor (dB = 1/10 B), not the ratio function of the crate; reference levels (`B[SPL]`, `B[V]`) stay separate properties; kit test with `dB` and `B` from the real table.
+- [ ] UN-1 card C4: money sums (cut T5) are not covered, `admit` refuses `iso4217:` units; decide in UN-2/UN-3 whether they go through a linear currency dimension or through `Measure` itself (one path only).
+- [ ] UN-1 card C5: the places rule of a converted or summed value (`quantity/places.rs`) becomes part of the dimension's rounding data if someone needs it otherwise (CLAUDE.md 7a.10).
 

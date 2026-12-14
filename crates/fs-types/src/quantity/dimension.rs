@@ -5,7 +5,6 @@
 //! [`Quantity`] (parse, don't validate). Deviation from the review sketch: the entry holds the factor of each allowed
 //! unit (`Quantity::compare` and `convert` take no unit table), filled from the table or from data at load time.
 
-use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use super::{Quantity, QuantityProblem, ScaleName, UnitFactor, UnitTable};
@@ -16,7 +15,7 @@ struct Entry {
     name: DimensionName,
     scale: ScaleName,
     rounding: Rounding,
-    units: BTreeMap<UcumCode, UnitFactor>,
+    units: Vec<(UnitRef, UnitFactor)>,
 }
 
 /// Pattern: Value Object - one dimension as DATA: its name (the UCUM property), its scale, its allowed units with their exact
@@ -27,29 +26,32 @@ pub struct Dimension {
 }
 
 impl Dimension {
-    /// A dimension from its data. Every unit must belong to `name` (the unit's property) and suit the scale.
+    /// A dimension from its data. Every unit is a UCUM unit or a unit of our own (an IRI), belongs to `name` (the unit's
+    /// property) and suits the scale; the order of the entry is kept.
     ///
     /// # Errors
-    /// [`QuantityProblem::WrongDimension`] (a unit of another property), [`QuantityProblem::BadFactor`] (an offset on a scale
-    /// without one), [`QuantityProblem::Duplicate`] (a unit twice).
+    /// [`QuantityProblem::WrongDimension`] (a unit of another property, or of another list), [`QuantityProblem::BadFactor`]
+    /// (an offset on a scale without one), [`QuantityProblem::DuplicateUnit`].
     pub fn new(
         name: DimensionName,
         scale: ScaleName,
         rounding: Rounding,
-        units: Vec<(UcumCode, UnitFactor)>,
+        units: Vec<(UnitRef, UnitFactor)>,
     ) -> Result<Self, QuantityProblem> {
-        let mut held = BTreeMap::new();
-        for (code, factor) in units {
-            if factor.property() != &name {
+        let mut held: Vec<(UnitRef, UnitFactor)> = Vec::with_capacity(units.len());
+        for (unit, factor) in units {
+            let listed = matches!(unit, UnitRef::Ucum(_) | UnitRef::Own(_));
+            if !listed || factor.property() != &name {
                 return Err(QuantityProblem::WrongDimension {
                     dimension: name,
-                    unit: UnitRef::Ucum(code),
+                    unit,
                 });
             }
-            scale.scale().check_unit(&factor)?;
-            if held.insert(code, factor).is_some() {
-                return Err(QuantityProblem::Duplicate);
+            scale.scale().check_unit(&unit, &factor)?;
+            if held.iter().any(|(known, _)| known == &unit) {
+                return Err(QuantityProblem::DuplicateUnit(unit));
             }
+            held.push((unit, factor));
         }
         Ok(Self {
             entry: Arc::new(Entry {
@@ -74,7 +76,7 @@ impl Dimension {
     ) -> Result<Self, QuantityProblem> {
         let units = allowed
             .iter()
-            .map(|code| Ok((code.clone(), table.factor(code)?)))
+            .map(|code| Ok((UnitRef::Ucum(code.clone()), table.factor(code)?)))
             .collect::<Result<Vec<_>, QuantityProblem>>()?;
         Self::new(name, scale, rounding, units)
     }
@@ -97,30 +99,29 @@ impl Dimension {
         self.entry.rounding
     }
 
-    /// The allowed units with their factors, in code order.
-    pub fn units(&self) -> impl Iterator<Item = (&UcumCode, &UnitFactor)> {
-        self.entry.units.iter()
+    /// The allowed units with their factors, in the order of the entry.
+    pub fn units(&self) -> impl Iterator<Item = (&UnitRef, &UnitFactor)> {
+        self.entry.units.iter().map(|(unit, factor)| (unit, factor))
     }
 
     /// The factor of an allowed unit.
     #[must_use]
-    pub fn factor(&self, code: &UcumCode) -> Option<&UnitFactor> {
-        self.entry.units.get(code)
+    pub fn factor(&self, unit: &UnitRef) -> Option<&UnitFactor> {
+        self.entry
+            .units
+            .iter()
+            .find(|(known, _)| known == unit)
+            .map(|(_, factor)| factor)
     }
 
     /// Parse, don't validate: the one way a `Measure` becomes a quantity of this dimension.
     ///
     /// # Errors
-    /// [`QuantityProblem::WrongDimension`] when the unit is not a UCUM unit allowed here.
+    /// [`QuantityProblem::WrongDimension`] when the unit is a currency, a Recommendation 20 unit, or one this entry does
+    /// not hold.
     pub fn admit(&self, measure: Measure) -> Result<Quantity, QuantityProblem> {
-        let held = match &measure.unit {
-            UnitRef::Ucum(code) => self
-                .factor(code)
-                .map(|factor| (code.clone(), factor.clone())),
-            _ => None,
-        };
-        match held {
-            Some((code, factor)) => Ok(Quantity::admitted(measure, self.clone(), code, factor)),
+        match self.factor(&measure.unit).cloned() {
+            Some(factor) => Ok(Quantity::admitted(measure, self.clone(), factor)),
             None => Err(QuantityProblem::WrongDimension {
                 dimension: self.entry.name.clone(),
                 unit: measure.unit,

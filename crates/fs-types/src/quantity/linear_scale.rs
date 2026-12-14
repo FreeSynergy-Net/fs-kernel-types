@@ -3,7 +3,7 @@
 //! Pattern: Strategy - one of the three scales behind [`Scale`].
 
 use super::{Difference, Exact, QuantityProblem, Scale, ScaleName, UnitFactor};
-use crate::Decimal;
+use crate::{Decimal, UnitRef};
 
 /// Pattern: Strategy - mass, length and the like: `base = value * factor`, no offset, a sum is a sum.
 #[derive(Clone, Copy, Debug, Default)]
@@ -14,11 +14,11 @@ impl Scale for LinearScale {
         &ScaleName::Linear
     }
 
-    fn check_unit(&self, unit: &UnitFactor) -> Result<(), QuantityProblem> {
-        if unit.offset().is_zero() {
+    fn check_unit(&self, unit: &UnitRef, factor: &UnitFactor) -> Result<(), QuantityProblem> {
+        if factor.offset().is_zero() {
             Ok(())
         } else {
-            Err(QuantityProblem::BadFactor)
+            Err(QuantityProblem::BadFactor(unit.clone()))
         }
     }
 

@@ -3,7 +3,7 @@
 //! Pattern: Strategy - one of the three scales behind [`Scale`].
 
 use super::{Difference, Exact, QuantityProblem, Scale, ScaleName, UnitFactor};
-use crate::Decimal;
+use crate::{Decimal, UnitRef};
 
 /// Pattern: Strategy - UCUM special units such as dB and Np. The exact base value is the value in the logarithmic domain
 /// (`value * factor`, so `1 dB` and `0.1 B` meet); the power ratio behind it is irrational and is never computed. Values
@@ -16,11 +16,11 @@ impl Scale for LogarithmicScale {
         &ScaleName::Logarithmic
     }
 
-    fn check_unit(&self, unit: &UnitFactor) -> Result<(), QuantityProblem> {
-        if unit.offset().is_zero() {
+    fn check_unit(&self, unit: &UnitRef, factor: &UnitFactor) -> Result<(), QuantityProblem> {
+        if factor.offset().is_zero() {
             Ok(())
         } else {
-            Err(QuantityProblem::BadFactor)
+            Err(QuantityProblem::BadFactor(unit.clone()))
         }
     }
 

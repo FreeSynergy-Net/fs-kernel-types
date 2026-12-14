@@ -2,34 +2,28 @@
 //!
 //! Pattern: Value Object - the measure as entered (never changed, never stored twice in another unit) and the dimension it
 //! was admitted to. Compare, sum and convert are exact (`Exact`); a value that is stored or shown again is cut once, with
-//! the rounding rule of the dimension, to the places the entered value had.
+//! the rounding rule of the dimension, to the places that keep what it had (`places.rs`: never less than the operands had).
 
 use std::cmp::Ordering;
 
+use super::places::keep;
 use super::{Difference, Dimension, Exact, QuantityProblem, UnitFactor};
-use crate::{DimensionName, Measure, UcumCode, UnitRef};
+use crate::{DimensionName, Measure, UnitRef};
 
 /// Pattern: Value Object - a [`Measure`] proven to be of one dimension (only [`Dimension::admit`] builds one).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Quantity {
     measure: Measure,
     dimension: Dimension,
-    code: UcumCode,
     factor: UnitFactor,
 }
 
 impl Quantity {
     /// Only [`Dimension::admit`] calls this, with a unit the dimension holds.
-    pub(super) fn admitted(
-        measure: Measure,
-        dimension: Dimension,
-        code: UcumCode,
-        factor: UnitFactor,
-    ) -> Self {
+    pub(super) fn admitted(measure: Measure, dimension: Dimension, factor: UnitFactor) -> Self {
         Self {
             measure,
             dimension,
-            code,
             factor,
         }
     }
@@ -59,7 +53,7 @@ impl Quantity {
     ///
     /// # Errors
     /// [`QuantityProblem::WrongDimension`] (`to` is not allowed here), [`QuantityProblem::AnnotationMismatch`].
-    pub fn exact_in(&self, to: &UcumCode) -> Result<Exact, QuantityProblem> {
+    pub fn exact_in(&self, to: &UnitRef) -> Result<Exact, QuantityProblem> {
         let target = self.target(to)?;
         Ok(self
             .dimension
@@ -77,7 +71,7 @@ impl Quantity {
         Ok(self.base().cmp(&other.base()))
     }
 
-    /// `self + other`, in the unit of `self`, cut once to the places `self` had.
+    /// `self + other`, in the unit of `self`, cut once to the places that keep both values (never fewer than either had).
     ///
     /// # Errors
     /// The problems of [`Quantity::compare`], and [`QuantityProblem::PointPlusPoint`] or [`QuantityProblem::NotAdditive`]
@@ -86,7 +80,7 @@ impl Quantity {
         self.same_kind(other)?;
         let scale = self.dimension.scale().scale();
         let total = scale.add(&self.base(), &other.base(), Difference::Point)?;
-        self.in_own_unit(&total)
+        self.in_own_unit(&total, other)
     }
 
     /// `self` moved by `step`, a difference between two points of the same dimension (20 Cel and a step of 5 K is 25 Cel).
@@ -99,23 +93,23 @@ impl Quantity {
         let scale = self.dimension.scale().scale();
         let delta = scale.to_base(&step.measure.value, &step.factor.as_difference());
         let total = scale.add(&self.base(), &delta, Difference::Delta)?;
-        self.in_own_unit(&total)
+        self.in_own_unit(&total, step)
     }
 
-    /// The same quantity in the unit `to`, cut once to the places of the entered value.
+    /// The same quantity in the unit `to`, cut once to the places that keep the value (`500 g` is `0.5 kg`).
     ///
     /// # Errors
     /// The problems of [`Quantity::exact_in`], and [`QuantityProblem::Math`] when the result does not fit.
-    pub fn convert(&self, to: &UcumCode) -> Result<Self, QuantityProblem> {
+    pub fn convert(&self, to: &UnitRef) -> Result<Self, QuantityProblem> {
         let target = self.target(to)?.clone();
         let exact = self.exact_in(to)?;
-        self.cut(&exact, to.clone(), target)
+        self.cut(&exact, self, to.clone(), target)
     }
 
-    fn target(&self, to: &UcumCode) -> Result<&UnitFactor, QuantityProblem> {
-        if !self.code.same_annotations(to) {
+    fn target(&self, to: &UnitRef) -> Result<&UnitFactor, QuantityProblem> {
+        if !self.measure.unit.same_annotations(to) {
             return Err(QuantityProblem::AnnotationMismatch {
-                left: self.code.clone(),
+                left: self.measure.unit.clone(),
                 right: to.clone(),
             });
         }
@@ -123,7 +117,7 @@ impl Quantity {
             .factor(to)
             .ok_or_else(|| QuantityProblem::WrongDimension {
                 dimension: self.dimension.name().clone(),
-                unit: UnitRef::Ucum(to.clone()),
+                unit: to.clone(),
             })
     }
 
@@ -134,32 +128,39 @@ impl Quantity {
                 right: other.dimension.name().clone(),
             });
         }
-        if self.code.same_annotations(&other.code) {
+        if self.measure.unit.same_annotations(&other.measure.unit) {
             Ok(())
         } else {
             Err(QuantityProblem::AnnotationMismatch {
-                left: self.code.clone(),
-                right: other.code.clone(),
+                left: self.measure.unit.clone(),
+                right: other.measure.unit.clone(),
             })
         }
     }
 
-    fn in_own_unit(&self, base: &Exact) -> Result<Self, QuantityProblem> {
+    fn in_own_unit(&self, base: &Exact, other: &Self) -> Result<Self, QuantityProblem> {
         let exact = self.dimension.scale().scale().from_base(base, &self.factor);
-        self.cut(&exact, self.code.clone(), self.factor.clone())
+        self.cut(
+            &exact,
+            other,
+            self.measure.unit.clone(),
+            self.factor.clone(),
+        )
     }
 
+    /// The one place a value is cut: to the places that keep what both operands had.
     fn cut(
         &self,
         exact: &Exact,
-        code: UcumCode,
+        other: &Self,
+        unit: UnitRef,
         factor: UnitFactor,
     ) -> Result<Self, QuantityProblem> {
-        let value = exact.to_decimal(self.measure.value.scale(), self.dimension.rounding())?;
+        let min = self.measure.value.scale().max(other.measure.value.scale());
+        let value = keep(exact, &self.measure.value, min, self.dimension.rounding())?;
         Ok(Self::admitted(
-            Measure::new(value, UnitRef::Ucum(code.clone())),
+            Measure::new(value, unit),
             self.dimension.clone(),
-            code,
             factor,
         ))
     }

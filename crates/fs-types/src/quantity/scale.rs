@@ -3,7 +3,7 @@
 //! Pattern: Strategy over a closed set of three scales; dimensions are a Registry from data.
 
 use super::{Difference, Exact, QuantityProblem, ScaleName, UnitFactor};
-use crate::Decimal;
+use crate::{Decimal, UnitRef};
 
 /// Pattern: Strategy over a closed set of three scales (linear, affine, logarithmic); dimensions are a Registry from data.
 /// A dimension names its scale; outside code tells the scale what is wanted and gets the exact answer or the reason why not.
@@ -11,11 +11,11 @@ pub trait Scale: Send + Sync {
     /// The name of this scale, as a dimension entry writes it.
     fn name(&self) -> &ScaleName;
 
-    /// Whether a unit may have the factor and offset it has on this scale; refused with [`QuantityProblem::BadFactor`].
+    /// Whether `unit` may have the factor and offset it has on this scale; refused with [`QuantityProblem::BadFactor`].
     ///
     /// # Errors
-    /// [`QuantityProblem::BadFactor`].
-    fn check_unit(&self, unit: &UnitFactor) -> Result<(), QuantityProblem>;
+    /// [`QuantityProblem::BadFactor`] naming the unit.
+    fn check_unit(&self, unit: &UnitRef, factor: &UnitFactor) -> Result<(), QuantityProblem>;
 
     /// The value in the base unit of the dimension, exact, no rounding.
     fn to_base(&self, value: &Decimal, unit: &UnitFactor) -> Exact;

@@ -32,14 +32,16 @@ pub enum QuantityProblem {
     /// Units with different annotations are different things (`{piece}` against `{carton}`).
     AnnotationMismatch {
         /// The unit of the first.
-        left: UcumCode,
+        left: UnitRef,
         /// The unit of the second.
-        right: UcumCode,
+        right: UnitRef,
     },
-    /// A unit factor of zero, or an offset on a scale that has none.
-    BadFactor,
-    /// A dimension entry lists the same unit twice, or the registry already holds the name.
-    Duplicate,
+    /// The unit has a factor of zero, or an offset on a scale that has none.
+    BadFactor(UnitRef),
+    /// A dimension entry lists the same unit twice.
+    DuplicateUnit(UnitRef),
+    /// The registry already holds a dimension of this name.
+    DuplicateDimension(DimensionName),
     /// The text of a unit is no UCUM code.
     BadUnit(TypeProblem),
     /// The calculation itself failed (overflow, too many places).
@@ -57,8 +59,9 @@ impl QuantityProblem {
             Self::PointPlusPoint => "quantity.point-plus-point",
             Self::NotAdditive => "quantity.not-additive",
             Self::AnnotationMismatch { .. } => "quantity.annotation-mismatch",
-            Self::BadFactor => "quantity.bad-factor",
-            Self::Duplicate => "quantity.duplicate",
+            Self::BadFactor(_) => "quantity.bad-factor",
+            Self::DuplicateUnit(_) => "quantity.duplicate-unit",
+            Self::DuplicateDimension(_) => "quantity.duplicate-dimension",
             Self::BadUnit(_) => "quantity.bad-unit",
             Self::Math(_) => "quantity.math",
         }

@@ -24,10 +24,12 @@ impl Dimensions {
     /// Add a dimension.
     ///
     /// # Errors
-    /// [`QuantityProblem::Duplicate`] when the name is taken (nothing is replaced).
+    /// [`QuantityProblem::DuplicateDimension`] when the name is taken (nothing is replaced).
     pub fn insert(&mut self, dimension: Dimension) -> Result<(), QuantityProblem> {
         if self.all.contains_key(dimension.name()) {
-            return Err(QuantityProblem::Duplicate);
+            return Err(QuantityProblem::DuplicateDimension(
+                dimension.name().clone(),
+            ));
         }
         self.all.insert(dimension.name().clone(), dimension);
         Ok(())

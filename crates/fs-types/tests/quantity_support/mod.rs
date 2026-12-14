@@ -1,8 +1,10 @@
 //! A small in-memory unit table and dimension registry used by the quantity tests (the real table is UN-1b).
 
+#![allow(dead_code)] // each test file uses a part of this
+
 use fs_types::{
     CheckedName, Decimal, Dimension, DimensionName, Dimensions, Exact, QuantityProblem, Rounding,
-    ScaleName, UcumCode, UnitFactor, UnitTable,
+    ScaleName, UcumCode, UnitFactor, UnitRef, UnitTable,
 };
 
 pub fn name(text: &str) -> DimensionName {
@@ -11,6 +13,10 @@ pub fn name(text: &str) -> DimensionName {
 
 pub fn code(text: &str) -> UcumCode {
     UcumCode::parse(text).unwrap()
+}
+
+pub fn unit(text: &str) -> UnitRef {
+    UnitRef::ucum(text).unwrap()
 }
 
 pub fn exact(text: &str) -> Exact {
@@ -43,7 +49,7 @@ impl UnitTable for MemoryTable {
             .iter()
             .find(|(unit, ..)| *unit == c.as_str())
             .ok_or_else(|| QuantityProblem::UnknownUnit(c.clone()))?;
-        UnitFactor::new(name(property), exact(factor), exact(offset))
+        Ok(UnitFactor::new(name(property), exact(factor), exact(offset)).unwrap())
     }
 }
 

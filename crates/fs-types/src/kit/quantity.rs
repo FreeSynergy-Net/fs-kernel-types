@@ -1,31 +1,28 @@
-//! The conformance check of dimensions of quantities: what every dimension entry keeps, run by the test of each registry.
+//! The conformance check of dimensions of quantities: what every dimension entry and every unit table keeps, run by the test
+//! of each registry.
 //!
-//! Pattern: Specification - one check (rows K1 to K5 of the trait review of cut units), run over every dimension of a
-//! [`Dimensions`] registry against the [`UnitTable`] it was loaded from. Nothing in it is a list of dimensions: the rows
-//! read the entries they are given.
-
-use std::cmp::Ordering;
+//! Pattern: Specification - one check (rows K1, K3, K4 and K5 of the trait review of cut units; K2, the behaviour of a scale
+//! on a sum, is covered by the tests of the three scales, because the set of scales is closed and no entry can break it),
+//! run over every dimension of a [`Dimensions`] registry against the [`UnitTable`] it was loaded from. Nothing in it is a
+//! list of dimensions: the rows read the entries they are given; K3 reads two facts the UCUM standard fixes.
 
 use crate::{
     Decimal, Dimension, DimensionName, Dimensions, Exact, Measure, Quantity, QuantityProblem,
-    ScaleName, UcumCode, UnitRef, UnitTable,
+    UcumCode, UnitRef, UnitTable,
 };
 
 /// Which row is broken.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum QuantityRule {
-    /// K1: an allowed unit has another UCUM property (dimension) than the entry.
+    /// K1: a UCUM unit of an entry is unknown to the table, or has another UCUM property (dimension) than the entry.
     Property,
-    /// K2: the scale does not do what its name promises with a sum (affine refuses point + point, logarithmic refuses
-    /// every sum, linear adds).
-    Scale,
-    /// K3: a quantity is not equal to its own conversion into another allowed unit on the exact path.
-    ExactCompare,
+    /// K3: the table contradicts a fact the UCUM standard fixes (`500 g == 0.5 kg`, `1 [lb_av] == 453.59237 g`).
+    UcumFacts,
     /// K4: units with different annotations are summed or compared, or units with the same annotations are refused as
-    /// different.
+    /// different (this checks this crate's rule over the given data).
     Annotation,
-    /// K5: a unit that the table knows reaches another exact base through the entry than through the table.
+    /// K5: a UCUM unit reaches another exact base through the entry than through the table.
     SameBase,
 }
 
@@ -35,15 +32,24 @@ pub enum QuantityRule {
 pub struct QuantityFault {
     /// The row.
     pub rule: QuantityRule,
-    /// The dimension whose entry broke it.
+    /// The dimension that broke it (for K3, the dimension the table names for the unit).
     pub dimension: DimensionName,
 }
 
-/// Runs the rows K1 to K5 over every dimension of `dimensions`; `table` is the unit table the entries were loaded from.
-/// Empty answer = green.
+/// Facts the UCUM standard fixes: `(value, code)` equals `(value, code)`, both in the same dimension.
+/// One side of a fact: a value and a UCUM code.
+type Side = (&'static str, &'static str);
+
+const FACTS: [(Side, Side); 2] = [
+    (("500", "g"), ("0.5", "kg")),
+    (("1", "[lb_av]"), ("453.59237", "g")),
+];
+
+/// Runs the rows over every dimension of `dimensions` and, once, over `table` itself (K3); `table` is the unit table the
+/// entries were loaded from. Empty answer = green.
 #[must_use]
 pub fn run(dimensions: &Dimensions, table: &dyn UnitTable) -> Vec<QuantityFault> {
-    let mut faults = Vec::new();
+    let mut faults = ucum_facts(table);
     for dimension in dimensions.iter() {
         let mut fail = |rule| {
             faults.push(QuantityFault {
@@ -53,12 +59,6 @@ pub fn run(dimensions: &Dimensions, table: &dyn UnitTable) -> Vec<QuantityFault>
         };
         if !property_ok(dimension, table) {
             fail(QuantityRule::Property);
-        }
-        if !scale_ok(dimension) {
-            fail(QuantityRule::Scale);
-        }
-        if !exact_compare_ok(dimension) {
-            fail(QuantityRule::ExactCompare);
         }
         if !annotation_ok(dimension) {
             fail(QuantityRule::Annotation);
@@ -70,65 +70,57 @@ pub fn run(dimensions: &Dimensions, table: &dyn UnitTable) -> Vec<QuantityFault>
     faults
 }
 
-fn one(dimension: &Dimension, code: &UcumCode) -> Option<Quantity> {
-    let measure = Measure::new(Decimal::from_i64(1), UnitRef::Ucum(code.clone()));
-    dimension.admit(measure).ok()
-}
-
-/// K1. A unit the table does not know is a data unit (local, with its own factor) and is not asked.
-fn property_ok(dimension: &Dimension, table: &dyn UnitTable) -> bool {
-    dimension.units().all(|(code, _)| match table.factor(code) {
-        Ok(factor) => factor.property() == dimension.name(),
-        Err(QuantityProblem::UnknownUnit(_)) => true,
-        Err(_) => false,
-    })
-}
-
-/// K2.
-fn scale_ok(dimension: &Dimension) -> bool {
-    let Some((code, _)) = dimension.units().next() else {
-        return true;
-    };
-    let Some(q) = one(dimension, code) else {
-        return false;
-    };
-    let sum = q.sum(&q);
-    match dimension.scale() {
-        ScaleName::Affine => sum == Err(QuantityProblem::PointPlusPoint),
-        ScaleName::Logarithmic => sum == Err(QuantityProblem::NotAdditive),
-        ScaleName::Linear => sum.is_ok(),
+fn ucum(code: &UnitRef) -> Option<&UcumCode> {
+    match code {
+        UnitRef::Ucum(code) => Some(code),
+        _ => None,
     }
 }
 
-/// The unit pairs of an entry, first against every other.
-fn pairs(dimension: &Dimension) -> Vec<(&UcumCode, &UcumCode)> {
-    let codes: Vec<&UcumCode> = dimension.units().map(|(code, _)| code).collect();
-    codes
-        .first()
-        .map(|first| codes.iter().skip(1).map(|other| (*first, *other)).collect())
-        .unwrap_or_default()
+fn one(dimension: &Dimension, unit: &UnitRef) -> Option<Quantity> {
+    let measure = Measure::new(Decimal::from_i64(1), unit.clone());
+    dimension.admit(measure).ok()
 }
 
-/// K3. Only when the converted value is a `Decimal` without loss, so the equality is the one a person can read
-/// (`500 g == 0.5 kg`).
-fn exact_compare_ok(dimension: &Dimension) -> bool {
-    pairs(dimension).into_iter().all(|(from, to)| {
-        let Some(q) = one(dimension, from) else {
-            return false;
-        };
-        let Ok(exact) = q.exact_in(to) else {
-            // Only units of different annotations may refuse (K4 checks that they do).
-            return !from.same_annotations(to);
-        };
-        let Ok(value) = exact.to_decimal(Decimal::MAX_SCALE, crate::Rounding::Down) else {
-            return true;
-        };
-        if Exact::from_decimal(&value) != exact {
-            return true;
-        }
-        let there = dimension.admit(Measure::new(value, UnitRef::Ucum(to.clone())));
-        there.is_ok_and(|other| q.compare(&other) == Ok(Ordering::Equal))
-    })
+/// K1. A unit of our own (an IRI) has no UCUM property and is not asked; a UCUM code the table does not know is red.
+fn property_ok(dimension: &Dimension, table: &dyn UnitTable) -> bool {
+    dimension
+        .units()
+        .filter_map(|(unit, _)| ucum(unit))
+        .all(|code| {
+            table
+                .factor(code)
+                .is_ok_and(|factor| factor.property() == dimension.name())
+        })
+}
+
+/// K3. Both sides go through the table with the exact rule of a linear scale; a unit the table does not know is not a
+/// fault of this row (K1 of the entries that use it says so).
+fn ucum_facts(table: &dyn UnitTable) -> Vec<QuantityFault> {
+    let base = |(value, code): Side| {
+        let factor = table.factor(&UcumCode::parse(code).ok()?).ok()?;
+        let value = Exact::from_decimal(&Decimal::parse(value).ok()?);
+        Some((value.times(factor.factor()), factor.property().clone()))
+    };
+    FACTS
+        .iter()
+        .filter_map(|&(left, right)| {
+            let ((a, property), (b, _)) = (base(left)?, base(right)?);
+            (a != b).then_some(QuantityFault {
+                rule: QuantityRule::UcumFacts,
+                dimension: property,
+            })
+        })
+        .collect()
+}
+
+/// The unit pairs of an entry, first against every other.
+fn pairs(dimension: &Dimension) -> Vec<(&UnitRef, &UnitRef)> {
+    let units: Vec<&UnitRef> = dimension.units().map(|(unit, _)| unit).collect();
+    units
+        .first()
+        .map(|first| units.iter().skip(1).map(|other| (*first, *other)).collect())
+        .unwrap_or_default()
 }
 
 /// K4.
@@ -149,10 +141,10 @@ fn annotation_ok(dimension: &Dimension) -> bool {
     })
 }
 
-/// K5.
+/// K5. Units of our own are not in the table; a UCUM unit the table does not know is K1's to report.
 fn same_base_ok(dimension: &Dimension, table: &dyn UnitTable) -> bool {
-    dimension.units().all(|(code, own)| {
-        let Ok(theirs) = table.factor(code) else {
+    dimension.units().all(|(unit, own)| {
+        let Some(Ok(theirs)) = ucum(unit).map(|code| table.factor(code)) else {
             return true;
         };
         let scale = dimension.scale().scale();
