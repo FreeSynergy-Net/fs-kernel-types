@@ -16,6 +16,7 @@ mod media_kit;
 mod media_object;
 mod media_units;
 mod model;
+mod resource_specification;
 
 pub use catalog::{ALL, MEASURE, OBJECT, OBJECT_STANDARD, PERSON_REF, WALL_TIME, WALL_TIME_KINDS};
 pub use creative_work::{CREATIVE_WORK, CREATIVE_WORK_STANDARD};
@@ -27,6 +28,7 @@ pub use media_object::{
 };
 pub use media_units::media_dimensions;
 pub use model::{Kit, KitField};
+pub use resource_specification::{RESOURCE_SPECIFICATION, RESOURCE_SPECIFICATION_STANDARD};
 #[cfg(feature = "conformance")]
 pub mod currency;
 #[cfg(feature = "conformance")]
