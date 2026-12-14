@@ -100,3 +100,128 @@ fn a_part_of_a_composite_kind_keeps_the_dimension_of_its_field() {
         .unwrap();
     assert_eq!(ok.as_str(), "12 ucum:kg");
 }
+
+mod whole {
+    use super::{rules, thing};
+    use fs_kernel_types::types_capnp::BasicType;
+    use fs_kernel_types::{
+        BasicRules, Canonical, CheckedName, ChecksWhole, Count, DimensionName, FieldChange,
+        FieldDescription, FieldPath, Part, PartName, PartValue, Piece, RecordEdit, RecordIssue,
+        RecordProblem, StandardName, TypeProblem, ValueKind, ValueKindName, WholeChecks, WholeEdit,
+        WholeValue, Written,
+    };
+
+    struct Amount {
+        name: ValueKindName,
+        standard: StandardName,
+        parts: Vec<Part>,
+    }
+
+    impl ValueKind for Amount {
+        fn name(&self) -> &ValueKindName {
+            &self.name
+        }
+        fn standard(&self) -> &StandardName {
+            &self.standard
+        }
+        fn parts(&self) -> &[Part] {
+            &self.parts
+        }
+        fn check(&self, _written: &Written) -> Result<Canonical, TypeProblem> {
+            Err(TypeProblem::NotALeaf)
+        }
+    }
+
+    impl ChecksWhole for Amount {
+        fn check_whole(
+            &self,
+            value: &WholeValue,
+            _field: &FieldDescription,
+        ) -> Result<WholeValue, Vec<RecordIssue>> {
+            Ok(value.clone())
+        }
+    }
+
+    impl WholeChecks for Amount {
+        fn find(&self, name: &ValueKindName) -> Option<&dyn ChecksWhole> {
+            (name == &self.name).then_some(self as &dyn ChecksWhole)
+        }
+    }
+
+    fn amount() -> Amount {
+        let weight = Part::inline(
+            PartName::parse("weight").unwrap(),
+            ValueKindName::basic(BasicType::Measure).unwrap(),
+            Count {
+                min: 0,
+                max: Some(1),
+            },
+        )
+        .unwrap()
+        .with_dimension(DimensionName::parse("mass").unwrap())
+        .unwrap();
+        Amount {
+            name: ValueKindName::inline_text(),
+            standard: StandardName::parse("Test").unwrap(),
+            parts: vec![weight],
+        }
+    }
+
+    fn edit(text: &str) -> RecordEdit {
+        let value = WholeValue::new(vec![PartValue::new(
+            PartName::parse("weight").unwrap(),
+            vec![Piece::Leaf(Written::new(text))],
+        )])
+        .unwrap();
+        let path = FieldPath::field(PartName::parse("note").unwrap());
+        RecordEdit::new().change(FieldChange::from(WholeEdit::set(
+            path,
+            ValueKindName::inline_text(),
+            value,
+        )))
+    }
+
+    fn description() -> fs_kernel_types::TypeDescription {
+        let mut d = thing();
+        d.fields = vec![FieldDescription::new("note", BasicType::InlineText)];
+        d
+    }
+
+    #[test]
+    fn a_measure_part_in_the_wrong_dimension_is_refused_by_a_record_edit() {
+        let issues = edit("12 iso4217:EUR")
+            .check(&description(), &rules(), &amount())
+            .unwrap_err();
+        assert_eq!(issues.len(), 1, "{issues:?}");
+        assert_eq!(issues[0].field, "note/weight");
+        assert_eq!(issues[0].problem, RecordProblem::WrongDimension);
+        assert!(
+            edit("12 ucum:kg")
+                .check(&description(), &rules(), &amount())
+                .is_ok()
+        );
+    }
+
+    #[test]
+    fn a_dimension_the_registry_lacks_is_refused_closed() {
+        let issues = edit("12 ucum:kg")
+            .check(&description(), &BasicRules::standard(), &amount())
+            .unwrap_err();
+        assert_eq!(issues[0].problem, RecordProblem::DimensionUnknown);
+    }
+
+    #[test]
+    fn a_dimension_on_a_part_that_is_no_measure_is_refused_where_it_is_built() {
+        let text = Part::inline(
+            PartName::parse("note").unwrap(),
+            ValueKindName::basic(BasicType::Text).unwrap(),
+            Count {
+                min: 0,
+                max: Some(1),
+            },
+        )
+        .unwrap();
+        let got = text.with_dimension(DimensionName::parse("mass").unwrap());
+        assert_eq!(got.unwrap_err(), TypeProblem::NotInList);
+    }
+}

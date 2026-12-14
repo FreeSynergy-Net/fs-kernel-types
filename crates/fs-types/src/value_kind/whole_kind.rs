@@ -60,11 +60,12 @@ fn part_of(field: &FieldDescription) -> Result<Part, TypeProblem> {
         BasicType::InlineText => Part::inline(name, ValueKindName::inline_text(), count),
         BasicType::Measure => {
             let part = Part::inline(name, leaf, count)?;
-            Ok(match &field.dimension {
+            match &field.dimension {
                 Some(dimension) => part.with_dimension(dimension.clone()),
-                None => part,
-            })
+                None => Ok(part),
+            }
         }
+        _ if field.dimension.is_some() => Err(TypeProblem::NotInList),
         _ => Part::inline(name, leaf, count),
     }
 }

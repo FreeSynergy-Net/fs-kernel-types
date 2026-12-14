@@ -4,8 +4,8 @@
 //! callers keep it, new code takes [`FieldChange`]).
 
 use super::{FieldDescription, FieldEdit, RecordIssue, RecordProblem, WholeValue};
-use crate::CheckedName;
 use crate::value_kind::{PartName, ValueKind, ValueKindName};
+use crate::{BasicRules, CheckedName, Piece};
 
 /// Pattern: Value Object - which field of a record. Today a field of the description only (a `FieldEdit` check refuses
 /// deeper paths); deeper steps are added here without changing a signature.
@@ -94,6 +94,37 @@ impl WholeEdit {
     #[must_use]
     pub fn value(&self) -> Option<&WholeValue> {
         self.value.as_ref()
+    }
+
+    /// The dimension rule of the parts, told after [`Self::check`]: every inline `measure` leaf of a part that declares a
+    /// dimension is admitted through the registry on `rules` (`Part::check_typed`). Findings are at `<field>/<part>`.
+    pub(crate) fn admit_dimensions(
+        &self,
+        rules: &BasicRules,
+        kinds: &dyn WholeChecks,
+    ) -> Vec<RecordIssue> {
+        let (Some(value), Some(kind)) = (&self.value, kinds.find(&self.kind)) else {
+            return Vec::new();
+        };
+        let mut found = Vec::new();
+        for part in kind.parts().iter().filter(|p| p.dimension().is_some()) {
+            let Some(given) = value.parts().iter().find(|v| v.name() == part.name()) else {
+                continue;
+            };
+            let at = format!(
+                "{}/{}",
+                self.path.field_name().as_str(),
+                part.name().as_str()
+            );
+            for (i, piece) in given.pieces().iter().enumerate() {
+                if let Piece::Leaf(written) = piece
+                    && let Err(problem) = part.check_typed(rules, written)
+                {
+                    found.push(RecordIssue::new(&at, i, problem));
+                }
+            }
+        }
+        found
     }
 
     /// Check the edit against its field and return it with the value in canonical form. Refused as for a `FieldEdit`

@@ -78,9 +78,14 @@ impl RecordEdit {
                         .collect::<Vec<_>>()
                 }),
                 FieldChange::Whole(whole) => match description.find_field(&name) {
-                    Some(field) => whole
-                        .check(field, kinds)
-                        .map(|w| vec![FieldChange::Whole(w)]),
+                    Some(field) => whole.check(field, kinds).and_then(|w| {
+                        let found = w.admit_dimensions(rules, kinds);
+                        if found.is_empty() {
+                            Ok(vec![FieldChange::Whole(w)])
+                        } else {
+                            Err(found)
+                        }
+                    }),
                     None => Err(vec![RecordIssue::new(
                         &name,
                         0,

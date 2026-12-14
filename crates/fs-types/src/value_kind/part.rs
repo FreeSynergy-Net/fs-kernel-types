@@ -172,10 +172,15 @@ impl Part {
     }
 
     /// The same part, its `measure` values bound to the dimension `dimension` (a field's `dimension`, carried over).
-    #[must_use]
-    pub fn with_dimension(mut self, dimension: DimensionName) -> Self {
+    ///
+    /// # Errors
+    /// `NotInList`: the part is not an inline `measure` (a dimension on any other part would be ignored silently).
+    pub fn with_dimension(mut self, dimension: DimensionName) -> Result<Self, TypeProblem> {
+        if self.held != Held::Inline || self.kind.as_basic() != Some(BasicType::Measure) {
+            return Err(TypeProblem::NotInList);
+        }
         self.dimension = Some(dimension);
-        self
+        Ok(self)
     }
 
     /// The dimension the unit of a `measure` value must belong to; none = a free unit.
