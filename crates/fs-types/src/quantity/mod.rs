@@ -20,6 +20,8 @@ mod problem;
 mod quantity_value;
 mod scale;
 mod scale_name;
+#[cfg(feature = "ucum")]
+mod ucum_table;
 mod unit_factor;
 mod unit_table;
 
@@ -34,5 +36,7 @@ pub use problem::QuantityProblem;
 pub use quantity_value::Quantity;
 pub use scale::Scale;
 pub use scale_name::ScaleName;
+#[cfg(feature = "ucum")]
+pub use ucum_table::UcumTable;
 pub use unit_factor::UnitFactor;
 pub use unit_table::UnitTable;
