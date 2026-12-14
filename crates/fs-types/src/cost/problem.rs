@@ -3,8 +3,8 @@
 //! Pattern: Value object - a plain code with the names that explain it as payload, compared by value, never a sentence
 //! (ADR 0057); the same shape as [`crate::QuantityProblem`], which it wraps where the quantity calculation is the cause.
 
-use super::CostKindName;
-use crate::{Decimal, QuantityProblem, UnitRef};
+use super::{CostKindName, RowField};
+use crate::{Decimal, DimensionName, QuantityProblem, TypeProblem, UnitRef};
 
 /// Why a cost was refused. New codes are appended (`non_exhaustive`).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -50,6 +50,22 @@ pub enum CostProblem {
         /// The value that is not on its scale.
         value: Decimal,
     },
+    /// A column of a row is not what it must be (the column is named; nothing falls back to a default).
+    Field {
+        /// The column.
+        field: RowField,
+        /// What was wrong with the text.
+        problem: TypeProblem,
+    },
+    /// A row names a dimension the registry does not hold.
+    UnknownDimension(DimensionName),
+    /// A row says a rate may derive it from a kind the loaded set does not hold.
+    UnknownDerivation {
+        /// The kind that names it.
+        kind: CostKindName,
+        /// The kind that is not there.
+        from: CostKindName,
+    },
 }
 
 impl CostProblem {
@@ -67,6 +83,9 @@ impl CostProblem {
             Self::DuplicateKind(_) => "cost.duplicate-kind",
             Self::UnknownKind(_) => "cost.unknown-kind",
             Self::OffScale { .. } => "cost.off-scale",
+            Self::Field { .. } => "cost.bad-field",
+            Self::UnknownDimension(_) => "cost.unknown-dimension",
+            Self::UnknownDerivation { .. } => "cost.unknown-derivation",
         }
     }
 }

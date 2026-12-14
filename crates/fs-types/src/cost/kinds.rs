@@ -6,8 +6,8 @@
 
 use std::collections::BTreeMap;
 
-use super::{Cost, CostKind, CostKindName, CostProblem, RoleRef};
-use crate::Measure;
+use super::{Cost, CostKind, CostKindName, CostKindRow, CostProblem, RoleRef};
+use crate::{Dimensions, Measure};
 
 /// Pattern: Registry - cost kinds by name (data). A name it does not know answers `None`, never a crash.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -58,5 +58,33 @@ impl CostKinds {
         self.get(name)
             .ok_or_else(|| CostProblem::UnknownKind(name.clone()))?
             .admit(measure, role)
+    }
+
+    /// The registry the rows describe, parsed against `dimensions` (the shipped rows and a host's catalog rows alike).
+    ///
+    /// # Errors
+    /// The problems of [`CostKindRow::parse`], [`CostProblem::DuplicateKind`], and [`CostProblem::UnknownDerivation`] when a
+    /// kind may derive from a kind that is not among the rows (checked after all rows are in, so the order is free).
+    pub fn from_rows(
+        rows: &[CostKindRow<'_>],
+        dimensions: &Dimensions,
+    ) -> Result<Self, CostProblem> {
+        let mut all = Self::new();
+        for row in rows {
+            all.insert(row.parse(dimensions)?)?;
+        }
+        for kind in all.iter() {
+            if let Some(from) = kind
+                .may_derive_from()
+                .iter()
+                .find(|from| all.get(from).is_none())
+            {
+                return Err(CostProblem::UnknownDerivation {
+                    kind: kind.name().clone(),
+                    from: from.clone(),
+                });
+            }
+        }
+        Ok(all)
     }
 }
