@@ -149,6 +149,8 @@ pub use person_profile_ref::PersonProfileRef;
 pub use place::Place;
 pub use problem::TypeProblem;
 pub use provenance::{Origin, Provenance};
+#[cfg(feature = "ucum")]
+pub use quantity::UcumTable;
 pub use quantity::{
     AffineScale, Difference, Dimension, Dimensions, Exact, LinearScale, LogarithmicScale, Quantity,
     QuantityProblem, Scale, ScaleName, UnitFactor, UnitTable,
