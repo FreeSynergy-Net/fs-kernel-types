@@ -12,7 +12,7 @@
 mod words;
 
 mod convert_in_dimension;
-mod cost;
+mod cost_value;
 mod kind;
 mod kind_name;
 mod kinds;
@@ -24,7 +24,7 @@ mod sum_rule;
 mod sum_rule_name;
 
 pub use convert_in_dimension::ConvertInDimension;
-pub use cost::Cost;
+pub use cost_value::Cost;
 pub use kind::CostKind;
 pub use kind_name::{COST_KIND_NAME_MAX, CostKindName};
 pub use kinds::CostKinds;
