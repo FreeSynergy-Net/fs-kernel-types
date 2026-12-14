@@ -25,6 +25,8 @@
 //!
 //! * Value kinds: [`value_kind`] ([`ValueKind`], [`ValueKindName`], [`ValueKinds`]; feature `conformance`: its checks).
 //!
+//! * Profile reference and provenance (unreleased): [`PersonProfileRef`] (one person profile, never the account) and [`Provenance`] with [`Origin`] (where a fact came from).
+//!
 //! * Kits (ADR 0098): [`kit`] ([`kit::Kit`], [`kit::KitField`], the kits `PERSON_REF`, `WALL_TIME`, `MEASURE`).
 //!
 //! * Text objects: [`variants`] ([`Variants`], one thing with all its variants inside) and its first kind, a text with all
@@ -85,8 +87,10 @@ mod name;
 mod number;
 mod paging;
 mod person;
+mod person_profile_ref;
 mod place;
 mod problem;
+mod provenance;
 mod record_address;
 mod rule;
 mod secret;
@@ -138,8 +142,10 @@ pub use name::Name;
 pub use number::{Flag, Integer, Whole};
 pub use paging::{Capabilities, Page, PageCursor, Problem};
 pub use person::{Attendee, ContactAddress, PERSON_ART_WORDS, PersonArt, PersonRef};
+pub use person_profile_ref::PersonProfileRef;
 pub use place::Place;
 pub use problem::TypeProblem;
+pub use provenance::{Origin, Provenance};
 pub use record_address::{AddressSite, RECORD_SCHEME, RecordAddress};
 pub use rule::{BasicRules, Rule};
 pub use secret::Secret;
