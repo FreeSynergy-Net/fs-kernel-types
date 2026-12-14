@@ -21,6 +21,7 @@ mod role_ref;
 mod row;
 mod same_unit_only;
 mod sensitivity_name;
+mod shipped;
 mod sum_rule;
 mod sum_rule_name;
 
@@ -34,5 +35,6 @@ pub use role_ref::RoleRef;
 pub use row::{CostKindRow, RowField};
 pub use same_unit_only::SameUnitOnly;
 pub use sensitivity_name::SensitivityName;
+pub use shipped::{COST_KIND_ENTRIES, cost_dimensions, shipped_cost_kinds};
 pub use sum_rule::SumRule;
 pub use sum_rule_name::SumRuleName;
