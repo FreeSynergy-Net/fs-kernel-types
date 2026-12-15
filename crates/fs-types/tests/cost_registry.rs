@@ -53,7 +53,7 @@ fn admit_by_name_goes_through_the_named_kind() {
         .admit(&CostKindName::time(), measure("3", "ucum:h"), None)
         .unwrap();
     assert_eq!(cost.kind(), &CostKindName::time());
-    // The rules of the named kind apply: points are on the scale, `4` is not.
+    // The rules of the named kind apply: points are on the steps, `4` is not.
     assert!(
         all.admit(
             &kind_name("cost.points"),
@@ -68,7 +68,7 @@ fn admit_by_name_goes_through_the_named_kind() {
             measure("4", "ucum:{point}"),
             None
         ),
-        Err(CostProblem::OffScale { .. })
+        Err(CostProblem::OffSteps { .. })
     ));
     // A time unit under the points kind is no points.
     assert!(matches!(

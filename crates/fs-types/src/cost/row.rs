@@ -18,8 +18,8 @@ pub enum RowField {
     Dimension,
     /// One of the allowed units.
     Unit,
-    /// One value of the scale of entered values.
-    Scale,
+    /// One value of the steps of entered values.
+    Steps,
     /// The sum rule word.
     SumRule,
     /// The sensitivity class.
@@ -37,8 +37,8 @@ pub struct CostKindRow<'a> {
     pub dimension: &'a str,
     /// The allowed units in text form (`ucum:h`); EMPTY means every unit the dimension holds.
     pub units: &'a [&'a str],
-    /// The scale of entered values; empty means none.
-    pub scale: &'a [&'a str],
+    /// The steps of entered values; empty means none.
+    pub steps: &'a [&'a str],
     /// The sum rule word (`convert-in-dimension`, `same-unit-only`).
     pub sum_rule: &'a str,
     /// The sensitivity class name.
@@ -63,7 +63,7 @@ impl CostKindRow<'_> {
     ///
     /// # Errors
     /// [`CostProblem::Field`] (the column is named), [`CostProblem::UnknownDimension`], and the problems of
-    /// [`CostKind::new`] and [`CostKind::with_scale`]. Whether the kinds in `derive_from` exist is checked when the whole
+    /// [`CostKind::new`] and [`CostKind::with_steps`]. Whether the kinds in `derive_from` exist is checked when the whole
     /// set is loaded ([`CostKinds::from_rows`](super::CostKinds::from_rows)).
     pub fn parse(&self, dimensions: &Dimensions) -> Result<CostKind, CostProblem> {
         let name = field(RowField::Name, CostKindName::parse(self.name))?;
@@ -86,13 +86,13 @@ impl CostKindRow<'_> {
             SensitivityName::parse(self.sensitivity),
         )?;
         let mut kind = CostKind::new(name, dimension, units, sum_rule, sensitivity)?;
-        if !self.scale.is_empty() {
+        if !self.steps.is_empty() {
             let values = self
-                .scale
+                .steps
                 .iter()
-                .map(|text| field(RowField::Scale, Decimal::parse(text)))
+                .map(|text| field(RowField::Steps, Decimal::parse(text)))
                 .collect::<Result<Vec<_>, _>>()?;
-            kind = kind.with_scale(values)?;
+            kind = kind.with_steps(values)?;
         }
         if !self.takes_factors {
             kind = kind.without_factors();

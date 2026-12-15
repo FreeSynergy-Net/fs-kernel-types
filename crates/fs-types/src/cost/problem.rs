@@ -35,19 +35,19 @@ pub enum CostProblem {
     },
     /// A kind that allows no unit.
     NoUnits(CostKindName),
-    /// A kind with a scale of entered values that lists none.
-    EmptyScale(CostKindName),
+    /// A kind with steps of entered values that lists none.
+    EmptySteps(CostKindName),
     /// A role was given to a kind that does not split by role.
     RoleNotAllowed(CostKindName),
     /// The registry already holds a kind of this name.
     DuplicateKind(CostKindName),
     /// The registry holds no kind of this name.
     UnknownKind(CostKindName),
-    /// An entered value is not on the scale of the kind.
-    OffScale {
+    /// An entered value is not one of the steps of the kind.
+    OffSteps {
         /// The kind that was asked.
         kind: CostKindName,
-        /// The value that is not on its scale.
+        /// The value that is not one of its steps.
         value: Decimal,
     },
     /// A column of a row is not what it must be (the column is named; nothing falls back to a default).
@@ -78,11 +78,11 @@ impl CostProblem {
             Self::UnitNotAllowed { .. } => "cost.unit-not-allowed",
             Self::UnitNotInDimension { .. } => "cost.unit-not-in-dimension",
             Self::NoUnits(_) => "cost.no-units",
-            Self::EmptyScale(_) => "cost.empty-scale",
+            Self::EmptySteps(_) => "cost.empty-steps",
             Self::RoleNotAllowed(_) => "cost.role-not-allowed",
             Self::DuplicateKind(_) => "cost.duplicate-kind",
             Self::UnknownKind(_) => "cost.unknown-kind",
-            Self::OffScale { .. } => "cost.off-scale",
+            Self::OffSteps { .. } => "cost.off-steps",
             Self::Field { .. } => "cost.bad-field",
             Self::UnknownDimension(_) => "cost.unknown-dimension",
             Self::UnknownDerivation { .. } => "cost.unknown-derivation",

@@ -6,7 +6,7 @@
 use super::{CostKindName, RoleRef};
 use crate::Quantity;
 
-/// Pattern: Value Object - a quantity proven to suit its cost kind (unit, scale, role).
+/// Pattern: Value Object - a quantity proven to suit its cost kind (unit, steps, role).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Cost {
     kind: CostKindName,

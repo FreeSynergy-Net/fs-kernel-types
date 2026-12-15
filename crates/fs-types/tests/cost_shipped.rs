@@ -67,8 +67,14 @@ fn time_is_exact_time_units_only_and_adds_across_them() {
         .collect();
     assert_eq!(units, ["ucum:s", "ucum:min", "ucum:h", "ucum:d", "ucum:wk"]);
     assert_eq!(time.sum_rule(), SumRuleName::ConvertInDimension);
-    assert!(time.takes_factors());
-    assert!(!time.role_split());
+    assert_ne!(time, &time.clone().without_factors(), "factors are on");
+    assert!(matches!(
+        time.admit(
+            measure("1", "ucum:h"),
+            Some(role("https://example.org/role/dev"))
+        ),
+        Err(CostProblem::RoleNotAllowed(_))
+    ));
     let hour = all
         .admit(&CostKindName::time(), measure("1", "ucum:h"), None)
         .unwrap();
@@ -89,16 +95,23 @@ fn time_is_exact_time_units_only_and_adds_across_them() {
 }
 
 #[test]
-fn points_have_their_own_dimension_unit_scale_and_roles() {
+fn points_have_their_own_dimension_unit_steps_and_roles() {
     let all = shipped();
     let points = all.get(&kind_name("cost.points")).unwrap();
     assert_eq!(points.dimension().name().to_string(), "point-count");
-    assert!(points.role_split());
+    assert!(
+        points
+            .admit(
+                measure("8", "ucum:{point}"),
+                Some(role("https://example.org/role/dev"))
+            )
+            .is_ok()
+    );
     let admit = |v: &str, r| all.admit(&kind_name("cost.points"), measure(v, "ucum:{point}"), r);
     assert!(admit("8", Some(role("https://example.org/role/dev"))).is_ok());
     assert!(matches!(
         admit("4", None),
-        Err(CostProblem::OffScale { .. })
+        Err(CostProblem::OffSteps { .. })
     ));
     // The unit is not the shared `{point}` of the dimension `number`: time refuses it.
     assert!(matches!(
@@ -113,7 +126,7 @@ fn money_adds_only_equal_units_and_may_derive_from_time() {
     let money = all.get(&kind_name("cost.money")).unwrap();
     assert_eq!(money.sum_rule(), SumRuleName::SameUnitOnly);
     assert_eq!(money.may_derive_from(), &[CostKindName::time()]);
-    assert!(money.takes_factors());
+    assert_ne!(money, &money.clone().without_factors(), "factors are on");
     assert_eq!(money.sensitivity().to_string(), "pay");
     let eur = all
         .admit(
@@ -163,7 +176,7 @@ fn a_host_adds_a_kind_with_one_more_row_and_no_code() {
         name: "cost.co2e",
         dimension: "time",
         units: &["ucum:h"],
-        scale: &[],
+        steps: &[],
         sum_rule: "convert-in-dimension",
         sensitivity: "normal",
         takes_factors: false,

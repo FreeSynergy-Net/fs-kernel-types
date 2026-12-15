@@ -61,3 +61,14 @@ What is left to complete this repo. One open line per item; a done item is ticke
 - [ ] LN-5 card: the rules of the sensitivity class `pay` (share per board, sums from at least 3 contributors, k17) are the door's (LN-6); this crate only names the class, no kit row here proves them.
 - [ ] LN-5 card: `cost.money` loads only against a `currency` dimension the host supplies; when UN-3 ships the iso4217 entry, load it in the host and add a test that the shipped set loads against it.
 - [ ] LN-5 card: kit rows C3 and C4 ask `CostKind::admit` itself, so only a change of the code can break them (no data can); keep them as guards, and add a second `CostKind` implementation to the kit run if kinds ever stop being plain data.
+- [ ] LN-5 card K-1 (review `/srv/FreeSynergy/.scratch/c3/rvln5/REVIEW.md`): `kit/cost_kind.rs` `sum_rule_ok` holds the meaning of each sum rule in a `match`; give the expectation to the rule object and correct the doc at `sum_rule_name.rs`.
+- [ ] LN-5 card K-2: kit row C7, a kind whose factors apply must sit on a ratio scale (`scales_by_ratio`); refuse at `from_rows` too.
+- [ ] LN-5 card K-3: red proofs; the hand mutants run on this branch (C3 admit skips the unit check, C4 admit ignores the role, C5 `SameUnitOnly` adds across units) were all killed by the existing tests; C2 alone has no own proof yet.
+- [ ] LN-5 card K-4: `SumRuleName` is a pub enum without `#[non_exhaustive]`; decide when the registry comes.
+- [ ] LN-5 card K-5: `CostKinds::from_rows` admits a kind that derives from itself (kit row C6 flags it); refuse it at load.
+- [ ] LN-5 card K-6: `cost/words.rs` and the `field()` helper repeat the kebab/dotted rules of `contract_name`; move them there (define once).
+- [ ] LN-5 card K-7: `CostKindRow` is a pub struct with pub fields and no `non_exhaustive`; decide before LN-5 (b) consumes it.
+- [ ] LN-5 card K-8: `lib.rs` still says "(unreleased)" for Media and Trade goods and has no line for `cost`; the release commit owns it.
+- [ ] LN-5 card K-9: CHANGELOG LN-5 entry names no model and role for the AI help like the other two entries.
+- [ ] LN-5 card K-10: `Scale::scales_by_ratio() -> bool` is a bare bool in a published trait; next breaking version.
+- [ ] LN-7 card: add `CostKind::factored(&Cost, &Exact) -> Result<Cost, CostProblem>` (Tell, don't ask); it reads the now `pub(crate)` `takes_factors` and drops the `expect(dead_code)`.

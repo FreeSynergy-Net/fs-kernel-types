@@ -128,8 +128,8 @@ fn c1_a_host_factor_that_differs_from_the_kinds_goes_red() {
 }
 
 #[test]
-fn c2_a_scale_that_starts_above_one_does_not_make_a_good_kind_red() {
-    // The sample of a kind with a scale is a value of that scale, not `1`.
+fn c2_steps_that_starts_above_one_does_not_make_a_good_kind_red() {
+    // The sample of a kind with steps is a value of those steps, not `1`.
     let kind = CostKind::new(
         kind_name("cost.size"),
         cost_support::points_dimension(),
@@ -138,7 +138,7 @@ fn c2_a_scale_that_starts_above_one_does_not_make_a_good_kind_red() {
         sensitivity("normal"),
     )
     .unwrap()
-    .with_scale(vec![cost_support::dec("2"), cost_support::dec("3")])
+    .with_steps(vec![cost_support::dec("2"), cost_support::dec("3")])
     .unwrap();
     assert_eq!(run(&one(kind), &dimensions()), vec![]);
 }

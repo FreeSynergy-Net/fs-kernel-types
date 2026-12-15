@@ -18,7 +18,7 @@ use crate::{
 pub enum CostKindRule {
     /// C1: the host holds no dimension of this name, or its units or factors differ from the kind's copy.
     Dimension,
-    /// C2: a unit the kind allows (with a value of its scale, when it has one) is not admitted by the kind or by the host's
+    /// C2: a unit the kind allows (with a value of its steps, when it has one) is not admitted by the kind or by the host's
     /// dimension.
     Admits,
     /// C3: a unit outside the kind is not refused as not allowed.
@@ -72,11 +72,11 @@ pub fn run(kinds: &CostKinds, dimensions: &Dimensions) -> Vec<CostFault> {
     faults
 }
 
-/// A value the kind must accept: the first of its scale, else `1`.
+/// A value the kind must accept: the first of its steps, else `1`.
 fn sample(kind: &CostKind, unit: &UnitRef) -> Measure {
     let value = kind
-        .scale()
-        .and_then(<[_]>::first)
+        .steps()
+        .and_then(|steps| steps.values().first())
         .copied()
         .unwrap_or_else(|| Decimal::parse("1").expect("`1` is a decimal"));
     Measure::new(value, unit.clone())

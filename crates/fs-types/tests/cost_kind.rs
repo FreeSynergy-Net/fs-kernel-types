@@ -1,4 +1,4 @@
-//! Cost kinds (LN-5 a), part 2: the kind with its `admit` (units narrower than the dimension, roles, the scale of entered values).
+//! Cost kinds (LN-5 a), part 2: the kind with its `admit` (units narrower than the dimension, roles, the steps of entered values).
 
 mod cost_support;
 
@@ -73,15 +73,15 @@ fn a_role_is_refused_where_the_kind_does_not_split_by_role() {
 }
 
 #[test]
-fn k19_entered_points_must_sit_on_the_scale() {
+fn k19_entered_points_must_sit_on_the_steps() {
     let kind = points_kind();
     assert!(kind.admit(measure("5", "ucum:{point}"), None).is_ok());
-    // The same number written with another scale of digits is the same value.
+    // The same number written with another spelling of digits is the same value.
     assert!(kind.admit(measure("5.0", "ucum:{point}"), None).is_ok());
     for off in ["4", "7.5", "0", "21"] {
         assert_eq!(
             kind.admit(measure(off, "ucum:{point}"), None),
-            Err(CostProblem::OffScale {
+            Err(CostProblem::OffSteps {
                 kind: kind_name("cost.points"),
                 value: dec(off),
             }),
@@ -91,7 +91,7 @@ fn k19_entered_points_must_sit_on_the_scale() {
 }
 
 #[test]
-fn a_kind_without_a_scale_takes_any_value_and_an_empty_scale_is_refused() {
+fn a_kind_without_steps_takes_any_value_and_empty_steps_are_refused() {
     assert!(time_kind().admit(measure("7.5", "ucum:h"), None).is_ok());
     let none = CostKind::new(
         kind_name("cost.points"),
@@ -101,10 +101,10 @@ fn a_kind_without_a_scale_takes_any_value_and_an_empty_scale_is_refused() {
         sensitivity("normal"),
     )
     .unwrap()
-    .with_scale(vec![]);
+    .with_steps(vec![]);
     assert_eq!(
         none.err(),
-        Some(CostProblem::EmptyScale(kind_name("cost.points")))
+        Some(CostProblem::EmptySteps(kind_name("cost.points")))
     );
 }
 
@@ -114,9 +114,26 @@ fn a_kind_reads_back_what_it_was_given() {
     assert_eq!(kind.name(), &kind_name("cost.points"));
     assert_eq!(kind.sum_rule(), SumRuleName::SameUnitOnly);
     assert_eq!(kind.sensitivity(), &sensitivity("normal"));
-    assert!(kind.takes_factors(), "factors are on by default (S4)");
-    assert!(kind.role_split());
-    assert!(!time_kind().role_split());
+    assert_ne!(
+        kind,
+        kind.clone().without_factors(),
+        "factors are on by default (S4)"
+    );
+    let unit = || measure("1", "ucum:{point}");
+    assert!(
+        kind.admit(
+            unit(),
+            Some(cost_support::role("https://example.org/role/dev"))
+        )
+        .is_ok()
+    );
+    assert!(matches!(
+        time_kind().admit(
+            measure("1", "ucum:h"),
+            Some(cost_support::role("https://example.org/role/dev"))
+        ),
+        Err(CostProblem::RoleNotAllowed(_))
+    ));
     let money = CostKind::new(
         kind_name("cost.money"),
         money_dimension(),
@@ -127,7 +144,18 @@ fn a_kind_reads_back_what_it_was_given() {
     .unwrap()
     .without_factors()
     .deriving_from(vec![CostKindName::time()]);
-    assert!(!money.takes_factors());
+    assert_eq!(money, money.clone().without_factors(), "factors are off");
     assert_eq!(money.may_derive_from(), &[CostKindName::time()]);
     assert_eq!(money.dimension().name().as_str(), "currency");
+}
+
+#[test]
+fn entry_steps_admit_by_number_and_are_never_empty() {
+    use fs_kernel_types::EntrySteps;
+    assert!(EntrySteps::new(vec![]).is_none());
+    let steps = EntrySteps::new(vec![dec("1"), dec("2.0")]).unwrap();
+    assert_eq!(steps.values().len(), 2);
+    assert!(steps.admits(&dec("2")));
+    assert!(steps.admits(&dec("1.00")));
+    assert!(!steps.admits(&dec("3")));
 }

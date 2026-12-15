@@ -23,7 +23,7 @@ fn co2e() -> CostKindRow<'static> {
         name: "cost.co2e",
         dimension: "time",
         units: &["ucum:h"],
-        scale: &[],
+        steps: &[],
         sum_rule: "same-unit-only",
         sensitivity: "normal",
         takes_factors: false,
@@ -40,24 +40,30 @@ fn a_row_becomes_a_kind_with_every_field_read() {
     assert_eq!(kind.units(), &[cost_support::unit("ucum:h")]);
     assert_eq!(kind.sum_rule(), SumRuleName::SameUnitOnly);
     assert_eq!(kind.sensitivity().as_str(), "normal");
-    assert!(!kind.takes_factors());
-    assert!(kind.role_split());
+    assert_eq!(kind, kind.clone().without_factors(), "factors are off");
+    assert!(
+        kind.admit(
+            measure("1", "ucum:h"),
+            Some(cost_support::role("https://example.org/role/dev"))
+        )
+        .is_ok()
+    );
     assert_eq!(kind.may_derive_from(), &[CostKindName::time()]);
-    assert!(kind.scale().is_none());
+    assert!(kind.steps().is_none());
 }
 
 #[test]
-fn a_scale_column_becomes_the_entered_scale_and_is_enforced() {
+fn a_steps_column_becomes_the_entered_steps_and_is_enforced() {
     let row = CostKindRow {
-        scale: &["1", "2", "3"],
+        steps: &["1", "2", "3"],
         ..co2e()
     };
     let kind = row.parse(&dimensions()).unwrap();
-    assert_eq!(kind.scale().map(<[_]>::len), Some(3));
+    assert_eq!(kind.steps().map(|steps| steps.values().len()), Some(3));
     assert!(kind.admit(measure("3", "ucum:h"), None).is_ok());
     assert!(matches!(
         kind.admit(measure("4", "ucum:h"), None),
-        Err(CostProblem::OffScale { .. })
+        Err(CostProblem::OffSteps { .. })
     ));
 }
 
@@ -91,7 +97,7 @@ fn every_wrong_field_fails_loud_naming_the_field() {
         bad(|r| r.units = &["ucum:h", "iso4217:eur"]),
         RowField::Unit
     );
-    assert_eq!(bad(|r| r.scale = &["one"]), RowField::Scale);
+    assert_eq!(bad(|r| r.steps = &["one"]), RowField::Steps);
     assert_eq!(bad(|r| r.sensitivity = "Pay!"), RowField::Sensitivity);
     assert_eq!(bad(|r| r.derive_from = &["cost..x"]), RowField::DeriveFrom);
 }

@@ -11,8 +11,8 @@ use crate::{
     UnitFactor, UnitRef, UnitTable,
 };
 
-/// Fibonacci points: the entered scale of `cost.points`.
-const POINT_SCALE: &[&str] = &["1", "2", "3", "5", "8", "13", "21"];
+/// Fibonacci points: the entered steps of `cost.points`.
+const POINT_STEPS: &[&str] = &["1", "2", "3", "5", "8", "13", "21"];
 
 /// The shipped rows. Time units are the EXACT ones (`mo` and `a` are not a fixed number of seconds).
 pub const COST_KIND_ENTRIES: [CostKindRow<'static>; 3] = [
@@ -20,7 +20,7 @@ pub const COST_KIND_ENTRIES: [CostKindRow<'static>; 3] = [
         name: "cost.time",
         dimension: "time",
         units: &["ucum:s", "ucum:min", "ucum:h", "ucum:d", "ucum:wk"],
-        scale: &[],
+        steps: &[],
         sum_rule: "convert-in-dimension",
         sensitivity: "normal",
         takes_factors: true,
@@ -31,7 +31,7 @@ pub const COST_KIND_ENTRIES: [CostKindRow<'static>; 3] = [
         name: "cost.points",
         dimension: "point-count",
         units: &["ucum:{point}"],
-        scale: POINT_SCALE,
+        steps: POINT_STEPS,
         sum_rule: "same-unit-only",
         sensitivity: "normal",
         takes_factors: true,
@@ -42,7 +42,7 @@ pub const COST_KIND_ENTRIES: [CostKindRow<'static>; 3] = [
         name: "cost.money",
         dimension: "currency",
         units: &[],
-        scale: &[],
+        steps: &[],
         sum_rule: "same-unit-only",
         sensitivity: "pay",
         takes_factors: true,

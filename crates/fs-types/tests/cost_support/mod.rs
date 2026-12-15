@@ -103,7 +103,7 @@ pub fn time_kind() -> CostKind {
     .unwrap()
 }
 
-/// Points on a Fibonacci scale, with roles.
+/// Points on Fibonacci steps, with roles.
 pub fn points_kind() -> CostKind {
     CostKind::new(
         kind_name("cost.points"),
@@ -113,7 +113,7 @@ pub fn points_kind() -> CostKind {
         sensitivity("normal"),
     )
     .unwrap()
-    .with_scale(["1", "2", "3", "5", "8", "13"].map(dec).to_vec())
+    .with_steps(["1", "2", "3", "5", "8", "13"].map(dec).to_vec())
     .unwrap()
     .with_role_split()
 }
