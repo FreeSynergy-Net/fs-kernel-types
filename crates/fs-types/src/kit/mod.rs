@@ -38,6 +38,8 @@ pub mod inheritance;
 #[cfg(feature = "conformance")]
 mod inheritance_creative_work;
 #[cfg(feature = "conformance")]
+mod inheritance_lineage;
+#[cfg(feature = "conformance")]
 mod inheritance_narrowing;
 #[cfg(feature = "conformance")]
 mod inheritance_object;

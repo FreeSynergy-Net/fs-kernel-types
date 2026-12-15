@@ -5,6 +5,7 @@
 
 use super::{DescriptionProblem, TypeDescription};
 use crate::KindName;
+use crate::types_capnp::Lineage;
 
 /// A kind as written: its own fields and commands plus the names of its parents.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -27,6 +28,7 @@ impl KindSheet {
             .kind_name()
             .map_err(|_| DescriptionProblem::BadName(own.name.clone()))?;
         own.extends.clear();
+        own.lineage = Lineage::Many;
         Ok(Self {
             kind,
             own,
@@ -38,6 +40,14 @@ impl KindSheet {
     #[must_use]
     pub fn extends(mut self, parent: KindName) -> Self {
         self.extends.push(parent);
+        self
+    }
+
+    /// Say whether kinds below this one take one parent only (`Lineage::Single`). Data on the kind; the resolver
+    /// enforces it, no name is tested anywhere.
+    #[must_use]
+    pub fn lineage(mut self, lineage: Lineage) -> Self {
+        self.own.lineage = lineage;
         self
     }
 

@@ -8,6 +8,7 @@ use std::collections::BTreeMap;
 
 use super::validate::Mode;
 use super::{DescriptionProblem as P, KindSheet, PublishedKinds, TypeDescription, TypeRegistry};
+use crate::types_capnp::Lineage;
 use crate::{CheckedName, KindName};
 
 /// The state of one resolution: the sheets, the descriptions made so far and the kinds being resolved now.
@@ -50,6 +51,33 @@ impl<'a> Batch<'a> {
         registry.get(name.as_str()).or_else(|| published.kind(name))
     }
 
+    /// The lineage rule, enforced HERE once: a kind with two or more parents is refused when it, or a parent (which
+    /// carries the marker of its own ancestors), allows one parent only. The marker is data; no name is tested.
+    fn one_lineage(
+        kind: &KindName,
+        sheet: &KindSheet,
+        parents: &[(KindName, &TypeDescription)],
+    ) -> Result<(), P> {
+        if parents.len() < 2 {
+            return Ok(());
+        }
+        let under = if sheet.own().lineage() == Lineage::Single {
+            Some(kind)
+        } else {
+            parents
+                .iter()
+                .find(|(_, p)| p.lineage() == Lineage::Single)
+                .map(|(name, _)| name)
+        };
+        match under {
+            Some(under) => Err(P::SecondParent {
+                kind: kind.clone(),
+                under: under.clone(),
+            }),
+            None => Ok(()),
+        }
+    }
+
     fn resolve(
         &mut self,
         kind: &KindName,
@@ -90,6 +118,7 @@ impl<'a> Batch<'a> {
                 .or_else(|| Self::outside(parent, registry, published));
             parents.push((parent.clone(), found.expect("checked above")));
         }
+        Self::one_lineage(kind, sheet, &parents)?;
         let resolved = sheet.inherit(&parents)?;
         self.done.insert(kind.clone(), resolved);
         Ok(())
@@ -104,7 +133,7 @@ impl TypeRegistry {
     /// call this; a reader of a catalog never resolves.
     ///
     /// # Errors
-    /// [`P::UnknownParent`], [`P::Cycle`], [`P::ParentsDisagree`], [`P::CommandsDisagree`], [`P::NotNarrowing`],
+    /// [`P::UnknownParent`], [`P::SecondParent`], [`P::Cycle`], [`P::ParentsDisagree`], [`P::CommandsDisagree`], [`P::NotNarrowing`],
     /// [`P::CommandRedefined`], a parent named twice ([`P::Duplicate`]), [`P::TypeExists`], or the defect of a resolved
     /// description.
     ///

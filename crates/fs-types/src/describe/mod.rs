@@ -16,6 +16,7 @@ mod kind_sheet;
 mod narrows;
 mod object_kind;
 mod problem;
+mod profile_kind;
 mod published_kinds;
 mod rebind;
 mod record_commands;

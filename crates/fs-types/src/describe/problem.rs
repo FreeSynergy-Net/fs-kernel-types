@@ -52,6 +52,13 @@ pub enum DescriptionProblem {
         /// The parent that is not there.
         parent: KindName,
     },
+    /// A kind takes a second parent below a kind that allows one parent only (data: its lineage marker).
+    SecondParent {
+        /// The kind with two or more parents.
+        kind: KindName,
+        /// The kind that allows one parent only (the parent that carries the marker, or the kind itself).
+        under: KindName,
+    },
     /// Kinds that extend each other in a circle; the path, the first kind is also the last.
     Cycle(Vec<KindName>),
     /// Two parents bring one field that is not identical, and the kind does not restate it.
@@ -117,6 +124,7 @@ impl DescriptionProblem {
             Self::UnknownCommandKind(_) => "unknown-command-kind",
             Self::TypeExists(_) => "type-exists",
             Self::UnknownParent { .. } => "unknown-parent",
+            Self::SecondParent { .. } => "second-parent",
             Self::Cycle(_) => "cycle",
             Self::ParentsDisagree { .. } => "parents-disagree",
             Self::CommandsDisagree { .. } => "commands-disagree",
@@ -147,6 +155,9 @@ impl std::fmt::Display for DescriptionProblem {
             | Self::TypeExists(n) => write!(f, "{}: {n}", self.code()),
             Self::UnknownParent { kind, parent } => {
                 write!(f, "{}: {kind} extends {parent}", self.code())
+            }
+            Self::SecondParent { kind, under } => {
+                write!(f, "{}: {kind} under {under}", self.code())
             }
             Self::Cycle(path) => {
                 write!(f, "{}: ", self.code())?;

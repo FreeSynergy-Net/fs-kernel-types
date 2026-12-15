@@ -129,6 +129,17 @@ impl KindName {
     }
 }
 
+impl KindName {
+    /// The one spelling of the base kind of every profile sort (`extends = ["Profile"]`).
+    ///
+    /// # Panics
+    /// Never: the word is a valid kind name.
+    #[must_use]
+    pub fn profile() -> Self {
+        Self::parse("Profile").expect("`Profile` is a valid kind name")
+    }
+}
+
 impl std::fmt::Display for KindName {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(&self.name)

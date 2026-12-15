@@ -189,7 +189,7 @@ pub use time_of_day::Time;
 pub use time_spec::{TimeSpan, TimeSpec};
 pub use time_zone::TimeZoneName;
 pub use translated::{Line, Prose, Translated};
-pub use types_capnp::BasicType;
+pub use types_capnp::{BasicType, Lineage};
 pub use ucum_code::{UCUM_CODE_MAX, UcumCode};
 pub use unit::{CurrencyCode, EceCode, UnitRef};
 pub use value::BasicValue;

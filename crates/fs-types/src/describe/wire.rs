@@ -6,7 +6,7 @@
 use super::{AllowedMarks, Targets};
 use crate::contract_name::MarkName;
 use crate::types_capnp::{
-    BasicType, CommandKind, command_description, field_description, type_description,
+    BasicType, CommandKind, Lineage, command_description, field_description, type_description,
 };
 use crate::{CheckedName, DimensionName, KindName, ValueKindName};
 use capnp::struct_list;
@@ -110,6 +110,9 @@ impl TypeDescription {
                 parents.set(i, parent.as_str());
             }
         }
+        if self.lineage == Lineage::Single {
+            b.set_lineage(Lineage::Single);
+        }
         let mut cmds = b.init_commands(len(self.commands.len()));
         for (i, c) in (0..).zip(&self.commands) {
             let mut cb = cmds.reborrow().get(i);
@@ -147,6 +150,7 @@ impl TypeDescription {
             fields: read_fields(r.get_fields()?)?,
             commands,
             extends,
+            lineage: r.get_lineage().unwrap_or(Lineage::Many),
         })
     }
 }
