@@ -14,7 +14,8 @@ pub struct Resolved<V> {
 }
 
 impl<V> Resolved<V> {
-    /// These values and nothing else (the store builds the resolved values of a root template this way).
+    /// These values and nothing else. Not for stores: a store builds the root with `FieldStates::resolve(None, rule)`, so the
+    /// rule's `admits_own` runs on the root too; this constructor only wraps values already resolved.
     #[must_use]
     pub fn new(values: BTreeMap<PartName, V>) -> Self {
         Self { values }
