@@ -10,7 +10,7 @@ repository = "https://github.com/FreeSynergy-Net/fs-kernel-types"
 publish = ["freesynergy"]
 
 [dependencies]
-fs-kernel-types = { path = "../../../crates/fs-types", version = "0.1.13", registry = "freesynergy" }
+fs-kernel-types = { path = "../../../crates/fs-types", version = "0.1.14", registry = "freesynergy" }
 
 [features]
 conformance = ["fs-kernel-types/conformance"]
