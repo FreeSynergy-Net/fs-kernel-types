@@ -34,6 +34,8 @@ pub mod cost_kind;
 #[cfg(feature = "conformance")]
 pub mod currency;
 #[cfg(feature = "conformance")]
+pub mod field_states;
+#[cfg(feature = "conformance")]
 pub mod inheritance;
 #[cfg(feature = "conformance")]
 mod inheritance_creative_work;
