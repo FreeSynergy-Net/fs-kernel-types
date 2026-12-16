@@ -14,7 +14,7 @@
 
 use crate::types_capnp::BasicType;
 
-use crate::{BasicValue, TypeProblem};
+use crate::{BasicValue, Decimal, TypeProblem};
 
 /// Seconds per week, day, hour, minute.
 const WEEK: u64 = 604_800;
@@ -57,6 +57,45 @@ fn take(s: &mut &str, unit: char) -> Result<Option<(u64, String)>, TypeProblem> 
 }
 
 impl Duration {
+    /// The weeks as written; `None` if the text names none. Units are never converted into each other.
+    #[must_use]
+    pub fn weeks(&self) -> Option<u64> {
+        self.weeks
+    }
+
+    /// The days as written.
+    #[must_use]
+    pub fn days(&self) -> Option<u64> {
+        self.days
+    }
+
+    /// The hours as written.
+    #[must_use]
+    pub fn hours(&self) -> Option<u64> {
+        self.hours
+    }
+
+    /// The minutes as written.
+    #[must_use]
+    pub fn minutes(&self) -> Option<u64> {
+        self.minutes
+    }
+
+    /// The whole seconds as written, without the fraction.
+    #[must_use]
+    pub fn seconds(&self) -> Option<u64> {
+        self.seconds
+    }
+
+    /// The fraction of the seconds as an exact number below one (`0.5` of `PT2.5S`, its scale the digits after the
+    /// point); `None` if there is none.
+    #[must_use]
+    pub fn fraction(&self) -> Option<Decimal> {
+        // At most 9 digits and no trailing zero (`take`), so both conversions always hold.
+        let digits = self.fraction.parse().ok()?;
+        Decimal::new(digits, u8::try_from(self.fraction.len()).ok()?).ok()
+    }
+
     /// Whole seconds (the fraction is cut off); `None` if the number does not fit `u64`.
     #[must_use]
     pub fn whole_seconds(&self) -> Option<u64> {
@@ -166,5 +205,29 @@ impl BasicValue for Duration {
             }
         }
         out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn read(text: &str) -> Duration {
+        Duration::parse(text).unwrap()
+    }
+
+    #[test]
+    fn the_parts_are_read_as_written() {
+        let d = read("P1W2DT3H90M4.050S");
+        assert_eq!(
+            (d.weeks(), d.days(), d.hours(), d.minutes(), d.seconds()),
+            (Some(1), Some(2), Some(3), Some(90), Some(4))
+        );
+        let fraction = d.fraction().unwrap();
+        assert_eq!((fraction.mantissa(), fraction.scale()), (5, 2));
+        let short = read("PT45S");
+        assert_eq!((short.weeks(), short.minutes()), (None, None));
+        assert_eq!(short.fraction(), None);
+        assert_eq!(read("PT1.000000001S").fraction().unwrap().scale(), 9);
     }
 }

@@ -48,6 +48,8 @@ num-bigint = { version = "0.4", default-features = false, features = ["std"] }
 num-traits = { version = "0.2", default-features = false, features = ["std"] }
 # The one reader of media types (RFC 6838; MIT, picoHz): `MediaTypeName` checks the syntax with it, no own parser.
 mediatype = "0.23"
+# Reads the TOML data this crate ships (`data/shows.toml`).
+toml = { version = "1", default-features = false, features = ["parse", "serde", "std"] }
 # libphonenumber in Rust (Apache-2.0, rust-version 1.76): the country rules behind `PhoneNumber` (local numbers, grouping).
 phonenumber = "0.3.10"
 # The check digit of a GTIN (GS1; MIT or Apache-2.0, no dependencies): `Gtin` checks with it and adds the 14-digit form and the scope.

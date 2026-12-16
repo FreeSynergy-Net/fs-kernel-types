@@ -4,7 +4,9 @@
 #![cfg(feature = "conformance")]
 
 use fs_kernel_types::kit::shows::{ShowRule, run};
-use fs_kernel_types::shows::{DisplayText, MachineForm, Presentation, ShowHow, SortKey};
+use fs_kernel_types::shows::{
+    DisplayText, MachineForm, Presentation, ShowHow, SortKey, shipped_languages,
+};
 use fs_kernel_types::{
     BasicValue, Date, DateTime, Duration, Formats, Language, LocalDateTime, NeutralFormats,
     PluralCategory, ShowLength, Shows, Time,
@@ -149,17 +151,19 @@ fn neutral_defaults_are_neutral() {
 #[test]
 fn shipped_languages_are_data_and_parse() {
     let data = include_str!("../data/shows.toml");
-    let tags: Vec<&str> = data
+    let shipped = shipped_languages();
+    assert!(shipped.len() >= 2);
+    // No block of the data is lost or changed on the way: each tag is there, written canonically, once.
+    let written: Vec<&str> = data
         .lines()
         .filter_map(|l| l.strip_prefix("tag = \""))
         .map(|l| l.trim_end_matches('"'))
         .collect();
-    assert!(tags.len() >= 2);
-    let mut seen = std::collections::BTreeSet::new();
-    for tag in tags {
-        assert!(seen.insert(tag), "language {tag} listed twice");
-        assert_eq!(Language::parse(tag).unwrap().canonical(), tag);
-    }
+    assert_eq!(written.len(), data.matches("\n[[language]]").count());
+    let read: Vec<String> = shipped.iter().map(BasicValue::canonical).collect();
+    assert_eq!(read, written);
+    let unique: std::collections::BTreeSet<_> = read.iter().collect();
+    assert_eq!(unique.len(), read.len(), "a language is listed twice");
 }
 
 // ---- Mutants: each implementor below breaks ONE rule and must be caught by exactly that row. ----
