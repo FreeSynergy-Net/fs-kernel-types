@@ -9,6 +9,10 @@ use crate::types_capnp::BasicType;
 use crate::value::bad_char;
 use crate::{BasicValue, Secret, TypeProblem};
 
+/// What the generic path (check, canonical text, stored value) holds instead of a secret: a fixed word, the same for every input,
+/// never a part of the typed text, not even its length. The clear text leaves only through [`SecretText::expose`].
+pub const SECRET_MARKER: &str = "<secret>";
+
 /// Longest secret, in characters (a long passphrase or a token; the limit is ours and provisional).
 pub const SECRET_MAX: usize = 1024;
 
@@ -16,7 +20,8 @@ pub const SECRET_MAX: usize = 1024;
 pub struct SecretText(Secret<String>);
 
 impl SecretText {
-    /// The text, for the one place that must really use it (hand it to the vault, derive a key). Never log it.
+    /// The clear text: the ONE way out of this value, for the vault's door (hand it to the vault, derive a key). Never log it, never
+    /// store it as a field value; everything else (the rule, `canonical`, `Debug`) gives only [`SECRET_MARKER`] or a placeholder.
     #[must_use]
     pub fn expose(&self) -> &str {
         self.0.expose_secret()
@@ -45,8 +50,9 @@ impl BasicValue for SecretText {
         Ok(Self(Secret::new(typed.to_owned())))
     }
 
-    /// The typed text itself: the one way out of the value, for the store that keeps it (a rule answers with it).
+    /// [`SECRET_MARKER`], never the typed text: the generic path (check, record, form, view state, log, database) must not carry a
+    /// secret like text. The clear text leaves only through [`SecretText::expose`].
     fn canonical(&self) -> String {
-        self.expose().to_owned()
+        SECRET_MARKER.to_owned()
     }
 }

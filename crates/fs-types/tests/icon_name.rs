@@ -1,9 +1,11 @@
 //! `IconName`: the row set every freedesktop-style icon name must keep.
 
-use IconNameProblem::{BadCharacter, BadStart, Empty, TooLong};
+use IconNameProblem::{BadCharacter, BadDot, BadStart, Empty, TooLong};
 use fs_kernel_types::{ICON_NAME_MAX, IconName, IconNameProblem};
 
-const GOOD: [&str; 7] = [
+const GOOD: [&str; 9] = [
+    "net.freesynergy.starter",
+    "a.b",
     "document-save",
     "edit-copy-symbolic",
     "x-office-calendar",
@@ -13,7 +15,7 @@ const GOOD: [&str; 7] = [
     "folder-3d",
 ];
 
-const BAD: [(&str, IconNameProblem); 14] = [
+const BAD: [(&str, IconNameProblem); 17] = [
     ("", Empty),
     ("Document-save", BadStart),
     ("-symbolic", BadStart),
@@ -23,9 +25,12 @@ const BAD: [(&str, IconNameProblem); 14] = [
     ("document save", BadCharacter),
     ("document-Save", BadCharacter),
     ("a/b", BadCharacter),
+    ("A", BadStart),
+    ("aé", BadCharacter),
     ("a\\b", BadCharacter),
-    ("a..b", BadCharacter),
-    ("a.b", BadCharacter),
+    ("a..b", BadDot),
+    (".a", BadStart),
+    ("a.", BadDot),
     ("müll", BadCharacter),
     ("a\n", BadCharacter),
 ];

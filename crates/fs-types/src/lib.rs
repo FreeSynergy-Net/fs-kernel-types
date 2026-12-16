@@ -192,7 +192,7 @@ pub use record_address::{AddressSite, RECORD_SCHEME, RecordAddress};
 pub use rule::{BasicRules, Rule};
 pub use secret::Secret;
 pub use secret_id::SecretId;
-pub use secret_text::{SECRET_MAX, SecretText};
+pub use secret_text::{SECRET_MARKER, SECRET_MAX, SecretText};
 pub use specification_ref::{SpecificationProblem, SpecificationRef};
 pub use text::{MultilineText, Text};
 pub use text_object::TextObject;
