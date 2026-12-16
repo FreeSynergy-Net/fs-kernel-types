@@ -73,6 +73,27 @@ impl Duration {
     }
 }
 
+impl Duration {
+    /// The whole span in nanoseconds (units are summed, never overflowing: u64 weeks in nanoseconds fit `u128`).
+    pub(crate) fn total_nanoseconds(&self) -> u128 {
+        let seconds: u128 = [
+            (self.weeks, WEEK),
+            (self.days, DAY),
+            (self.hours, HOUR),
+            (self.minutes, MINUTE),
+            (self.seconds, 1),
+        ]
+        .iter()
+        .map(|(n, unit)| u128::from(n.unwrap_or(0)) * u128::from(*unit))
+        .sum();
+        let mut digits = self.fraction.clone();
+        while digits.len() < 9 {
+            digits.push('0');
+        }
+        seconds * 1_000_000_000 + digits.parse::<u128>().unwrap_or(0)
+    }
+}
+
 impl BasicValue for Duration {
     const KIND: BasicType = BasicType::Duration;
 

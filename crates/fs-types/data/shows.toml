@@ -1,0 +1,46 @@
+# The languages whose date, time, duration and number rules ship with the standard `Formats` kind (cut
+# component-and-value-kinds, A5). DATA, not code: fs-types reads none of it; the ICU adapter (`fs-lib-icu`) compiles
+# the CLDR data of exactly these languages. A new language is one more block here and one more entry in the adapter's
+# data build, no code change. PROPOSED set, the first release decides (open question in SHOWS.md).
+
+[[language]]
+tag = "en"
+
+[[language]]
+tag = "de"
+
+[[language]]
+tag = "fr"
+
+[[language]]
+tag = "es"
+
+[[language]]
+tag = "it"
+
+[[language]]
+tag = "pt"
+
+[[language]]
+tag = "nl"
+
+[[language]]
+tag = "pl"
+
+[[language]]
+tag = "tr"
+
+[[language]]
+tag = "ru"
+
+[[language]]
+tag = "ar"
+
+[[language]]
+tag = "hi"
+
+[[language]]
+tag = "ja"
+
+[[language]]
+tag = "zh-Hans"

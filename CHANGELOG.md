@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## Unreleased
+
+- Added (additive only; working version, only lightly tested, may change; written with AI help, Claude Sonnet 5.5, worker): the "Shows" slice (cut component-and-value-kinds, A2 and A5). Module `shows`: the trait `Shows` (`fn show(&self, how: &ShowHow) -> shows::Shown`, with defaults `show_short` and `show_long`; Pattern: Strategy), the reader `ShowHow` (`Language`, `ShowLength` `Short`/`Long`, the `Formats` port; `ShowHow::neutral(language)`, `with_length`), the typed answer `shows::Shown` (display `DisplayText`, canonical `MachineForm`, `SortKey`, accessible `Reading`; reached by its module path because the crate-root `Shown` is the answer of a `Variants`), the port `Formats` (Strategy; nine methods, each with a default that answers the canonical text: `date`, `time`, `date_time`, `local_date_time`, `duration`, `month_name`, `weekday_name`, `decimal_separator`, `plural_category`) and its Null Object `NeutralFormats` (ISO for every reader, so nothing breaks without an ICU adapter), `DecimalSeparator`, `PluralCategory` (the CLDR classes). `Shows` is implemented for `Date`, `Time`, `DateTime`, `LocalDateTime` and `Duration` (the sort key orders like the value: instant for `DateTime`, total nanoseconds for `Duration`, fixed-width fraction for `Time`); not yet for e-mail and phone (later slice). The shipped languages are data (`data/shows.toml`) and the call shapes for the ICU adapter are in `SHOWS.md`. Behind the feature `conformance` the check `kit::shows::run` (rows: text not empty, machine form is the canonical text, stored form independent of the reader, sort keys order like the values, display with `NeutralFormats` is the canonical text and language-free, a recording `Formats` receives language and length); each row is proven red by a mutant implementor in `tests/shows_kit.rs`.
+
 ## 0.1.15
 
 - Working version, only lightly tested, may change. Additive only (written with AI help, Claude Sonnet 5.5, worker).

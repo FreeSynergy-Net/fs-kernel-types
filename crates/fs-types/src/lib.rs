@@ -115,6 +115,7 @@ mod rule;
 mod secret;
 mod secret_id;
 mod secret_text;
+pub mod shows;
 mod specification_ref;
 mod text;
 mod text_object;
@@ -193,6 +194,10 @@ pub use rule::{BasicRules, Rule};
 pub use secret::Secret;
 pub use secret_id::SecretId;
 pub use secret_text::{SECRET_MARKER, SECRET_MAX, SecretText};
+pub use shows::{
+    DecimalSeparator, DisplayText, Formats, MachineForm, NeutralFormats, PluralCategory, Reading,
+    ShowHow, ShowLength, Shows, SortKey,
+};
 pub use specification_ref::{SpecificationProblem, SpecificationRef};
 pub use text::{MultilineText, Text};
 pub use text_object::TextObject;

@@ -7,7 +7,7 @@ license.workspace = true
 rust-version.workspace = true
 repository.workspace = true
 publish = ["freesynergy"]
-include = ["src/**", "schema/**", "tests/**", "examples/**", "DESIGN.md", "LICENSE-MIT", "LICENSE-APACHE"]
+include = ["src/**", "schema/**", "tests/**", "examples/**", "DESIGN.md", "SHOWS.md", "data/**", "LICENSE-MIT", "LICENSE-APACHE"]
 
 [features]
 # The stored and wire form of `ObjectId` and `ActivityKind` (that of `uuid::Uuid`, and the word).
