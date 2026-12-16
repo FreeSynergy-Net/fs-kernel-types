@@ -2,11 +2,11 @@
 //!
 //! Pattern: Strategy – the time of day's kind of [`Shows`].
 
-use super::{MachineForm, Reading, ShowHow, ShowLength, Shown, Shows, SortKey};
+use super::{MachineForm, Presentation, Reading, ShowHow, ShowLength, Shows, SortKey};
 use crate::{BasicValue, Time};
 
 impl Shows for Time {
-    fn show(&self, how: &ShowHow) -> Shown {
+    fn show(&self, how: &ShowHow) -> Presentation {
         let formats = how.formats();
         let text = formats.time(self, how.length(), how.language());
         let reading = formats.time(self, ShowLength::Long, how.language());
@@ -18,7 +18,7 @@ impl Shows for Time {
             self.second(),
             self.nanosecond()
         );
-        Shown::new(text, MachineForm::new(self.canonical()), SortKey::new(sort))
+        Presentation::new(text, MachineForm::new(self.canonical()), SortKey::new(sort))
             .with_reading(Reading::new(reading.as_str()))
     }
 }

@@ -6,8 +6,8 @@
 //! [`NeutralFormats`] answers the canonical (ISO) text, so nothing breaks. The shared check of an implementor is
 //! `fs_kernel_types::kit::shows` (feature `conformance`).
 //!
-//! The answer is [`Shown`] (reached as `fs_kernel_types::shows::Shown`; the name `Shown` at the crate root is the
-//! answer of a `Variants`). Which languages ship and the first call shapes of the adapter are DATA, see
+//! The answer is [`Presentation`] (reached as `fs_kernel_types::shows::Presentation`;
+//! the root `Shown` stays the answer of a `Variants`). Which languages ship and the first call shapes of the adapter are DATA, see
 //! `data/shows.toml` and `SHOWS.md` of this crate.
 
 mod for_date;
@@ -20,8 +20,8 @@ mod length;
 mod neutral;
 mod parts;
 mod plural;
+mod presentation;
 mod show_how;
-mod shown;
 mod shows_trait;
 
 pub use formats::Formats;
@@ -29,6 +29,6 @@ pub use length::ShowLength;
 pub use neutral::NeutralFormats;
 pub use parts::{DecimalSeparator, DisplayText, MachineForm, Reading, SortKey};
 pub use plural::PluralCategory;
+pub use presentation::Presentation;
 pub use show_how::ShowHow;
-pub use shown::Shown;
 pub use shows_trait::Shows;

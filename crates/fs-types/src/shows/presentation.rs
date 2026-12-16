@@ -1,4 +1,4 @@
-//! [`Shown`]: the typed answer of [`super::Shows`].
+//! [`Presentation`]: the typed answer of [`super::Shows`].
 //!
 //! Pattern: Value Object – four parts, each its own meaningful object, so a caller can never mistake the display for
 //! the stored form.
@@ -6,16 +6,16 @@
 use super::{DisplayText, MachineForm, Reading, SortKey};
 
 /// What a value looks like to one reader. Name note: the answer of a [`crate::Variants`] is `crate::Shown`; this one
-/// is `fs_kernel_types::shows::Shown`.
+/// is `Presentation`.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Shown {
+pub struct Presentation {
     text: DisplayText,
     machine: MachineForm,
     sort: SortKey,
     reading: Reading,
 }
 
-impl Shown {
+impl Presentation {
     /// The parts of one answer; the accessible reading is the display text until [`Self::with_reading`] says better.
     #[must_use]
     pub fn new(text: DisplayText, machine: MachineForm, sort: SortKey) -> Self {

@@ -1,7 +1,7 @@
 # Shows: how a value is shown to a reader
 
 For the owner of the ICU adapter (`fs-lib-icu`). Pattern: Strategy. The trait is `fs_kernel_types::Shows`
-(`fn show(&self, how: &ShowHow) -> shows::Shown`); the locale rules sit behind the port `fs_kernel_types::Formats`.
+(`fn show(&self, how: &ShowHow) -> shows::Presentation`); the locale rules sit behind the port `fs_kernel_types::Formats`.
 
 ## What the adapter implements
 
@@ -26,15 +26,23 @@ never depend on the reader (kit rows). A language without data answers the neutr
 
 ## Shipped languages
 
-`data/shows.toml` lists them (one `[[language]]` block with a BCP 47 `tag`). It is data: fs-types reads none of it,
-a test only proves each tag parses as `Language`. Proposed set: en, de, fr, es, it, pt, nl, pl, tr, ru, ar, hi, ja,
-zh-Hans.
+The shipped languages are the languages of our text objects (one source). `data/shows.toml` lists them (one `[[language]]`
+block with a BCP 47 `tag`). It is data: fs-types reads none of it. No text-object language set exists as data in this
+repo yet (the release languages are a settings-profile value, `Required`, owned by the text objects), so the list below
+is a copy kept until that set exists; a test proves each tag parses as `Language`, is written canonically and appears
+once. Card: gate the file against the text-object language set (same languages, no more, no less) as soon as it is
+data. Current set: en, de, fr, es, it, pt, nl, pl, tr, ru, ar, hi, ja, zh-Hans.
+
+## Design line
+
+`Formats` stays locale data (dates, times, durations, separators, plural classes). Structural kinds (`Name`, `Address`)
+implement `Shows` WITHOUT a new `Formats` method: they compose their text from their parts and the parts' own `Shows`.
 
 ## First call shapes (host side)
 
 ```text
 let how = ShowHow::new(Language::parse("de")?, ShowLength::Long, Arc::new(IcuFormats::new(overrides)));
-let shown = date.show(&how);          // text 16. Dezember 2026, machine 2026-12-16, sort key 2026-12-16
+let presentation = date.show(&how);          // text 16. Dezember 2026, machine 2026-12-16, sort key 2026-12-16
 let cell  = date.show_short(&how);    // 16.12.26
 ```
 

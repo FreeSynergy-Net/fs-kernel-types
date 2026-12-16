@@ -88,3 +88,5 @@ What is left to complete this repo. One open line per item; a done item is ticke
 - [ ] Review 0.1.14 card 4: `crates/fs-types/src/kit/field_states.rs:511` no row exercises `TemplateRule::admits_template` (F rows cover own, sensitivity, start); add a generic row (a refused kind answers `TemplateRefused`).
 - [ ] Review 0.1.14 card 5: `crates/fs-types/src/kit/field_states.rs:533` row F7 `NotDeterministic` compares two identical calls on the same object and is weak; compare across a clone/restore round trip instead.
 - [ ] Review 0.1.14 card 7: `crates/fs-types/src/field_states/rule.rs:12,22` `StartState` and `Sensitivity` are not `#[non_exhaustive]`; fine as closed sets, say so in the doc so a third state is a decided break.
+- [ ] Shows: kit row V4 "every registered value kind implements `Shows`" after the later slices (`Decimal`, `Measure`, `Name`, `Address`, `Place`, `Language`, `Color`, `Flag`, `EmailAddress`, `PhoneNumber`).
+- [ ] Shows: `crates/fs-types/data/shows.toml` is a copy of the language set of our text objects; gate it against that set (same languages, no more, no less) once the set exists as data.

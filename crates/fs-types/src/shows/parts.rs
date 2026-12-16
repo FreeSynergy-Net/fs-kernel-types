@@ -1,4 +1,4 @@
-//! The four parts of a [`super::Shown`] and the one separator, each a meaningful object (never a bare string).
+//! The four parts of a [`super::Presentation`] and the one separator, each a meaningful object (never a bare string).
 //!
 //! Pattern: Value Object – wrapped once at the edge of the display; the wrapper says what the text is for.
 

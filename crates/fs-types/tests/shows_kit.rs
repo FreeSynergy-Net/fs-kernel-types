@@ -4,7 +4,7 @@
 #![cfg(feature = "conformance")]
 
 use fs_kernel_types::kit::shows::{ShowRule, run};
-use fs_kernel_types::shows::{DisplayText, MachineForm, ShowHow, Shown, SortKey};
+use fs_kernel_types::shows::{DisplayText, MachineForm, Presentation, ShowHow, SortKey};
 use fs_kernel_types::{
     BasicValue, Date, DateTime, Duration, Formats, Language, LocalDateTime, NeutralFormats,
     PluralCategory, ShowLength, Shows, Time,
@@ -155,7 +155,9 @@ fn shipped_languages_are_data_and_parse() {
         .map(|l| l.trim_end_matches('"'))
         .collect();
     assert!(tags.len() >= 2);
+    let mut seen = std::collections::BTreeSet::new();
     for tag in tags {
+        assert!(seen.insert(tag), "language {tag} listed twice");
         assert_eq!(Language::parse(tag).unwrap().canonical(), tag);
     }
 }
@@ -189,7 +191,7 @@ enum Break {
 struct Mutant(Date, Break);
 
 impl Shows for Mutant {
-    fn show(&self, how: &ShowHow) -> Shown {
+    fn show(&self, how: &ShowHow) -> Presentation {
         let canonical = self.0.canonical();
         let real = self.0.show(how);
         let (text, machine, sort) = (
@@ -198,24 +200,23 @@ impl Shows for Mutant {
             real.sort_key().clone(),
         );
         match self.1 {
-            Break::SortIgnoresValue => Shown::new(text, machine, SortKey::new("same")),
+            Break::SortIgnoresValue => Presentation::new(text, machine, SortKey::new("same")),
             Break::MachineIsDisplay => {
-                Shown::new(text.clone(), MachineForm::new(text.as_str()), sort)
+                Presentation::new(text.clone(), MachineForm::new(text.as_str()), sort)
             }
-            Break::SortHasLanguage => Shown::new(
+            Break::SortHasLanguage => Presentation::new(
                 text,
                 machine,
                 SortKey::new(format!("{}{}", sort, how.language().canonical())),
             ),
-            Break::HardCodedGerman => Shown::new(
+            Break::HardCodedGerman => Presentation::new(
                 DisplayText::new(format!("{}.{}.", self.0.day(), self.0.month())),
                 machine,
                 sort,
             ),
-            Break::IgnoresFormats => Shown::new(DisplayText::new(canonical), machine, sort),
-            Break::EmptyReading => {
-                Shown::new(text, machine, sort).with_reading(fs_kernel_types::Reading::new(""))
-            }
+            Break::IgnoresFormats => Presentation::new(DisplayText::new(canonical), machine, sort),
+            Break::EmptyReading => Presentation::new(text, machine, sort)
+                .with_reading(fs_kernel_types::Reading::new("")),
         }
     }
 }
