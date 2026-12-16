@@ -11,7 +11,7 @@ readme = "README.md"
 
 [dependencies]
 async-trait = "0.1"
-fs-kernel-types = { path = "../fs-types", version = "0.1.16", registry = "freesynergy" }
+fs-kernel-types = { path = "../fs-types", version = "0.1.17", registry = "freesynergy" }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["rt", "macros"] }

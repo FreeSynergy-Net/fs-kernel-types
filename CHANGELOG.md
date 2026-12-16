@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+## 0.1.17
+
 - Added (additive only; working version, only lightly tested, may change; written with AI help, Claude Sonnet 5.5, worker): read accessors on `Duration` (`weeks`, `days`, `hours`, `minutes`, `seconds` as `Option<u64>`, `fraction` as `Option<Decimal>`).
 - Added: `shows::shipped_languages()`, the languages of `data/shows.toml` as `Language` values, read once. New dependency: `toml` 1 (MIT or Apache-2.0).
 - Added (additive only; working version, only lightly tested, may change; written with AI help, Claude Sonnet 5.5, worker): `Shows` for `EmailAddress` (shown as it is) and `PhoneNumber` (shown grouped by its country's rules, the plain number when those rules do not know it or would write other digits; machine form E.164); `PhoneNumber::parse_in(typed, &Language)` reads a local number with the region of the caller's locale (`ContactValue::parse` is unchanged); `kit::shows::run_verbatim` and `ShowRule::TextDependsOnReader` for kinds every reader sees the same. New dependency: `phonenumber` 0.3 (Apache-2.0).
