@@ -39,6 +39,7 @@ const STANDARDS: &[(BasicType, &str)] = &[
     (BasicType::Measure, "Valueflows Measure"),
     (BasicType::MediaType, "RFC 6838 media type"),
     (BasicType::Gtin, "GS1 GTIN"),
+    (BasicType::Secret, "one line as typed, never shown"),
 ];
 
 static LEAVES: LazyLock<Vec<BasicKind>> = LazyLock::new(|| {

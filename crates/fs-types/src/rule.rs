@@ -13,7 +13,7 @@ use crate::values::{EmailAddress, PhoneNumber};
 use crate::{
     Address, BasicValue, Choice, Color, Date, DateTime, Dimensions, Duration, Flag, Gtin, Image,
     Integer, Key, Keywords, Language, Link, LocalDateTime, Measure, MediaTypeName, MultilineText,
-    Name, ObjectId, Place, Reference, Text, Time, TimeZoneName, TypeProblem, Whole,
+    Name, ObjectId, Place, Reference, SecretText, Text, Time, TimeZoneName, TypeProblem, Whole,
 };
 
 /// The rules of one basic type, object safe.
@@ -128,6 +128,7 @@ impl BasicRules {
             boxed::<Measure>(),
             boxed::<MediaTypeName>(),
             boxed::<Gtin>(),
+            boxed::<SecretText>(),
             Box::new(WholeOnlyRule(BasicType::InlineText)),
         ];
         Self {

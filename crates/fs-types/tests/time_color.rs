@@ -169,7 +169,8 @@ fn the_registry_and_the_wire_numbers_know_both() {
     assert_eq!(BasicType::try_from(27).unwrap(), BasicType::Measure);
     assert_eq!(BasicType::try_from(28).unwrap(), BasicType::MediaType);
     assert_eq!(BasicType::try_from(29).unwrap(), BasicType::Gtin);
-    assert!(BasicType::try_from(30).is_err());
+    assert_eq!(BasicType::try_from(30).unwrap(), BasicType::Secret);
+    assert!(BasicType::try_from(31).is_err());
     assert_eq!(TypeProblem::BadTimeOfDay.code(), "time-of-day.bad");
     assert_eq!(TypeProblem::BadColor.code(), "color.bad");
 }

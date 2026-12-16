@@ -41,6 +41,8 @@
 //!   the basic type `gtin`, the base kit `kit::RESOURCE_SPECIFICATION` (kind `ResourceSpecification`, extends `Object`), [`SpecificationRef`]
 //!   (a reference proven to name a specification kind) and [`Quantity::scaled`] (exact scaling on a ratio scale only).
 //!
+//! * Secrets and icons (unreleased, 0.1.15): the basic word `secret` ([`SecretText`], never shown) and [`IconName`] (one checked freedesktop-style icon name, [`IconNameProblem`]).
+//!
 //! * Record address and whole edits: [`RecordAddress`] (`freesynergy://…?id=…`), [`WholeEdit`] / [`FieldChange`] / [`RecordEdit`] beside
 //!   [`FieldEdit`], the basic word `inlineText` with the field data [`AllowedMarks`] and [`Targets`].
 //!
@@ -84,6 +86,7 @@ mod geo;
 mod gltf_model;
 mod gtin;
 mod gtin_scope;
+mod icon_name;
 mod ids;
 mod image;
 mod iri;
@@ -111,6 +114,7 @@ mod record_address;
 mod rule;
 mod secret;
 mod secret_id;
+mod secret_text;
 mod specification_ref;
 mod text;
 mod text_object;
@@ -156,6 +160,7 @@ pub use geo::GeoPoint;
 pub use gltf_model::Model;
 pub use gtin::{GTIN_LENGTHS, Gtin};
 pub use gtin_scope::{GtinScope, RESTRICTED_GTIN8_FIRST, RESTRICTED_PREFIXES};
+pub use icon_name::{ICON_NAME_MAX, IconName, IconNameProblem};
 pub use ids::{FileRef, MediaType, ObjectId, Revision};
 pub use image::Image;
 pub use iri::{Link, Reference};
@@ -187,6 +192,7 @@ pub use record_address::{AddressSite, RECORD_SCHEME, RecordAddress};
 pub use rule::{BasicRules, Rule};
 pub use secret::Secret;
 pub use secret_id::SecretId;
+pub use secret_text::{SECRET_MAX, SecretText};
 pub use specification_ref::{SpecificationProblem, SpecificationRef};
 pub use text::{MultilineText, Text};
 pub use text_object::TextObject;

@@ -57,6 +57,7 @@ enum BasicType {
   measure       @27;   # a number and its unit (`Measure`): typed as `<number> <unit>`, e.g. `12.50 iso4217:EUR`, `500 ucum:g`; money is a measure
   mediaType     @28;   # RFC 6838 media type `type/subtype[+suffix]` without parameters (AS2 `mediaType`): canonical lower case; the SYNTAX is checked, not whether a module can show it
   gtin          @29;   # GS1 GTIN-8, -12, -13 or -14 with its check digit; kept as one number (the 14-digit form), written in the shortest form
+  secret        @30;   # a value only its owner reads: a passphrase, token or key as typed (one line, no change). NEVER shown, logged, put in a name, error or export; the form masks it, the vault keeps it
   # Append new kinds here (onlineService, recurrence, quantity, money, sound, video,
   # formatted text ... are in map.md and still to come).
 }
