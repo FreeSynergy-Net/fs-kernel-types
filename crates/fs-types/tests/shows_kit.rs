@@ -24,7 +24,7 @@ fn parse<V: BasicValue>(texts: &[&str]) -> Vec<V> {
 }
 
 fn green<V: Shows + BasicValue>(values: &[V]) {
-    assert_eq!(run(values, |v| v.canonical(), &languages()), Vec::new());
+    assert_eq!(run(values, BasicValue::canonical, &languages()), Vec::new());
 }
 
 #[test]
@@ -280,11 +280,11 @@ fn a_wrong_canonical_is_caught() {
 fn values_not_ascending_are_caught() {
     let mut values = dates();
     values.reverse();
-    assert!(rules(&values, |v| v.canonical()).contains(&ShowRule::SortKeyOrder));
+    assert!(rules(&values, BasicValue::canonical).contains(&ShowRule::SortKeyOrder));
 }
 
 #[test]
 fn one_language_says_nothing_and_is_a_fault() {
-    let found = run(&dates(), |v| v.canonical(), &[lang("en")]);
+    let found = run(&dates(), BasicValue::canonical, &[lang("en")]);
     assert_eq!(found[0].rule, ShowRule::TooFewLanguages);
 }
