@@ -13,6 +13,14 @@ use crate::{BasicValue, TypeProblem};
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Language(String);
 
+impl Language {
+    /// The region subtag (`CH` of `de-CH`), if the tag names one.
+    pub(crate) fn region(&self) -> Option<String> {
+        let tag = LanguageTag::parse(self.0.as_str()).ok()?;
+        tag.region().map(str::to_owned)
+    }
+}
+
 impl BasicValue for Language {
     const KIND: BasicType = BasicType::Language;
 

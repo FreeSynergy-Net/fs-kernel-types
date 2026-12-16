@@ -13,7 +13,9 @@
 mod for_date;
 mod for_date_time;
 mod for_duration;
+mod for_email;
 mod for_local_date_time;
+mod for_phone;
 mod for_time;
 mod formats;
 mod length;

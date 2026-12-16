@@ -38,6 +38,13 @@ data. Current set: en, de, fr, es, it, pt, nl, pl, tr, ru, ar, hi, ja, zh-Hans.
 `Formats` stays locale data (dates, times, durations, separators, plural classes). Structural kinds (`Name`, `Address`)
 implement `Shows` WITHOUT a new `Formats` method: they compose their text from their parts and the parts' own `Shows`.
 
+## Kinds without locale data
+
+`EmailAddress` (shown as it is; machine form the addr-spec) and `PhoneNumber` (grouped by the country rules of
+`phonenumber`, the same for every reader; machine form E.164) take nothing from the reader and add no `Formats`
+method. Their check is `kit::shows::run_verbatim`. A local phone number needs a default region from the caller
+(profile or locale): `PhoneNumber::parse_in(typed, &locale)`.
+
 ## First call shapes (host side)
 
 ```text

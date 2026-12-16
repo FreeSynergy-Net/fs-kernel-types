@@ -27,6 +27,9 @@ pub enum ShowRule {
     IgnoresFormats,
     /// Fewer than two languages were given, so the language rows say nothing.
     TooFewLanguages,
+    /// [`run_verbatim`] only: the display text or the reading differs with the language, the length or the
+    /// [`Formats`] of the reader.
+    TextDependsOnReader,
 }
 
 /// Pattern: Value Object – one broken rule.
@@ -39,6 +42,25 @@ pub struct ShowFault {
     pub sample: usize,
 }
 
+/// Runs the rules of a kind that every reader sees the same (no locale data: e-mail address, phone number):
+/// [`run`] without the three rows about [`Formats`], and instead the display must not depend on the reader. The
+/// display itself is the implementor's own test. Empty answer = green.
+#[must_use]
+pub fn run_verbatim<V: Shows>(
+    ascending: &[V],
+    canonical: impl Fn(&V) -> String,
+    languages: &[Language],
+) -> Vec<ShowFault> {
+    check(ascending, canonical, languages, Reader::Ignored)
+}
+
+/// Whether a kind's display goes through the [`Formats`] of the reader.
+#[derive(Clone, Copy)]
+enum Reader {
+    Used,
+    Ignored,
+}
+
 /// Runs the rules over `ascending`: values in strictly ascending order, `canonical` their canonical text (the
 /// stored form), `languages` at least two. Empty answer = green.
 #[must_use]
@@ -46,6 +68,15 @@ pub fn run<V: Shows>(
     ascending: &[V],
     canonical: impl Fn(&V) -> String,
     languages: &[Language],
+) -> Vec<ShowFault> {
+    check(ascending, canonical, languages, Reader::Used)
+}
+
+fn check<V: Shows>(
+    ascending: &[V],
+    canonical: impl Fn(&V) -> String,
+    languages: &[Language],
+    reader: Reader,
 ) -> Vec<ShowFault> {
     let mut faults = Vec::new();
     let mut fail = |rule, sample| faults.push(ShowFault { rule, sample });
@@ -69,16 +100,27 @@ pub fn run<V: Shows>(
                 if shown.machine().as_str() != want {
                     fail(ShowRule::MachineNotCanonical, at);
                 }
-                if shown.text().as_str() != want {
-                    fail(ShowRule::NeutralNotCanonical, at);
-                }
                 if shown.machine() != reference.machine()
                     || shown.sort_key() != reference.sort_key()
                 {
                     fail(ShowRule::ReaderInStoredForm, at);
                 }
-                if shown.text() != reference.text() {
-                    fail(ShowRule::LanguageWithoutFormats, at);
+                match reader {
+                    Reader::Used => {
+                        if shown.text().as_str() != want {
+                            fail(ShowRule::NeutralNotCanonical, at);
+                        }
+                        if shown.text() != reference.text() {
+                            fail(ShowRule::LanguageWithoutFormats, at);
+                        }
+                    }
+                    Reader::Ignored => {
+                        if shown.text() != reference.text()
+                            || shown.reading() != reference.reading()
+                        {
+                            fail(ShowRule::TextDependsOnReader, at);
+                        }
+                    }
                 }
             }
         }
@@ -89,8 +131,20 @@ pub fn run<V: Shows>(
             seen(&languages[1], ShowLength::Short),
         );
         let long = seen(&languages[0], ShowLength::Long);
-        if a.text() == reference.text() || a.text() == b.text() || a.text() == long.text() {
-            fail(ShowRule::IgnoresFormats, at);
+        match reader {
+            Reader::Used => {
+                if a.text() == reference.text() || a.text() == b.text() || a.text() == long.text() {
+                    fail(ShowRule::IgnoresFormats, at);
+                }
+            }
+            Reader::Ignored => {
+                if [&a, &b, &long]
+                    .iter()
+                    .any(|s| s.text() != reference.text() || s.reading() != reference.reading())
+                {
+                    fail(ShowRule::TextDependsOnReader, at);
+                }
+            }
         }
         if a.machine() != reference.machine() || a.sort_key() != reference.sort_key() {
             fail(ShowRule::ReaderInStoredForm, at);
