@@ -1,5 +1,5 @@
 # The languages whose date, time, duration and number rules ship with the standard `Formats` kind (cut
-# component-and-value-kinds, A5). DATA, not code: fs-types reads none of it; the ICU adapter (`fs-lib-icu`) compiles
+# component-and-value-kinds, A5). DATA, not code: fs-types reads only the tags (`shows::shipped_languages()`); the ICU adapter (`fs-lib-icu`) compiles
 # the CLDR data of exactly these languages. SOURCE: the language set of our text objects (one source). That set is not
 # data in this repo yet, so this list is a copy (card in CHECKLIST.md); a test proves tags are valid, canonical, unique.
 

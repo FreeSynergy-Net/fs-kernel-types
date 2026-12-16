@@ -27,7 +27,7 @@ never depend on the reader (kit rows). A language without data answers the neutr
 ## Shipped languages
 
 The shipped languages are the languages of our text objects (one source). `data/shows.toml` lists them (one `[[language]]`
-block with a BCP 47 `tag`). It is data: fs-types reads none of it. No text-object language set exists as data in this
+block with a BCP 47 `tag`). It is data: fs-types reads only the tags, for `shows::shipped_languages()`. No text-object language set exists as data in this
 repo yet (the release languages are a settings-profile value, `Required`, owned by the text objects), so the list below
 is a copy kept until that set exists; a test proves each tag parses as `Language`, is written canonically and appears
 once. In code: `shows::shipped_languages()`. Card: gate the file against the text-object language set (same languages, no more, no less) as soon as it is
