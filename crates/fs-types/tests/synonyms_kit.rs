@@ -168,7 +168,7 @@ fn case_only_duplicates_are_refused() {
     let vs_name = [(f, "Alpha", "beta"), (f, "gm", "alpha")];
     assert!(Synonyms::from_entries(&k(), vs_name).is_err());
     assert!(matches!(
-        Synonyms::from_entries(&k(), [(f, "Element", "element")]).unwrap_err(),
+        Synonyms::from_entries(&k(), [(f, "elemEnt", "element")]).unwrap_err(),
         SynonymProblem::SameName { .. }
     ));
 }
