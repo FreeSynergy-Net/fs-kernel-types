@@ -50,4 +50,6 @@ pub mod quantity;
 #[cfg(feature = "conformance")]
 pub mod shows;
 #[cfg(feature = "conformance")]
+pub mod synonyms;
+#[cfg(feature = "conformance")]
 pub mod variants;
