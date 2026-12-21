@@ -1,0 +1,15 @@
+# Platform check of the crates that must also build for wasm32 (unknown, wasip2) and the other targets: information only (table in the job summary).
+# Runs on a push to a branch and by hand. Pin: a fs-tool-release commit that contains _platform-check.yml (never @main). No secrets.
+name: platform
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  platform:
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/_platform-check.yml@24d0f425f729f6fd34c8179910ec3d0320bdcf3d
+    with:
+      packages: "fs-time-zone"
