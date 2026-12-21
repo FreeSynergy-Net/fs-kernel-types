@@ -43,6 +43,17 @@ fn two_spellings_are_equal_and_hash_equal() {
 }
 
 #[test]
+fn a_different_uuid_is_not_equal_whatever_the_spelling() {
+    let a = Reference::parse("URN:UUID:AB0E8400-E29B-41D4-A716-446655440000").unwrap();
+    let other = Reference::parse("urn:uuid:ab0e8400-e29b-41d4-a716-446655440001").unwrap();
+    assert_ne!(a, other);
+    assert_ne!(
+        a,
+        Reference::parse("URN:UUID:AB0E8400-E29B-41D4-A716-446655440001").unwrap()
+    );
+}
+
+#[test]
 fn normal_form_is_unchanged_by_parsing_again() {
     for t in [
         "urn:uuid:ab0e8400-e29b-41d4-a716-446655440000",
