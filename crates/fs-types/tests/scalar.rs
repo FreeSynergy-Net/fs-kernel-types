@@ -110,12 +110,12 @@ fn link_is_absolute_and_normalised() {
 }
 
 #[test]
-fn reference_is_kept_as_written() {
+fn reference_is_normalised() {
     let id = "https://ex.org/people/0190a1b2";
     assert_eq!(canon::<Reference>(&format!(" {id} ")), id);
     assert_eq!(
         canon::<Reference>("HTTPS://EX.org/Path"),
-        "HTTPS://EX.org/Path"
+        "https://ex.org/Path"
     );
     assert_eq!(bad::<Reference>("people/1"), TypeProblem::NotAbsolute);
     assert_eq!(

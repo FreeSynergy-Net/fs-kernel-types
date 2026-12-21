@@ -6,14 +6,14 @@ use fs_kernel_types::{
 };
 
 #[test]
-fn reference_is_an_absolute_iri_kept_as_written() {
+fn reference_is_an_absolute_iri_in_normal_form() {
     let r = Reference::parse("  urn:uuid:0192f5a0-7b1c-7cde-8f00-123456789abc ").unwrap();
     assert_eq!(
         r.canonical(),
         "urn:uuid:0192f5a0-7b1c-7cde-8f00-123456789abc"
     );
     let r = Reference::parse("https://Example.org/a/../b").unwrap();
-    assert_eq!(r.canonical(), "https://Example.org/a/../b");
+    assert_eq!(r.canonical(), "https://example.org/a/../b");
     assert_eq!(Reference::parse(" ").err(), Some(TypeProblem::Empty));
     assert_eq!(
         Reference::parse("no scheme").err(),

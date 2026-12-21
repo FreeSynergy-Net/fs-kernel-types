@@ -172,8 +172,8 @@ fn decoded_id(written: &str) -> Result<Reference, TypeProblem> {
         .decode_utf8()
         .map_err(|_| TypeProblem::BadUri)?;
     let id = Reference::parse(&text)?;
-    // `Reference` trims: an id with blanks around it would be another id
-    if id.canonical() != text {
+    // `Reference` trims: an id with blanks around it would be another id (its case is normalised, so not compared)
+    if text.trim() != text {
         return Err(TypeProblem::BadUri);
     }
     Ok(id)

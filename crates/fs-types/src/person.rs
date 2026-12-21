@@ -3,7 +3,7 @@
 //! Pattern: Value object. A person is always a reference to the person, never a free name; an address (mail, phone)
 //! is how to reach someone and is not an identity.
 
-use crate::{BasicValue, ObjectId, Reference, TypeProblem};
+use crate::{ObjectId, Reference, TypeProblem};
 
 /// The kind of what a person reference points at, AS2 names. A cache: when it differs from the target, the target
 /// counts.
@@ -92,7 +92,7 @@ impl ContactAddress {
     /// # Errors
     /// The problem of [`Reference`] for a text that is no absolute IRI; `UnsafeScheme` for a scheme a link may not have.
     pub fn parse(typed: &str) -> Result<Self, TypeProblem> {
-        let text = Reference::parse(typed)?.canonical();
+        let text = crate::iri::reference_text(typed)?.to_owned();
         crate::iri::checked_for_link(&text)?;
         Ok(Self(text))
     }
