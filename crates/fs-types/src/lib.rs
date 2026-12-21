@@ -117,6 +117,7 @@ mod secret_id;
 mod secret_text;
 pub mod shows;
 mod specification_ref;
+pub mod synonyms;
 mod text;
 mod text_object;
 mod time_of_day;
@@ -199,6 +200,7 @@ pub use shows::{
     ShowHow, ShowLength, Shows, SortKey,
 };
 pub use specification_ref::{SpecificationProblem, SpecificationRef};
+pub use synonyms::{SynonymProblem, SynonymScope, SynonymWord, Synonymous, Synonyms};
 pub use text::{MultilineText, Text};
 pub use text_object::TextObject;
 pub use time_of_day::Time;

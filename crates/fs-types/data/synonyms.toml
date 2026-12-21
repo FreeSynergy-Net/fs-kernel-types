@@ -1,0 +1,8 @@
+# Short forms that mean exactly the same as a full name: the ONE shared catalog every reader asks (forms files,
+# commands, the reference language `[name: ...]`). One table per kind of name; `short = "full-name"`.
+# The full word is what is stored and shown; a short form is only read, never written.
+# Tables: field (key word of a forms file, `PartName`), command (`CommandWord`), kind (`KindName`).
+# A short form may point to ONE name per table; the same short form may mean different things in different tables.
+
+[field]
+elem = "element"
