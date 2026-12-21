@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+## 0.2.0
+
 - Added (additive; AI-written, Claude Sonnet 5.5, c2): the ONE `MediaType` of the family (cut media-content, order step 2): `MediaType::new` (RFC 6838 names, folded to lower case, parameters left out), `of_scheme`, `as_str`, `kind`, `subtype`, `Display`, `Ord`. The public text field stays (older code builds it by hand); `fs-kernel-formats` re-exports this type in its next release (its own struct is deprecated by that).
 - Changed (behaviour; next release is 0.2.0, a minor bump; working version, only lightly tested, may change; written with AI help, Claude Sonnet 5.5, worker): `Reference::parse` now normalises (RFC 3986 6.2.2.1 case and 6.2.2.2 percent codes): scheme and host in lower case, the `urn:` namespace id in lower case, the UUID of `urn:uuid:` in lower case, percent codes with upper-case hex, codes of unreserved ASCII decoded. Path, query, fragment and user info keep their case; dot segments stay. So `URN:UUID:AB…` and `urn:uuid:ab…` are one value (equal, same hash) and `Reference::canonical` prints the normal form. Reason: a stored reference field compared with an anchor by `Reference` equality answered `no` for the same reference, so a rule "refuse on yes" failed open. Watch: `UnitRef::Own` and `RecordAddress` now hold the normalised id; `RecordAddress` text with upper-case scheme/host is accepted and read as the normal form; `ContactAddress` still keeps its spelling.
 
