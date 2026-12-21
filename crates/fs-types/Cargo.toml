@@ -38,6 +38,8 @@ jiff-tzdb = "0.1"
 # The one reader of UUID text (`ObjectId` as a basic type); no second parser. Same crate as fs-object-model.
 uuid = { version = "1", default-features = false }
 unicode-normalization = "0.1"
+# Full Unicode case folding (MIT, unicode-rs, only depends on unicode-normalization): our NAMES match without regard to case in `Synonyms`; values never.
+caseless = "0.2"
 # Edit distance for the "did you mean" of an unknown object name (MIT).
 strsim = "0.11"
 # The one reader and writer of the registry words (`NameKind`, `AddressKind`, `RelativeTo`): `EnumString` with a default variant keeps an unknown word as `Other`.
