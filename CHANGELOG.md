@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+- Added (additive only; working version, only lightly tested, may change; written with AI help, Claude Sonnet 5.5, worker): the new crate `fs-time-zone` (card P-1): `Zone` (UTC or IANA; `IanaZone` holds the one `TimeZoneName`; `to_utc`, `to_local`, `offset_at`, `UtcOffset`), the trait `ZoneSource` (kinds `System` preferred, `Bundled` fallback; `zone_names()` for a picker; `preferred()`), `ZoneProblem`, and the conformance kit `kit::zone_source::run`. The system source answers `NotOnThisPlatform` on wasm (cfg by target family). `TimeZoneName` is unchanged. New dependency: `jiff` 0.2 (Unlicense OR MIT).
+
 ## 0.1.17
 
 - Added (additive only; working version, only lightly tested, may change; written with AI help, Claude Sonnet 5.5, worker): read accessors on `Duration` (`weeks`, `days`, `hours`, `minutes`, `seconds` as `Option<u64>`, `fraction` as `Option<Decimal>`).
