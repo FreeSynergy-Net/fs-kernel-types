@@ -99,9 +99,60 @@ impl BasicValue for ObjectId {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Revision(pub u64);
 
-/// A media type (IANA), as written.
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+/// A media type (IANA), the ONE of the family. Make it with [`MediaType::new`] (checked, folded to lower case, parameters left
+/// out); the public text field is the older door and takes anything as written (deprecated by use: new code goes through `new`).
+#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct MediaType(pub String);
+
+impl MediaType {
+    /// Reads `type/subtype`; upper case is folded, anything after a `;` (parameters) is left out. `None` when one of the two names
+    /// is empty, too long or has a character RFC 6838 section 4.2 does not allow (a letter or digit first, then letters, digits and
+    /// `! # $ & - ^ _ . +`; at most 127 characters each).
+    #[must_use]
+    pub fn new(text: &str) -> Option<Self> {
+        let bare = text.split(';').next()?.trim().to_ascii_lowercase();
+        let (kind, subtype) = bare.split_once('/')?;
+        (restricted(kind) && restricted(subtype)).then_some(Self(bare))
+    }
+
+    /// The type an address scheme is looked up under (`webcal` gives `x-scheme-handler/webcal`), as the freedesktop specifications
+    /// name it: a scheme is looked up like a media type, there is no second key.
+    #[must_use]
+    pub fn of_scheme(scheme: &str) -> Option<Self> {
+        Self::new(&format!("x-scheme-handler/{scheme}"))
+    }
+
+    /// The whole name.
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// The part before the `/` (`text`).
+    #[must_use]
+    pub fn kind(&self) -> &str {
+        self.0.split_once('/').map_or("", |(kind, _)| kind)
+    }
+
+    /// The part after the `/` (`markdown`).
+    #[must_use]
+    pub fn subtype(&self) -> &str {
+        self.0.split_once('/').map_or("", |(_, subtype)| subtype)
+    }
+}
+
+impl std::fmt::Display for MediaType {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+fn restricted(name: &str) -> bool {
+    let mut chars = name.chars();
+    chars.next().is_some_and(|c| c.is_ascii_alphanumeric())
+        && name.len() <= 127
+        && chars.all(|c| c.is_ascii_alphanumeric() || "!#$&-^_.+".contains(c))
+}
 
 /// A file in `fs-files` with its checksum (ADR 0086, addendum).
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]

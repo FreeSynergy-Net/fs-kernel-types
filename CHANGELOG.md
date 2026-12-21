@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+- Added (additive; AI-written, Claude Sonnet 5.5, c2): the ONE `MediaType` of the family (cut media-content, order step 2): `MediaType::new` (RFC 6838 names, folded to lower case, parameters left out), `of_scheme`, `as_str`, `kind`, `subtype`, `Display`, `Ord`. The public text field stays (older code builds it by hand); `fs-kernel-formats` re-exports this type in its next release (its own struct is deprecated by that).
+
 ## 0.1.21
 
 - Added (additive only; working version, only lightly tested, may change; written with AI help, Claude Sonnet 5.5, worker): the shipped dimension registry as data. `data/dimensions.toml` (`number`, `mass`, `length`, `volume`, `time`, `temperature`; each with scale, rounding word and the UCUM codes its field accepts), `Dimensions::standard(&dyn UnitTable)` and `Dimensions::from_toml(&str, &dyn UnitTable)` (a host loads rows of its own), `QuantityProblem::BadCatalog` (code `quantity.bad-catalog`). Use: `BasicRules::standard().with_dimensions(Dimensions::standard(&UcumTable)?)` (feature `ucum`); a field with an unknown dimension or a unit not of its dimension stays refused (fail closed). `4 ucum:{serving}` is a `number`, `250 ucum:g` a `mass`.

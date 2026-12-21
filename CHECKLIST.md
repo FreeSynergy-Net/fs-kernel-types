@@ -336,3 +336,4 @@ What is left to complete this repo. One open line per item; a done item is ticke
 - [ ] 21.12. Field types data model FT-1 to FT-6 · the kebab-case key and the type object in the registry are decided; the inventory is done; the trait (FT-1) is next (started)
 
 - [ ] DIM-1: more units and dimensions in `data/dimensions.toml` as fields need them (area and rates need UN-1b's property rule first); the `number` annotations are a first list.
+- [ ] 22.12. ONE `MediaType` (cut media-content step 2, c2): DONE here 22.12.: `ids::MediaType` has the checked door (`new`, `of_scheme`, `as_str`, `kind`, `subtype`, `Display`, `Ord`), the public field stays for older code. Open: fs-kernel-formats re-exports it (its own struct is deprecated, `MediaType::new` returns the same `Option`), `MediaTypeName` (the value of the basic type `mediaType`) converts to and from it, `module::values::Blob.media_type` stops being a bare String (goes with `content()` of the object host).
