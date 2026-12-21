@@ -17,6 +17,7 @@ mod medium_name;
 #[cfg(feature = "conformance")]
 mod name_rules;
 mod provider_name;
+mod workflow_name;
 
 pub use checked_name::CheckedName;
 pub use command_key::{COMMAND_KEY_MAX, CommandKey};
@@ -29,3 +30,4 @@ pub use medium_name::{MEDIUM_NAME_MAX, MediumName};
 #[cfg(feature = "conformance")]
 pub use name_rules::{NameFault, check_name};
 pub use provider_name::{PROVIDER_NAME_MAX, ProviderName};
+pub use workflow_name::{WORKFLOW_NAME_MAX, WorkflowName};
