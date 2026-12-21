@@ -14,6 +14,8 @@ pub enum SynonymRule {
     FullTreatedAsShort,
     /// Normalising a short form does not give the full name (the stored form), or normalising twice changes it.
     NotNormalised,
+    /// A short form written in other case (upper, lower, first letter capital) does not give the full name.
+    CaseSensitive,
 }
 
 /// Pattern: Value Object - the broken rules of one table.
@@ -30,6 +32,23 @@ pub fn run<N: Synonymous>(catalog: &Synonyms) -> Vec<SynonymRule> {
         }
         if catalog.canonical::<N>(full).is_some() {
             broken.push(SynonymRule::FullTreatedAsShort);
+        }
+        let up = short.to_uppercase();
+        let cap: String = short
+            .chars()
+            .enumerate()
+            .map(|(i, c)| if i == 0 { c.to_ascii_uppercase() } else { c })
+            .collect();
+        for spelled in [up, cap] {
+            if catalog
+                .normalise::<N>(&spelled)
+                .ok()
+                .as_ref()
+                .map(CheckedName::as_str)
+                != Some(full)
+            {
+                broken.push(SynonymRule::CaseSensitive);
+            }
         }
         let once = catalog.normalise::<N>(short);
         let twice = once
