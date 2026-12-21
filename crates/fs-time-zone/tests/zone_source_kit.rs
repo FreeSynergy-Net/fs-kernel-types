@@ -1,8 +1,10 @@
 //! Both sources run the kit; mutants prove the rows are red when a source is wrong.
 
 use fs_kernel_types::{BasicValue, TimeZoneName};
-use fs_time_zone::kit::zone_source::{ZoneSourceRule, run, run_not_on_platform};
-use fs_time_zone::{BundledTzdb, SourceKind, SystemTzdb, TzVersion, Zone, ZoneSource, preferred};
+use fs_kernel_types_time_zone::kit::zone_source::{ZoneSourceRule, run, run_not_on_platform};
+use fs_kernel_types_time_zone::{
+    BundledTzdb, SourceKind, SystemTzdb, TzVersion, Zone, ZoneSource, preferred,
+};
 use jiff::tz::TimeZone;
 
 #[test]

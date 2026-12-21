@@ -1,4 +1,4 @@
-# fs-time-zone: one zone, two sources
+# fs-kernel-types-time-zone: one zone, two sources
 
 **This is a building block. Every program that turns a wall-clock time into an instant (calendars, tasks, a person's own zone) uses this `Zone`, so no program keeps its own zone code.**
 

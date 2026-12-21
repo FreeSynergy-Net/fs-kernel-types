@@ -1,4 +1,4 @@
-# Build proof for the crates that must also build for wasm32: `cargo check` of fs-time-zone for wasm32-unknown-unknown and wasm32-wasip2.
+# Build proof for the crates that must also build for wasm32: `cargo check` of fs-kernel-types-time-zone for wasm32-unknown-unknown and wasm32-wasip2.
 # Own steps (the reusable _platform-check.yml could not print its matrix at its pinned revision, run 50702136376). No secrets.
 name: platform
 on:
@@ -23,5 +23,5 @@ jobs:
         with:
           targets: wasm32-unknown-unknown,wasm32-wasip2
           cache-key: wasm
-      - run: cargo check -p fs-time-zone --locked --target wasm32-unknown-unknown
-      - run: cargo check -p fs-time-zone --locked --target wasm32-wasip2
+      - run: cargo check -p fs-kernel-types-time-zone --locked --target wasm32-unknown-unknown
+      - run: cargo check -p fs-kernel-types-time-zone --locked --target wasm32-wasip2

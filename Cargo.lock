@@ -438,6 +438,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-kernel-types-time-zone"
+version = "0.1.18"
+dependencies = [
+ "fs-kernel-types",
+ "jiff",
+ "jiff-tzdb",
+]
+
+[[package]]
 name = "fs-records"
 version = "0.1.18"
 dependencies = [
@@ -453,15 +462,6 @@ dependencies = [
  "io-lifetimes",
  "rustix 1.1.6",
  "windows-sys 0.59.0",
-]
-
-[[package]]
-name = "fs-time-zone"
-version = "0.1.18"
-dependencies = [
- "fs-kernel-types",
- "jiff",
- "jiff-tzdb",
 ]
 
 [[package]]

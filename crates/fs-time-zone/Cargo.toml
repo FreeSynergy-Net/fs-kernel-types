@@ -1,5 +1,5 @@
 [package]
-name = "fs-time-zone"
+name = "fs-kernel-types-time-zone"
 description = "FreeSynergy time zones: the zone (UTC or IANA) that converts a wall-clock time to UTC and back, and the ZoneSource trait (system tz database preferred, bundled copy as fallback) with its conformance kit. Builds for wasm: the system source answers 'not on this platform' there."
 version.workspace = true
 edition.workspace = true
