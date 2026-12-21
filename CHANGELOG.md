@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+- Added (additive only; working version, only lightly tested, may change; written with AI help, Claude Sonnet 5.5, worker): synonyms as data (user rule 21.12.2026: the real name is always the full word, a short form means exactly the same). Shipped `data/synonyms.toml` (one table per kind of name: `field`, `command`, `kind`; first entry `[field] elem = "element"`). `Synonyms` (`standard()`, `from_toml`, `from_entries`, `canonical::<N>(&str) -> Option<N>`, `normalise::<N>(&str) -> Result<N, TypeProblem>`, `entries::<N>()`), the trait `Synonymous: CheckedName` (`const SCOPE: SynonymScope`, implemented for `PartName`, `CommandWord`, `KindName`), `SynonymScope`, `SynonymProblem` (`Unreadable`, `UnknownScope`, `Name`, `SameName`, `TwoNames`, `IsFullName`; `Display` is the code `synonyms.*`) and `SynonymWord`. The catalog fails closed: a short form with two names in one table, a short form that is the full name of another entry, or equal to its own name is refused; the same short form in two different tables is fine. Behind the feature `conformance` the check `kit::synonyms::run::<N>`.
+
 ## 0.1.17
 
 - Added (additive only; working version, only lightly tested, may change; written with AI help, Claude Sonnet 5.5, worker): read accessors on `Duration` (`weeks`, `days`, `hours`, `minutes`, `seconds` as `Option<u64>`, `fraction` as `Option<Decimal>`).
