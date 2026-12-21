@@ -200,7 +200,7 @@ pub use shows::{
     ShowHow, ShowLength, Shows, SortKey,
 };
 pub use specification_ref::{SpecificationProblem, SpecificationRef};
-pub use synonyms::{SynonymProblem, SynonymScope, SynonymWord, Synonymous, Synonyms};
+pub use synonyms::{SynonymKinds, SynonymProblem, SynonymTable, SynonymWord, Synonymous, Synonyms};
 pub use text::{MultilineText, Text};
 pub use text_object::TextObject;
 pub use time_of_day::Time;

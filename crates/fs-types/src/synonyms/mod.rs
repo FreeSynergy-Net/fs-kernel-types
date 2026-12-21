@@ -5,10 +5,10 @@
 //! always the full word; a synonym is normalised to it at the edge, once, so what is stored and shown is the full name.
 //! The catalog refuses ambiguity (a short form meaning two names) when it is built, never when it is read.
 
+mod catalog;
+mod kinds;
 mod problem;
-mod scope;
-mod table;
 
+pub use catalog::Synonyms;
+pub use kinds::{SynonymKinds, SynonymTable, Synonymous};
 pub use problem::{SynonymProblem, SynonymWord};
-pub use scope::{SynonymScope, Synonymous};
-pub use table::Synonyms;
