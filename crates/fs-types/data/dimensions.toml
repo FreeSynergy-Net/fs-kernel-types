@@ -1,0 +1,40 @@
+# The dimensions a `measure` field may declare, shipped as DATA (read by `Dimensions::standard`). Each entry names the
+# dimension (the UCUM property), the scale it counts on, the rounding of its stored values and the UCUM codes its field
+# accepts; the exact factors come from the unit table, never from this file. A unit not listed is refused (fail closed).
+# `number` is the dimension of counted things: the plain `1` and the annotations a field of counted things may use.
+
+[[dimension]]
+name = "number"
+scale = "linear"
+rounding = "half-even"
+units = ["1", "{serving}", "{piece}", "{portion}", "{item}", "{unit}"]
+
+[[dimension]]
+name = "mass"
+scale = "linear"
+rounding = "half-even"
+units = ["mg", "g", "kg", "[oz_av]", "[lb_av]"]
+
+[[dimension]]
+name = "length"
+scale = "linear"
+rounding = "half-even"
+units = ["mm", "cm", "m", "km", "[in_i]", "[ft_i]"]
+
+[[dimension]]
+name = "volume"
+scale = "linear"
+rounding = "half-even"
+units = ["ml", "cl", "dl", "l"]
+
+[[dimension]]
+name = "time"
+scale = "linear"
+rounding = "half-even"
+units = ["s", "min", "h", "d", "wk"]
+
+[[dimension]]
+name = "temperature"
+scale = "affine"
+rounding = "half-even"
+units = ["K", "Cel"]

@@ -334,3 +334,5 @@ What is left to complete this repo. One open line per item; a done item is ticke
 - [ ] 21.12. Review points for fs-types T1 · Display rounds; normalise before error; TimeSpan public fields; ISO 4217 upper-case becomes its own IRI; edge tests; BasicType later
 - [ ] 21.12. Verify the standards notes marked as unverified · RFC 8984 estimated duration, Taiga role points and the MS Project work, duration and units rules are from memory and need checking at LN-5
 - [ ] 21.12. Field types data model FT-1 to FT-6 · the kebab-case key and the type object in the registry are decided; the inventory is done; the trait (FT-1) is next (started)
+
+- [ ] DIM-1: more units and dimensions in `data/dimensions.toml` as fields need them (area and rates need UN-1b's property rule first); the `number` annotations are a first list.

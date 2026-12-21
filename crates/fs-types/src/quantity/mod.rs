@@ -20,6 +20,7 @@ mod problem;
 mod quantity_value;
 mod scale;
 mod scale_name;
+mod standard;
 #[cfg(feature = "ucum")]
 mod ucum_table;
 mod unit_factor;

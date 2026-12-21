@@ -60,6 +60,8 @@ pub enum QuantityProblem {
         /// Its unit.
         unit: UnitRef,
     },
+    /// The data of a dimension catalog is unreadable, or names an unknown scale or rounding.
+    BadCatalog,
     /// The calculation itself failed (overflow, too many places).
     Math(MathProblem),
 }
@@ -81,6 +83,7 @@ impl QuantityProblem {
             Self::BadUnit(_) => "quantity.bad-unit",
             Self::NoRate { .. } => "quantity.no-rate",
             Self::NotScalable { .. } => "quantity.not-scalable",
+            Self::BadCatalog => "quantity.bad-catalog",
             Self::Math(_) => "quantity.math",
         }
     }

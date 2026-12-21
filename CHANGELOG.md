@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## Unreleased
+
+- Added (additive only; working version, only lightly tested, may change; written with AI help, Claude Sonnet 5.5, worker): the shipped dimension registry as data. `data/dimensions.toml` (`number`, `mass`, `length`, `volume`, `time`, `temperature`; each with scale, rounding word and the UCUM codes its field accepts), `Dimensions::standard(&dyn UnitTable)` and `Dimensions::from_toml(&str, &dyn UnitTable)` (a host loads rows of its own), `QuantityProblem::BadCatalog` (code `quantity.bad-catalog`). Use: `BasicRules::standard().with_dimensions(Dimensions::standard(&UcumTable)?)` (feature `ucum`); a field with an unknown dimension or a unit not of its dimension stays refused (fail closed). `4 ucum:{serving}` is a `number`, `250 ucum:g` a `mass`.
+
 ## 0.1.20
 
 - Added (additive only; working version, only lightly tested, may change; written with AI help, Claude Sonnet 5.5, worker): `WorkflowName`, the name of a workflow (moved from fs-workflow, which keeps a deprecated alias). Grammar: lower-case letters and digits joined by single `-` or `.` (`object.create.direct` and `object-create-direct` both; every name the old type took), 1 to `WORKFLOW_NAME_MAX` (64) bytes, first a letter. Behind the feature `conformance` it is run by `check_name`.
