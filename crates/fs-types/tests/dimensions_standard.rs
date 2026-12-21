@@ -28,15 +28,28 @@ fn the_shipped_data_loads_every_dimension() {
 
 #[test]
 fn a_serving_count_is_a_number() {
-    assert_eq!(field("number").check_typed(&rules(), "4 ucum:{serving}").unwrap(), "4 ucum:{serving}");
+    assert_eq!(
+        field("number")
+            .check_typed(&rules(), "4 ucum:{serving}")
+            .unwrap(),
+        "4 ucum:{serving}"
+    );
 }
 
 #[test]
 fn a_mass_is_no_number_and_a_mass_field_takes_grams() {
     assert!(field("number").check_typed(&rules(), "4 ucum:g").is_err());
-    assert_eq!(field("mass").check_typed(&rules(), "250 ucum:g").unwrap(), "250 ucum:g");
+    assert_eq!(
+        field("mass").check_typed(&rules(), "250 ucum:g").unwrap(),
+        "250 ucum:g"
+    );
     assert!(field("mass").check_typed(&rules(), "250 ucum:m").is_err());
-    assert_eq!(field("temperature").check_typed(&rules(), "20 ucum:Cel").unwrap(), "20 ucum:Cel");
+    assert_eq!(
+        field("temperature")
+            .check_typed(&rules(), "20 ucum:Cel")
+            .unwrap(),
+        "20 ucum:Cel"
+    );
 }
 
 #[test]
@@ -49,8 +62,10 @@ fn an_unknown_dimension_and_plain_text_are_refused() {
 #[test]
 fn unreadable_or_odd_data_is_refused() {
     assert!(Dimensions::from_toml("not toml [", &UcumTable).is_err());
-    let bad = "[[dimension]]\nname=\"mass\"\nscale=\"linear\"\nrounding=\"sideways\"\nunits=[\"g\"]\n";
+    let bad =
+        "[[dimension]]\nname=\"mass\"\nscale=\"linear\"\nrounding=\"sideways\"\nunits=[\"g\"]\n";
     assert!(Dimensions::from_toml(bad, &UcumTable).is_err());
-    let other = "[[dimension]]\nname=\"mass\"\nscale=\"linear\"\nrounding=\"half-even\"\nunits=[\"m\"]\n";
+    let other =
+        "[[dimension]]\nname=\"mass\"\nscale=\"linear\"\nrounding=\"half-even\"\nunits=[\"m\"]\n";
     assert!(Dimensions::from_toml(other, &UcumTable).is_err());
 }

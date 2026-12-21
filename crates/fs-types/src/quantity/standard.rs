@@ -53,8 +53,8 @@ impl Dimensions {
         for row in rows {
             let row = row.as_table().ok_or(QuantityProblem::BadCatalog)?;
             let name = DimensionName::parse(text(row, "name")?)?;
-            let scale = ScaleName::parse(text(row, "scale")?)
-                .map_err(|_| QuantityProblem::BadCatalog)?;
+            let scale =
+                ScaleName::parse(text(row, "scale")?).map_err(|_| QuantityProblem::BadCatalog)?;
             let units = row
                 .get("units")
                 .and_then(toml::Value::as_array)
