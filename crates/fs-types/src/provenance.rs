@@ -57,7 +57,7 @@ impl Provenance {
         }
     }
 
-    fn at(origin: Origin, place: Reference) -> Self {
+    pub(crate) fn at(origin: Origin, place: Reference) -> Self {
         Self {
             origin,
             place: Some(place),
