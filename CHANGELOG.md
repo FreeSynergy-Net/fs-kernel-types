@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+- Added (additive; working version, only lightly tested, may change; AI-written, Claude Sonnet 5.5, c1; cut `CUT-object-layer.md` section 2): the base kinds `Collection` (AS2 `Collection`, extends `Object`; own field `item_kind`, optional, the name of the kind all items share), `OrderedCollection` (AS2, extends `Collection`) and `List` (extends `OrderedCollection`), both without a field of their own; `KindName::collection()`, `ordered_collection()`, `list()`; kit `kit::COLLECTION` (not in `kit::ALL`); published by `BaseKinds`; row K9 (`InheritRule::CreativeWorkBase`) covers them. The members are not a field: the host serves them through the function sets `items@1` and `ordering@1`, declared by the kind sheets (not part of this crate). Not in this version: `Board`, `Book`, `TaskBoard`, `DrawingBoard` and the Placement part.
+
 ## 0.2.1
 
 - Added (additive; working version, only lightly tested, may change; written with AI help, Claude Sonnet 5.5, C9; cut `CUT-shared-values.md`, both advisors' rows): shared small values, one per idea (audit B4/B5/B6): `Revision::read` / `number` / `next` (`next` refuses at the highest number, `None`; the public field is DEPRECATED since 0.2.1, it becomes private at the next breaking release); `PageSize` (default and max; `max` is a floor: a profile is read only through `lowered_to`, which never raises; `standard()` 100/500 shipped as data) and `PageRequest`; `Clock` (wall instant, `Utc`) with `SystemClock` and `FixedClock`, and `Monotonic` (elapsed, never goes back) with `SystemMonotonic`. The steppable test clocks `StepClock` / `StepMonotonic` are in `fs-kernel-types-conformance`.

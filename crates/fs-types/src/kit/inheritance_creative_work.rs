@@ -1,4 +1,4 @@
-//! Row K9 of the resolution check: the derived base kinds `CreativeWork`, `Document`, `Page` and the media kinds.
+//! Row K9 of the resolution check: the derived base kinds `CreativeWork`, `Document`, `Page` the media kinds and the collection kinds.
 //!
 //! Pattern: Specification – what each derived base kind must be wherever it is published; a kind not published is green.
 
@@ -16,6 +16,9 @@ pub(super) fn creative_work_base(published: &dyn PublishedKinds) -> bool {
         (KindName::image_object(), KindName::media_object()),
         (KindName::audio_object(), KindName::media_object()),
         (KindName::video_object(), KindName::media_object()),
+        (KindName::collection(), KindName::object()),
+        (KindName::ordered_collection(), KindName::collection()),
+        (KindName::list(), KindName::ordered_collection()),
         (KindName::resource_specification(), KindName::object()),
     ]
     .iter()

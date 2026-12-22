@@ -1,5 +1,5 @@
 //! The resolved descriptions of the base kinds above `Object`: `CreativeWork`, `Document`, `Page`, `MediaObject`, `ResourceSpecification`,
-//! `ImageObject`, `AudioObject`, `VideoObject`.
+//! `ImageObject`, `AudioObject`, `VideoObject`, `Collection`, `OrderedCollection`, `List`.
 //!
 //! Pattern: Adapter + Singleton – the kits (const data) resolved ONCE, parents first, against `Object` as one registry.
 
@@ -7,10 +7,10 @@ use std::sync::OnceLock;
 
 use super::{KindSheet, PublishedKinds, TypeDescription, TypeRegistry, object_kind};
 use crate::kit::{
-    AUDIO_OBJECT, AUDIO_OBJECT_STANDARD, CREATIVE_WORK, CREATIVE_WORK_STANDARD, DOCUMENT,
-    DOCUMENT_STANDARD, IMAGE_OBJECT, IMAGE_OBJECT_STANDARD, MEDIA_OBJECT, MEDIA_OBJECT_STANDARD,
-    PAGE_STANDARD, RESOURCE_SPECIFICATION, RESOURCE_SPECIFICATION_STANDARD, VIDEO_OBJECT,
-    VIDEO_OBJECT_STANDARD,
+    AUDIO_OBJECT, AUDIO_OBJECT_STANDARD, COLLECTION, COLLECTION_STANDARD, CREATIVE_WORK,
+    CREATIVE_WORK_STANDARD, DOCUMENT, DOCUMENT_STANDARD, IMAGE_OBJECT, IMAGE_OBJECT_STANDARD,
+    LIST_STANDARD, MEDIA_OBJECT, MEDIA_OBJECT_STANDARD, ORDERED_COLLECTION_STANDARD, PAGE_STANDARD,
+    RESOURCE_SPECIFICATION, RESOURCE_SPECIFICATION_STANDARD, VIDEO_OBJECT, VIDEO_OBJECT_STANDARD,
 };
 use crate::{CheckedName, KindName};
 
@@ -89,6 +89,27 @@ pub(super) fn derived(name: &KindName) -> Option<&'static TypeDescription> {
                 KindName::media_object(),
             ),
             sheet(
+                "Collection",
+                COLLECTION_STANDARD,
+                "collection",
+                &COLLECTION.field_descriptions(),
+                KindName::object(),
+            ),
+            sheet(
+                "OrderedCollection",
+                ORDERED_COLLECTION_STANDARD,
+                "ordered-collection",
+                &[],
+                KindName::collection(),
+            ),
+            sheet(
+                "List",
+                LIST_STANDARD,
+                "list",
+                &[],
+                KindName::ordered_collection(),
+            ),
+            sheet(
                 "ResourceSpecification",
                 RESOURCE_SPECIFICATION_STANDARD,
                 "resource-specification",
@@ -108,6 +129,9 @@ pub(super) fn derived(name: &KindName) -> Option<&'static TypeDescription> {
         KindName::image_object(),
         KindName::audio_object(),
         KindName::video_object(),
+        KindName::collection(),
+        KindName::ordered_collection(),
+        KindName::list(),
         KindName::resource_specification(),
     ];
     wanted

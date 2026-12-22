@@ -9,6 +9,7 @@
 //! `describe.rs`.
 
 mod catalog;
+mod collection;
 mod creative_work;
 mod describe;
 mod document;
@@ -19,6 +20,7 @@ mod model;
 mod resource_specification;
 
 pub use catalog::{ALL, MEASURE, OBJECT, OBJECT_STANDARD, PERSON_REF, WALL_TIME, WALL_TIME_KINDS};
+pub use collection::{COLLECTION, COLLECTION_STANDARD, LIST_STANDARD, ORDERED_COLLECTION_STANDARD};
 pub use creative_work::{CREATIVE_WORK, CREATIVE_WORK_STANDARD};
 pub use document::{DOCUMENT, DOCUMENT_DEFAULT_MEDIA_TYPE, DOCUMENT_STANDARD, PAGE_STANDARD};
 pub use media_kit::{MEDIA_KITS, MediaKit};

@@ -156,3 +156,32 @@ impl TypeDescription {
         KindName::parse(&self.name)
     }
 }
+
+impl KindName {
+    /// The base kind of collections (AS2 `Collection`, extends `Object`); its items are served by the function set `items@1`.
+    ///
+    /// # Panics
+    /// Never: the word is a valid kind name.
+    #[must_use]
+    pub fn collection() -> Self {
+        Self::parse("Collection").expect("`Collection` is a valid kind name")
+    }
+
+    /// The base kind of ordered collections (AS2 `OrderedCollection`, extends `Collection`); joins `ordering@1`.
+    ///
+    /// # Panics
+    /// Never: the word is a valid kind name.
+    #[must_use]
+    pub fn ordered_collection() -> Self {
+        Self::parse("OrderedCollection").expect("`OrderedCollection` is a valid kind name")
+    }
+
+    /// The kind of plain lists (extends `OrderedCollection`; items of any kind).
+    ///
+    /// # Panics
+    /// Never: the word is a valid kind name.
+    #[must_use]
+    pub fn list() -> Self {
+        Self::parse("List").expect("`List` is a valid kind name")
+    }
+}
