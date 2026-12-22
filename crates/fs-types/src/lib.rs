@@ -71,6 +71,7 @@ pub mod interface;
 pub mod values;
 
 mod address;
+mod alert;
 mod choice;
 mod clock;
 mod color;
@@ -133,6 +134,7 @@ pub mod variants;
 mod verb;
 
 pub use address::Address;
+pub use alert::{Alert, AlertAction, AlertBase, Trigger};
 pub use choice::Choice;
 pub use clock::{Clock, FixedClock, Monotonic, SystemClock, SystemMonotonic};
 pub use color::Color;

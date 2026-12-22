@@ -5,6 +5,7 @@ Version = tag.
 ## Unreleased
 
 - Added (additive; working version, only lightly tested, may change; written with AI help, Claude Sonnet 5.5, C9; cut `CUT-shared-values.md`, both advisors' rows): shared small values, one per idea (audit B4/B5/B6): `Revision::read` / `number` / `next` (`next` refuses at the highest number, `None`; the public field is DEPRECATED since 0.2.1, it becomes private at the next breaking release); `PageSize` (default and max; `max` is a floor: a profile is read only through `lowered_to`, which never raises; `standard()` 100/500 shipped as data) and `PageRequest`; `Clock` (wall instant, `Utc`) with `SystemClock` and `FixedClock`, and `Monotonic` (elapsed, never goes back) with `SystemMonotonic`. The steppable test clocks `StepClock` / `StepMonotonic` are in `fs-kernel-types-conformance`.
+- Added (additive; AI-written, Claude Sonnet 5.5, c2): `Alert`, `AlertAction`, `AlertBase` (the alert's `start`/`end`, `Copy`) and `Trigger` moved down from fs-jscalendar (one definition, §7a.8; fs-jscalendar re-exports them later, `AlertBase` as `RelativeTo`).
 
 ## 0.2.0
 
