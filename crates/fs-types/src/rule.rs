@@ -130,6 +130,8 @@ impl BasicRules {
             boxed::<Gtin>(),
             boxed::<SecretText>(),
             Box::new(WholeOnlyRule(BasicType::InlineText)),
+            Box::new(WholeOnlyRule(BasicType::Line)),
+            Box::new(WholeOnlyRule(BasicType::Prose)),
         ];
         Self {
             text: boxed::<Text>(),

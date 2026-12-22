@@ -58,6 +58,8 @@ enum BasicType {
   mediaType     @28;   # RFC 6838 media type `type/subtype[+suffix]` without parameters (AS2 `mediaType`): canonical lower case; the SYNTAX is checked, not whether a module can show it
   gtin          @29;   # GS1 GTIN-8, -12, -13 or -14 with its check digit; kept as one number (the 14-digit form), written in the shortest form
   secret        @30;   # a value only its owner reads: a passphrase, token or key as typed (one line, no change). NEVER shown, logged, put in a name, error or export; the form masks it, the vault keeps it
+  line          @31;   # one line in every language (`Line`, AS2 `nameMap`): a whole like `inlineText`, no single typed text is a value of it; the text object holds the languages
+  prose         @32;   # a longer text in every language (`Prose`, AS2 `contentMap`): a whole like `inlineText`, no single typed text is a value of it
   # Append new kinds here (onlineService, recurrence, quantity, money, sound, video,
   # formatted text ... are in map.md and still to come).
 }

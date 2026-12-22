@@ -40,6 +40,8 @@ const STANDARDS: &[(BasicType, &str)] = &[
     (BasicType::MediaType, "RFC 6838 media type"),
     (BasicType::Gtin, "GS1 GTIN"),
     (BasicType::Secret, "one line as typed, never shown"),
+    (BasicType::Line, "ActivityStreams 2.0 nameMap"),
+    (BasicType::Prose, "ActivityStreams 2.0 contentMap"),
 ];
 
 static LEAVES: LazyLock<Vec<BasicKind>> = LazyLock::new(|| {
