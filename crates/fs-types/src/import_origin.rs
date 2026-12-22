@@ -59,7 +59,7 @@ impl ImportOrigin {
     /// An import origin with the facts every import knows. `place` is the IRI of the collection (accounts), `urn:sha256:<hex>` of the file
     /// (files) or the feed IRI; the optional facts start empty.
     #[must_use]
-    #[allow(clippy::too_many_arguments)] // the facts every import knows, field for field the old struct
+    #[allow(clippy::too_many_arguments, clippy::similar_names)] // the facts every import knows, field for field the old struct
     pub fn new(
         channel: OriginChannel,
         place: Reference,
