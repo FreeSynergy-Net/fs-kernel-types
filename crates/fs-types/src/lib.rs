@@ -146,7 +146,8 @@ pub use color::Color;
 pub use contract_name::{
     COMMAND_KEY_MAX, COMMAND_WORD_MAX, CheckedName, CommandKey, CommandWord, DIMENSION_NAME_MAX,
     DimensionName, KIND_KEY_MAX, KIND_NAME_MAX, KindKey, KindName, MARK_NAME_MAX, MEDIUM_NAME_MAX,
-    MarkName, MediumName, PROVIDER_NAME_MAX, ProviderName, WORKFLOW_NAME_MAX, WorkflowName,
+    MarkName, MediumName, PROVIDER_NAME_MAX, ProviderName, SAMPLE_SOURCE_MAX, SampleSource,
+    WORKFLOW_NAME_MAX, WorkflowName,
 };
 pub use cost::{
     COST_KIND_ENTRIES, COST_KIND_NAME_MAX, ConvertInDimension, Cost, CostKind, CostKindName,

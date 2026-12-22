@@ -17,6 +17,7 @@ mod medium_name;
 #[cfg(feature = "conformance")]
 mod name_rules;
 mod provider_name;
+mod sample_source;
 mod workflow_name;
 
 pub use checked_name::CheckedName;
@@ -30,4 +31,5 @@ pub use medium_name::{MEDIUM_NAME_MAX, MediumName};
 #[cfg(feature = "conformance")]
 pub use name_rules::{NameFault, check_name};
 pub use provider_name::{PROVIDER_NAME_MAX, ProviderName};
+pub use sample_source::{SAMPLE_SOURCE_MAX, SampleSource};
 pub use workflow_name::{WORKFLOW_NAME_MAX, WorkflowName};
