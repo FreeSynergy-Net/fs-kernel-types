@@ -1,0 +1,8 @@
+# The named lists of link schemes a use may accept (CLAUDE.md 7a.10: data, not code). The floor `NEVER_ALLOWED`
+# (javascript, vbscript, data, file, blob) is CODE in `src/scheme.rs` and wins over every list here and every profile.
+# `link`: what a link FIELD of a form takes. `layout`: the default of a field binding in a layout (forms).
+[link]
+schemes = ["http", "https", "mailto", "tel"]
+
+[layout]
+schemes = ["https", "http", "ssh"]

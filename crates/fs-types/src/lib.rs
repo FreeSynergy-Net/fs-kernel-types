@@ -118,6 +118,7 @@ mod quantity;
 mod record_address;
 mod recurrence_rule;
 mod rule;
+mod scheme;
 mod secret;
 mod secret_id;
 mod secret_text;
@@ -205,6 +206,7 @@ pub use quantity::{
 pub use record_address::{AddressSite, RECORD_SCHEME, RecordAddress};
 pub use recurrence_rule::{ByMonth, Frequency, NDay, RecurrenceRule, RuleEnd, Skip, Weekday};
 pub use rule::{BasicRules, Rule};
+pub use scheme::{NEVER_ALLOWED, SchemeName, SchemePolicy, SchemeProblem};
 pub use secret::Secret;
 pub use secret_id::SecretId;
 pub use secret_text::{SECRET_MARKER, SECRET_MAX, SecretText};
