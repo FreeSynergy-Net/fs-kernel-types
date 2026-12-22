@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+- Added (additive; AI-written, Claude Sonnet 5.5, c15; move 8 row 16, Advisor1 YES 23.12.): `ChangeOrigin` (person, program, instance, device; every part may be missing, a part that is there is one checked line; `untold()`), the ONE copy of "where a change came from" that fs-interfaces (`module::Origin`) and fs-objects (`Origin` + the person of `By`) each kept. The provenance `Origin` keeps its name. Both copies switch at their owners' next breaking release, no adapter.
+
 - Added (additive; AI-written, Claude Sonnet 5.5, c15; move 8, row 2 of TABLE-move8-one-types): `Clock::pinned()`, a default method (`None` = a running clock); `FixedClock` answers `Some(its instant)`. The `Clock` of fs-forms-run has the same method; its switch to this trait needs it.
 
 ## 0.2.5
