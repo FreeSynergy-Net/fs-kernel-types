@@ -10,4 +10,4 @@ repository = "https://github.com/FreeSynergy-Net/fs-kernel-types"
 publish = ["freesynergy"]
 
 [dependencies]
-fs-kernel-types-conformance = { path = "../../../crates/fs-conformance", version = "0.2.3", registry = "freesynergy" }
+fs-kernel-types-conformance = { path = "../../../crates/fs-conformance", version = "0.2.4", registry = "freesynergy" }
