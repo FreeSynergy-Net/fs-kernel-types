@@ -50,6 +50,8 @@ mod inheritance_object;
 #[cfg(feature = "conformance")]
 pub mod quantity;
 #[cfg(feature = "conformance")]
+pub mod rank_scheme;
+#[cfg(feature = "conformance")]
 pub mod shows;
 #[cfg(feature = "conformance")]
 pub mod synonyms;

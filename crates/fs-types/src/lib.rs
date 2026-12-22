@@ -116,6 +116,8 @@ mod place;
 mod problem;
 mod provenance;
 mod quantity;
+mod rank;
+mod rank_scheme;
 mod record_address;
 mod recurrence_rule;
 mod rule;
@@ -205,6 +207,8 @@ pub use quantity::{
     AffineScale, CURRENCY_DIMENSION, Difference, Dimension, Dimensions, Exact, LinearScale,
     LogarithmicScale, Quantity, QuantityProblem, Scale, ScaleName, UnitFactor, UnitTable,
 };
+pub use rank::{Placement, RANK_TEXT_MAX, Rank};
+pub use rank_scheme::{NoRoom, RankScheme};
 pub use record_address::{AddressSite, RECORD_SCHEME, RecordAddress};
 pub use recurrence_rule::{ByMonth, Frequency, NDay, RecurrenceRule, RuleEnd, Skip, Weekday};
 pub use rule::{BasicRules, Rule};
