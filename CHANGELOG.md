@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+- Added (additive; AI-written, Claude Sonnet 5.5, c15; move 8, row 2 of TABLE-move8-one-types): `Clock::pinned()`, a default method (`None` = a running clock); `FixedClock` answers `Some(its instant)`. The `Clock` of fs-forms-run has the same method; its switch to this trait needs it.
+
 ## 0.2.5
 
 - Added (additive; AI-written, Claude Sonnet 5.5, c1; bug found by C13 in fs-lib-rank 0.2.0): `NoRoom::new()` (a `const fn`; `NoRoom` is `#[non_exhaustive]`, so a scheme outside this crate could not build its typed refusal) and `Default` for `NoRoom`; an integration test proves an outside `RankScheme` runs the kit.

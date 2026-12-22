@@ -13,6 +13,12 @@ use crate::Utc;
 pub trait Clock: Send + Sync {
     /// The instant now.
     fn now(&self) -> Utc;
+
+    /// The instant this clock always says, or `None` for a clock that runs. A view of made-up data (a sample, a picture) pins one day
+    /// and a window can tell it from a real "now"; the default is a running clock.
+    fn pinned(&self) -> Option<Utc> {
+        None
+    }
 }
 
 /// The clock of the machine.
@@ -44,6 +50,10 @@ impl FixedClock {
 impl Clock for FixedClock {
     fn now(&self) -> Utc {
         self.0
+    }
+
+    fn pinned(&self) -> Option<Utc> {
+        Some(self.0)
     }
 }
 

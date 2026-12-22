@@ -53,6 +53,13 @@ fn a_fixed_clock_says_one_instant_and_the_system_clock_is_after_2020() {
 }
 
 #[test]
+fn only_a_fixed_clock_is_pinned() {
+    let day = Utc::from_millis(1_766_000_000_000);
+    assert_eq!(FixedClock::at(day).pinned(), Some(day));
+    assert_eq!(SystemClock.pinned(), None, "a running clock is not pinned");
+}
+
+#[test]
 fn a_monotonic_clock_never_goes_back() {
     let clock = SystemMonotonic::start();
     let mut last = clock.elapsed();
