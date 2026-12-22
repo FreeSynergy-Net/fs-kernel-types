@@ -9,6 +9,9 @@ use std::str::FromStr;
 use crate::TypeProblem;
 
 /// How two tasks depend on each other in time (RFC 9253 section 4). `#[non_exhaustive]`: only the RFC could add one.
+///
+/// The names are our words for the RFC 9253 values: the RFC spells them `FINISHTOSTART` and so on (iCalendar `RELTYPE`); the
+/// iCalendar format package maps the RFC spelling at its own edge.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 #[non_exhaustive]
 pub enum DependencyRelation {
@@ -56,5 +59,26 @@ impl FromStr for DependencyRelation {
 
     fn from_str(text: &str) -> Result<Self, TypeProblem> {
         Self::from_word(text).ok_or(TypeProblem::NotInList)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{DEPENDENCY_RELATIONS, DependencyRelation};
+
+    /// A match over every variant WITHOUT a wildcard (allowed inside the defining crate): a new variant that has no row in the
+    /// table fails to compile here, and the table must hold exactly the variants named.
+    #[test]
+    fn every_variant_has_a_word_row() {
+        for (relation, _) in DEPENDENCY_RELATIONS {
+            let position = match relation {
+                DependencyRelation::FinishToStart => 0,
+                DependencyRelation::StartToStart => 1,
+                DependencyRelation::FinishToFinish => 2,
+                DependencyRelation::StartToFinish => 3,
+            };
+            assert_eq!(DEPENDENCY_RELATIONS[position].0, *relation);
+            assert_ne!(relation.word(), "");
+        }
     }
 }
