@@ -13,7 +13,21 @@ const PART_MAX: usize = 255;
 
 /// Where a change came from: the person of the connection, the program (an `AppStream` id), its instance and the device. Every
 /// part may be missing (a single place, a mesh, no server needed), but a part that is there is one checked line.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
+///
+/// There is no `Default`: losing the origin must be said with [`ChangeOrigin::untold`], never by a silent `default()`.
+///
+/// ```compile_fail,E0599
+/// let nobody = fs_kernel_types::ChangeOrigin::default();
+/// ```
+///
+/// The fields are private: an origin is made by [`ChangeOrigin::new`] (parsed once) and then only read.
+///
+/// ```compile_fail,E0616
+/// fn forge(origin: &mut fs_kernel_types::ChangeOrigin) {
+///     origin.person = None;
+/// }
+/// ```
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ChangeOrigin {
     person: Option<Reference>,
     program: Option<String>,
@@ -52,7 +66,12 @@ impl ChangeOrigin {
     /// The origin that tells nothing (for an exit that must not say where a change came from).
     #[must_use]
     pub fn untold() -> Self {
-        Self::default()
+        Self {
+            person: None,
+            program: None,
+            instance: None,
+            device: None,
+        }
     }
 
     /// The person of the connection, when it is said.
@@ -82,7 +101,7 @@ impl ChangeOrigin {
     /// Whether the origin tells nothing at all.
     #[must_use]
     pub fn is_untold(&self) -> bool {
-        *self == Self::default()
+        *self == Self::untold()
     }
 }
 
