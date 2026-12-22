@@ -72,6 +72,7 @@ pub mod values;
 
 mod address;
 mod choice;
+mod clock;
 mod color;
 mod contact;
 pub mod cost;
@@ -133,6 +134,7 @@ mod verb;
 
 pub use address::Address;
 pub use choice::Choice;
+pub use clock::{Clock, FixedClock, Monotonic, SystemClock, SystemMonotonic};
 pub use color::Color;
 pub use contract_name::{
     COMMAND_KEY_MAX, COMMAND_WORD_MAX, CheckedName, CommandKey, CommandWord, DIMENSION_NAME_MAX,
@@ -178,7 +180,7 @@ pub use media_type_name::MediaTypeName;
 pub use moment::{LocalDateTime, Utc, Zone, ZoneKind};
 pub use name::Name;
 pub use number::{Flag, Integer, Whole};
-pub use paging::{Capabilities, Page, PageCursor, Problem};
+pub use paging::{Capabilities, Page, PageCursor, PageRequest, PageSize, Problem};
 pub use person::{Attendee, ContactAddress, PERSON_ART_WORDS, PersonArt, PersonRef};
 pub use person_profile_ref::PersonProfileRef;
 pub use place::Place;

@@ -23,6 +23,7 @@
 #![warn(clippy::pedantic)]
 
 mod check;
+mod clocks;
 mod codes;
 mod group;
 mod ids;
@@ -32,6 +33,7 @@ mod run;
 mod switches;
 
 pub use check::{Cx, Rule, Verdict};
+pub use clocks::{StepClock, StepMonotonic};
 pub use codes::{ConformanceCode, keys};
 pub use fs_kernel_types::coded::{Code, Coded, ErrorCode, Param, message_key};
 pub use group::Suite;

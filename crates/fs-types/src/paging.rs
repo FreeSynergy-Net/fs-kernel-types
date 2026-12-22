@@ -18,6 +18,86 @@ pub struct Page<T> {
     pub next: Option<PageCursor>,
 }
 
+/// How many entries a page holds: when the caller names none, and the most. `max` is a FLOOR of the module: no settings profile
+/// may raise it (stricter yes, weaker never).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PageSize {
+    default: u32,
+    max: u32,
+}
+
+impl PageSize {
+    /// A page of `default` entries when none is asked, never more than `max` (and never fewer than one).
+    #[must_use]
+    pub const fn new(default: u32, max: u32) -> Self {
+        let max = if max == 0 { 1 } else { max };
+        let default = if default == 0 || default > max {
+            max
+        } else {
+            default
+        };
+        Self { default, max }
+    }
+
+    /// The shipped default: 100, at most 500. It is DATA a settings profile may lower, never raise.
+    #[must_use]
+    pub const fn standard() -> Self {
+        Self::new(100, 500)
+    }
+
+    /// The size when none is asked.
+    #[must_use]
+    pub const fn default_size(self) -> u32 {
+        self.default
+    }
+
+    /// The most a page may hold.
+    #[must_use]
+    pub const fn max(self) -> u32 {
+        self.max
+    }
+
+    /// How many to give for a caller who asked `asked` (0 = nothing named): the default, or the ask cut to `max`.
+    #[must_use]
+    pub fn of(self, asked: u32) -> usize {
+        (if asked == 0 {
+            self.default
+        } else {
+            asked.min(self.max)
+        }) as usize
+    }
+}
+
+/// Where a page starts and how many entries it holds at most: made from the caller's ask and the [`PageSize`] of the module.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PageRequest {
+    skip: usize,
+    take: usize,
+}
+
+impl PageRequest {
+    /// A page that skips `skip` entries and holds as many as `size` allows for the ask `asked` (0 = nothing named).
+    #[must_use]
+    pub fn asked(skip: usize, asked: u32, size: PageSize) -> Self {
+        Self {
+            skip,
+            take: size.of(asked),
+        }
+    }
+
+    /// How many entries to skip.
+    #[must_use]
+    pub const fn skip(self) -> usize {
+        self.skip
+    }
+
+    /// How many entries to give at most.
+    #[must_use]
+    pub const fn take(self) -> usize {
+        self.take
+    }
+}
+
 /// What a provider offers, per capability name (`event.create`, `person.read` …): `true` = offered.
 #[derive(Clone, Debug, Default)]
 pub struct Capabilities(pub Vec<(String, bool)>);

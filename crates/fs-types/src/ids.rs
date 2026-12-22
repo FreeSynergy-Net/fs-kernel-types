@@ -95,9 +95,41 @@ impl BasicValue for ObjectId {
     }
 }
 
-/// The state of a row for compare-and-set; rises with every write.
+/// The state of a row for compare-and-set; rises with every write. Make it with [`Revision::read`] (the number a reader saw),
+/// give the next with [`Revision::next`], hand the number on with [`Revision::number`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub struct Revision(pub u64);
+pub struct Revision(
+    #[deprecated(
+        since = "0.2.1",
+        note = "use `Revision::read` and `Revision::number`; the field becomes private at the next breaking release"
+    )]
+    pub u64,
+);
+
+#[allow(deprecated)] // the one place that still names the field
+impl Revision {
+    /// The revision a number on the wire says.
+    #[must_use]
+    pub const fn read(number: u64) -> Self {
+        Self(number)
+    }
+
+    /// The number, for the wire.
+    #[must_use]
+    pub const fn number(self) -> u64 {
+        self.0
+    }
+
+    /// The revision after one more write; `None` at the highest number: a write is REFUSED then, never wrapped or saturated
+    /// (two writes with one revision would be a lost update).
+    #[must_use]
+    pub const fn next(self) -> Option<Self> {
+        match self.0.checked_add(1) {
+            Some(n) => Some(Self(n)),
+            None => None,
+        }
+    }
+}
 
 /// A media type (IANA), the ONE of the family. Make it with [`MediaType::new`] (checked, folded to lower case, parameters left
 /// out); the public text field is the older door and takes anything as written (deprecated by use: new code goes through `new`).

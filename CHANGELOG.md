@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+- Added (additive; working version, only lightly tested, may change; written with AI help, Claude Sonnet 5.5, C9; cut `CUT-shared-values.md`, both advisors' rows): shared small values, one per idea (audit B4/B5/B6): `Revision::read` / `number` / `next` (`next` refuses at the highest number, `None`; the public field is DEPRECATED since 0.2.1, it becomes private at the next breaking release); `PageSize` (default and max, `max` is a floor no profile may raise, `standard()` 100/500 shipped as data) and `PageRequest`; `Clock` (wall instant, `Utc`) with `SystemClock` and `FixedClock`, and `Monotonic` (elapsed, never goes back) with `SystemMonotonic`. The steppable test clocks `StepClock` / `StepMonotonic` are in `fs-kernel-types-conformance`.
+
 ## 0.2.0
 
 - Added (additive; AI-written, Claude Sonnet 5.5, c2): the ONE `MediaType` of the family (cut media-content, order step 2): `MediaType::new` (RFC 6838 names, folded to lower case, parameters left out), `of_scheme`, `as_str`, `kind`, `subtype`, `Display`, `Ord`. The public text field stays (older code builds it by hand); `fs-kernel-formats` re-exports this type in its next release (its own struct is deprecated by that).
