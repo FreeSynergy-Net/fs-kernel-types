@@ -28,7 +28,7 @@ impl std::error::Error for NoRoom {}
 
 /// Makes a [`Rank`] for a [`Placement`] in the one order space of the byte-compared rank text.
 pub trait RankScheme {
-    /// A rank that sorts where `placement` says: `First` below every rank the scheme made before, `After(a)` above `a` and below
+    /// A rank that sorts where `placement` says: `First` the start rank of an EMPTY list (a scheme has no list: in a list with ranks ask `Before(lowest)`), `After(a)` above `a` and below
     /// everything above `a`, `Before(b)` the mirror, `Between(a, b)` strictly between (`a` below `b`).
     ///
     /// Every scheme must place next to every [`Rank`], whoever made it; schemes with different alphabets are therefore not

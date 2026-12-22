@@ -57,7 +57,8 @@ impl fmt::Display for Rank {
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum Placement {
-    /// Before everything else in the list.
+    /// The start rank of an EMPTY list. In a list that has ranks already ask [`Placement::Before`] with the lowest one: a scheme
+    /// has no list and no memory, so `First` cannot know what is in it.
     First,
     /// Directly after this rank (and before everything that is after it).
     After(Rank),
