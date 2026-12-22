@@ -5,6 +5,7 @@ Version = tag.
 ## Unreleased
 
 - Added (additive; working version, only lightly tested, may change; AI-written, Claude Sonnet 5.5, c1; cut `CUT-object-layer.md` section 2): the base kinds `Collection` (AS2 `Collection`, extends `Object`; own field `item_kind`, optional, the name of the kind all items share), `OrderedCollection` (AS2, extends `Collection`) and `List` (extends `OrderedCollection`), both without a field of their own; `KindName::collection()`, `ordered_collection()`, `list()`; kit `kit::COLLECTION` (not in `kit::ALL`); published by `BaseKinds`; row K9 (`InheritRule::CreativeWorkBase`) covers them. The members are not a field: the host serves them through the function sets `items@1` and `ordering@1`, declared by the kind sheets (not part of this crate). Not in this version: `Board`, `Book`, `TaskBoard`, `DrawingBoard` and the Placement part.
+- Added (additive; AI-written, Claude Sonnet 5.5, c10; advisors 22.12.): `DayPart` (`Day`, `CivilTwilight`, `Night`, non-exhaustive) and `DAY_PART_WORDS`: whether it is day, civil twilight or night at a place and an instant; a value only, computed in fs-lib-geo and told by the place module (clock shading, weather icon).
 
 ## 0.2.1
 

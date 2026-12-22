@@ -79,6 +79,7 @@ mod color;
 mod contact;
 pub mod cost;
 mod datetime;
+mod day_part;
 mod decimal;
 mod decimal_math;
 pub mod describe;
@@ -153,6 +154,7 @@ pub use cost::{
     SensitivityName, SumRule, SumRuleName, cost_dimensions, shipped_cost_kinds,
 };
 pub use datetime::{Date, DateTime};
+pub use day_part::{DAY_PART_WORDS, DayPart};
 pub use decimal::Decimal;
 pub use decimal_math::Rounding;
 pub use describe::{
