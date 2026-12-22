@@ -14,9 +14,18 @@ use crate::{Placement, Rank};
 ///
 /// A scheme whose alphabet cannot place next to the ranks of another is not swappable with it; the cross row of the kit
 /// (`rank_schemes_cross_kit`) is the proof that two schemes are.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub struct NoRoom;
+
+impl NoRoom {
+    /// The refusal. A scheme outside this crate builds it with this (the type is `#[non_exhaustive]`, so a struct expression
+    /// is not possible there).
+    #[must_use]
+    pub const fn new() -> Self {
+        Self
+    }
+}
 
 impl fmt::Display for NoRoom {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
