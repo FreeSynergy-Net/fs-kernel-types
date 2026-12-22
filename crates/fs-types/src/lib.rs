@@ -82,6 +82,7 @@ mod datetime;
 mod day_part;
 mod decimal;
 mod decimal_math;
+mod dependency_relation;
 pub mod describe;
 mod duration;
 mod field_states;
@@ -159,6 +160,7 @@ pub use datetime::{Date, DateTime};
 pub use day_part::{DAY_PART_WORDS, DayPart};
 pub use decimal::Decimal;
 pub use decimal_math::Rounding;
+pub use dependency_relation::{DEPENDENCY_RELATIONS, DependencyRelation};
 pub use describe::{
     AllowedMarks, BaseKinds, ChecksWhole, CommandDescription, CommandKind, DescribesType,
     DescriptionProblem, Edit, FieldChange, FieldDescription, FieldEdit, FieldPath, KindSheet,
