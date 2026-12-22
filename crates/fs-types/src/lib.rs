@@ -115,6 +115,7 @@ mod problem;
 mod provenance;
 mod quantity;
 mod record_address;
+mod recurrence_rule;
 mod rule;
 mod secret;
 mod secret_id;
@@ -199,6 +200,7 @@ pub use quantity::{
     LogarithmicScale, Quantity, QuantityProblem, Scale, ScaleName, UnitFactor, UnitTable,
 };
 pub use record_address::{AddressSite, RECORD_SCHEME, RecordAddress};
+pub use recurrence_rule::{ByMonth, Frequency, NDay, RecurrenceRule, RuleEnd, Skip, Weekday};
 pub use rule::{BasicRules, Rule};
 pub use secret::Secret;
 pub use secret_id::SecretId;
