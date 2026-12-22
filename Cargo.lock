@@ -373,14 +373,14 @@ checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 
 [[package]]
 name = "fs-conformance"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "fs-kernel-types-conformance",
 ]
 
 [[package]]
 name = "fs-kernel-types"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "capnp",
  "caseless",
@@ -412,7 +412,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-types-conformance"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "async-trait",
  "fs-kernel-types",
@@ -421,7 +421,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-types-records"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "async-trait",
  "fs-kernel-types",
@@ -431,7 +431,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-types-regenerate"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "capnp-compiler",
  "capnpc",
@@ -439,7 +439,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-types-repo-gates"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "capnp-compiler",
  "capnpc",
@@ -449,7 +449,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-types-time-zone"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "fs-kernel-types",
  "jiff",
@@ -458,7 +458,7 @@ dependencies = [
 
 [[package]]
 name = "fs-records"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "fs-kernel-types-records",
 ]
@@ -476,7 +476,7 @@ dependencies = [
 
 [[package]]
 name = "fs-types"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "fs-kernel-types",
 ]
