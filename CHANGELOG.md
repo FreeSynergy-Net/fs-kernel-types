@@ -4,6 +4,10 @@ Version = tag.
 
 ## Unreleased
 
+## 0.2.5
+
+- Added (additive; AI-written, Claude Sonnet 5.5, c1; bug found by C13 in fs-lib-rank 0.2.0): `NoRoom::new()` (a `const fn`; `NoRoom` is `#[non_exhaustive]`, so a scheme outside this crate could not build its typed refusal) and `Default` for `NoRoom`; an integration test proves an outside `RankScheme` runs the kit.
+
 ## 0.2.4
 
 - Added (additive; AI-written, Claude Sonnet 5.5, c1; `CUT-rank.md`, Advisor1 YES 22.12.): `Rank` (the place of one thing in a hand-ordered list; `Rank::parse` is the only way in from text: not empty, at most `RANK_TEXT_MAX` = 256 bytes, printable ASCII `!`..`~` without space, refusals `Empty`, `TooLong`, `Character`; order and equality are those of the text bytes), `Placement` (`First`, `After`, `Before`, `Between`, non-exhaustive), `NoRoom` (the typed refusal, never a panic), the trait `RankScheme` (`place`; Pattern: Strategy) and its conformance kit `kit::rank_scheme` (feature `conformance`: `rank_scheme_kit` rows A-D, `rank_schemes_cross_kit` row E).
