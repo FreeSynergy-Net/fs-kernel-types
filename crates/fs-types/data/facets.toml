@@ -1,0 +1,126 @@
+# The facet sheets (F2 of CUT-object-facets D1-D4, CUT-vault-on-object-layer §10): ONE file, read by `fs_types::describe::facets`. Changing it changes every kind that extends a facet:
+# adding a set to a capability facet or loosening a guarantee facet is "Changed (behaviour)" (a minor, never a patch, both advisors' rows); a guarantee facet may only get STRICTER in a patch.
+# Keys: `kind`; `facet = true` (abstract, never instantiated; an entry without it ADDS sets to an existing base kind); `extends = [..]` between facets (union, a diamond joins once);
+# `sets = [{ set, version }]` (function sets the facet joins); `forbids = [{ set }]` (a GUARANTEE: a kind that also joins a forbidden set is refused at load, naming both paths);
+# `audience = "<word>"` (the Audience word of fs-interfaces, the strictest wins there); `requires_store = [..]` (capability names the store contract declares); `human_only_words` is the CHILD's key, not written here.
+# Function-set names that are NEW rows (F1, fs-kernel-interfaces function-sets.txt, append only): records.read@2 (get, list), search@1, feed@1, clone@1, merge@1, links@1, archive@1, items@1, records.forget@1.
+
+# M1 (joint 22.12.): Object, Collection and OrderedCollection are EXISTING base kinds of fs-types (BaseKinds, derived_kinds.rs). These entries ADD sets to them (no `facet = true`, no second definition).
+[[kinds]]
+kind = "Object"
+# the minimal base (changed 23.12., Q-F1): ONLY get and list (undo applies to the writes a kind has)
+sets = [{ set = "records.read", version = 2 }]
+
+[[kinds]]
+kind = "Writable"
+facet = true
+# create, update, delete (inside Standard); kinds written only by native words extend Object WITHOUT it (allow-list, no deny facet)
+sets = [{ set = "records", version = 1 }]
+
+# ---- capability facets (each ADDS words; each set brings its conformance kit) ----
+[[kinds]]
+kind = "Trashable"
+facet = true
+sets = [{ set = "records.trash", version = 1 }]
+
+[[kinds]]
+kind = "Versioned"
+facet = true
+sets = [{ set = "records.versions", version = 1 }]
+
+[[kinds]]
+kind = "Cloneable"
+facet = true
+sets = [{ set = "clone", version = 1 }]
+
+[[kinds]]
+kind = "Mergeable"
+facet = true
+sets = [{ set = "merge", version = 1 }]
+
+[[kinds]]
+kind = "Archivable"
+facet = true
+sets = [{ set = "archive", version = 1 }]
+
+[[kinds]]
+kind = "Linkable"
+facet = true
+sets = [{ set = "links", version = 1 }]
+
+[[kinds]]
+kind = "Collection"
+extends = ["Object"]
+sets = [{ set = "items", version = 1 }]
+
+[[kinds]]
+kind = "OrderedCollection"
+extends = ["Collection"]
+sets = [{ set = "ordering", version = 1 }]
+
+[[kinds]]
+kind = "Searchable"
+facet = true
+sets = [{ set = "search", version = 1 }]
+
+[[kinds]]
+kind = "Exchangeable"
+facet = true
+sets = [{ set = "records.exchange", version = 1 }]
+
+[[kinds]]
+kind = "Observable"
+facet = true
+sets = [{ set = "feed", version = 1 }]
+
+[[kinds]]
+kind = "Valued"
+facet = true
+sets = [{ set = "values", version = 1 }]
+
+# ---- the bundle: the old "All" level ----
+[[kinds]]
+kind = "Standard"
+facet = true
+extends = ["Writable", "Trashable", "Versioned", "Cloneable", "Mergeable", "Archivable", "Searchable", "Observable"]
+
+# ---- guarantee facets (only NARROW) ----
+[[kinds]]
+kind = "Sensitive"
+facet = true
+# labels and metadata hidden for every seat but the owner's own in-person connection; never in a search index, feed, notification, export or plaintext backup
+forbids = [{ set = "clone" }, { set = "merge" }, { set = "links" }, { set = "archive" }, { set = "records.exchange" }, { set = "search" }, { set = "feed" }]
+
+[[kinds]]
+kind = "PersonsOnly"
+facet = true
+# an AI, bot, module or unstamped-run seat gets NotFound for every word, even while sealed; no MCP tool. M2: not a boolean: the Audience word of fs-interfaces module/audience.rs
+# (precedence seat_only > human_only > not_ai > anyone, tighten only). `not_ai` bars only AI, so an ADDITIVE Audience word `persons_only` is needed (card to C6, interfaces).
+audience = "persons_only"
+
+[[kinds]]
+kind = "Forgettable"
+facet = true
+# `forget` is a real erase: the set `records.forget@1` RESTATES purge (and delete on kinds without trash) by the replace rule of function-sets.txt; the host serves it
+# through the STORE capability `erase(id)`; start refuses the kind on a store without it (the vault store implements it with per-entry keys)
+sets = [{ set = "records.forget", version = 1 }]
+# M3: the value is a capability name the store contract declares (an Erase capability of the storage trait); an unknown value refuses the kind at load
+requires_store = ["erase"]
+
+[[kinds]]
+kind = "Secret"
+facet = true
+extends = ["Sensitive", "Forgettable"]
+
+[[kinds]]
+kind = "HumanOnly"
+facet = true
+# the word facts `human_only` for the words the CHILD names with `human_only_words = [..]` (a person confirms in person); tighten only
+audience = "human_only"
+
+# ---- NEW from NOTE-facets-person (Advisor 2, 22.12.): defined once for every kind written only by a directory sync ----
+[[kinds]]
+kind = "Synced"
+facet = true
+# only the sync's native handler writes: joining Writable or Trashable is refused at load (both paths named)
+forbids = [{ set = "records" }, { set = "records.trash" }]

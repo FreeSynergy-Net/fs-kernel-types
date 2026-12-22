@@ -8,6 +8,7 @@ mod derived_kinds;
 mod describes;
 mod edit;
 mod edit_wire;
+pub mod facets;
 mod field;
 mod field_check;
 pub(crate) use field_check::admit_dimension;

@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+- Added (additive; AI-written, Claude Sonnet 5.5, c2; F2 of `CUT-object-facets.md`, both advisors' content YES 22.12.): `describe::facets` (`Facets`, `FacetSheet`, `SetRef`, `ResolvedFacets`, `FacetProblem`) and the ONE data file `data/facets.toml`: the base kind `Object` joins only `records.read@2`, the capability facets (Writable, Trashable, Versioned, Cloneable, Mergeable, Archivable, Linkable, Searchable, Exchangeable, Observable, Valued, `Standard`), the guarantee facets (Sensitive, PersonsOnly, Forgettable, Secret, HumanOnly, Synced) and the sets `Collection`/`OrderedCollection` add. `Facets::resolve(extends)` = the union of sets and restrictions, a diamond joins once, a joined set that another facet forbids refuses the kind naming both paths. Nothing reads it yet (the host reader is F3). Changing the data later is "Changed (behaviour)" (a minor), a guarantee facet may only get stricter in a patch.
+
 ## 0.2.2
 
 - Added (additive; AI-written, Claude Sonnet 5.5, c1): the checked name `SampleSource` (`CheckedName`, `SAMPLE_SOURCE_MAX`): the fixed source id of a set of sample works (`drawing.sample`, `picture.sample`, `sound.sample`): two or more dotted parts of lower-case ASCII letters, digits and `-`, each starting with a letter; refusals `Empty`, `TooLong`, `Character`.
