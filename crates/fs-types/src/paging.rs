@@ -45,6 +45,23 @@ impl PageSize {
         Self::new(100, 500)
     }
 
+    /// This size lowered to what `other` allows: the smaller default and the smaller max. A settings profile is read ONLY through
+    /// this, so it can lower a module's size and never raise it (stricter yes, weaker never).
+    #[must_use]
+    pub const fn lowered_to(self, other: Self) -> Self {
+        let default = if other.default < self.default {
+            other.default
+        } else {
+            self.default
+        };
+        let max = if other.max < self.max {
+            other.max
+        } else {
+            self.max
+        };
+        Self::new(default, max)
+    }
+
     /// The size when none is asked.
     #[must_use]
     pub const fn default_size(self) -> u32 {

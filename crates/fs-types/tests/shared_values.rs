@@ -62,3 +62,18 @@ fn a_monotonic_clock_never_goes_back() {
         last = now;
     }
 }
+
+#[test]
+fn a_profile_can_lower_a_page_size_and_never_raise_it() {
+    let shipped = PageSize::new(100, 500);
+    let lower = shipped.lowered_to(PageSize::new(20, 50));
+    assert_eq!((lower.default_size(), lower.max()), (20, 50));
+    let wider = shipped.lowered_to(PageSize::new(1000, 9000));
+    assert_eq!(wider, shipped, "a wider ask changes nothing");
+    let mixed = shipped.lowered_to(PageSize::new(300, 50));
+    assert_eq!(
+        (mixed.default_size(), mixed.max()),
+        (50, 50),
+        "the default never passes the max"
+    );
+}
