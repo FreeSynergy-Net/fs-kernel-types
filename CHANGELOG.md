@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+- Added (additive; AI-written, Claude Sonnet 5.5, c1; `CUT-rank.md`, Advisor1 YES 22.12.): `Rank` (the place of one thing in a hand-ordered list; `Rank::parse` is the only way in from text: not empty, at most `RANK_TEXT_MAX` = 256 bytes, printable ASCII `!`..`~` without space, refusals `Empty`, `TooLong`, `Character`; order and equality are those of the text bytes), `Placement` (`First`, `After`, `Before`, `Between`, non-exhaustive), `NoRoom` (the typed refusal, never a panic), the trait `RankScheme` (`place`; Pattern: Strategy) and its conformance kit `kit::rank_scheme` (feature `conformance`: `rank_scheme_kit` rows A-D, `rank_schemes_cross_kit` row E).
+
 ## 0.2.3
 
 - Added (additive; AI-written, Claude Sonnet 5.5, c9; `CUT-scheme-policy.md`, advisors A1/A2/A4 YES 22.12.): `SchemePolicy`, `SchemeName`, `SchemeProblem`, `NEVER_ALLOWED` (javascript, vbscript, data, file, blob: the floor, code, wins over every list), `data/scheme-policies.toml` (named lists `link` = http, https, mailto, tel and `layout` = https, http, ssh, compiled in, parsed once). The scheme is cut from the raw text by the RFC 3986 grammar and never repaired (leading space, control character, inner tab/line break, percent code: `Bad` under every policy, `any_valid` included). One home for the three lists of fs-forms-layout, fs-components-fields and `Link`; `Link::parse` is NOT changed here (its floor widening by file+blob is a behaviour change for the next breaking minor, card in CHECKLIST.md).
