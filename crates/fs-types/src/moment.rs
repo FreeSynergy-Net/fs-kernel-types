@@ -196,6 +196,23 @@ impl Zone {
         })
     }
 
+    /// The UTC zone, as the canonical IANA name `Etc/UTC` (the same value as `Zone::iana("Etc/UTC")`; no new [`ZoneKind`]).
+    #[must_use]
+    pub fn utc() -> Self {
+        Self {
+            kind: ZoneKind::Iana,
+            id: "Etc/UTC".to_owned(),
+        }
+    }
+
+    /// Whether this zone is UTC, whatever the spelling: `UTC`, `Etc/UTC`, `Zulu`, `Etc/Zulu` or `Z`. `GMT` is a name of its own and is
+    /// not UTC; a custom zone is never UTC. Callers ask this, they never compare ids.
+    #[must_use]
+    pub fn is_utc(&self) -> bool {
+        self.kind == ZoneKind::Iana
+            && ["UTC", "Etc/UTC", "Zulu", "Etc/Zulu", "Z"].contains(&self.id.as_str())
+    }
+
     /// A custom zone: starts with `/` and has at least one more character, no space or control character.
     ///
     /// # Errors

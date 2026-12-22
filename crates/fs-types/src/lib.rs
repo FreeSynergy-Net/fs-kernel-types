@@ -72,6 +72,7 @@ pub mod values;
 
 mod address;
 mod alert;
+mod calendar_span;
 mod choice;
 mod clock;
 mod color;
@@ -136,6 +137,7 @@ mod verb;
 
 pub use address::Address;
 pub use alert::{Alert, AlertAction, AlertBase, Trigger};
+pub use calendar_span::CalendarSpan;
 pub use choice::Choice;
 pub use clock::{Clock, FixedClock, Monotonic, SystemClock, SystemMonotonic};
 pub use color::Color;
