@@ -8,9 +8,12 @@ use std::fmt;
 
 use crate::{Placement, Rank};
 
-/// There is no rank for the wished place: the two ranks of a `Between` are in the wrong order or equal, the one rank given
-/// cannot be placed next to (the ends of the order, a rank the scheme does not know), or the key space is used up. A refusal, never
-/// a panic (CUT-rank R3).
+/// There is no rank for the wished place. Only two cases: `Between(a, b)` with `a` not below `b`, or no rank in the scheme's
+/// alphabet fits the place within [`crate::RANK_TEXT_MAX`] (the key space is used up). A scheme never refuses a rank because it
+/// did not make it itself: the order is the value's (CUT-rank R1). A refusal, never a panic (R3).
+///
+/// A scheme whose alphabet cannot place next to the ranks of another is not swappable with it; the cross row of the kit
+/// (`rank_schemes_cross_kit`) is the proof that two schemes are.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub struct NoRoom;
@@ -28,7 +31,10 @@ pub trait RankScheme {
     /// A rank that sorts where `placement` says: `First` below every rank the scheme made before, `After(a)` above `a` and below
     /// everything above `a`, `Before(b)` the mirror, `Between(a, b)` strictly between (`a` below `b`).
     ///
+    /// Every scheme must place next to every [`Rank`], whoever made it; schemes with different alphabets are therefore not
+    /// swappable, and the cross row of the kit (`kit::rank_scheme::rank_schemes_cross_kit`) is the proof that two schemes are.
+    ///
     /// # Errors
-    /// [`NoRoom`] when no such rank exists or can be made; it never panics.
+    /// [`NoRoom`] only as described there; it never panics.
     fn place(&self, placement: &Placement) -> Result<Rank, NoRoom>;
 }

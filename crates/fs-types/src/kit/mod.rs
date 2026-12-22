@@ -51,6 +51,8 @@ mod inheritance_object;
 pub mod quantity;
 #[cfg(feature = "conformance")]
 pub mod rank_scheme;
+#[cfg(all(test, feature = "conformance"))]
+mod rank_scheme_tests;
 #[cfg(feature = "conformance")]
 pub mod shows;
 #[cfg(feature = "conformance")]
