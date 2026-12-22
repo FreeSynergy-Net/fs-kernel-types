@@ -205,12 +205,23 @@ impl Zone {
         }
     }
 
-    /// Whether this zone is UTC, whatever the spelling: `UTC`, `Etc/UTC`, `Zulu`, `Etc/Zulu` or `Z`. `GMT` is a name of its own and is
+    /// Whether this zone is UTC, whatever the spelling: `UTC`, `Etc/UTC`, `Zulu`, `Etc/Zulu`, `Z` or the tzdata links `UCT`, `Etc/UCT`, `Universal`, `Etc/Universal`. `GMT` is a name of its own and is
     /// not UTC; a custom zone is never UTC. Callers ask this, they never compare ids.
     #[must_use]
     pub fn is_utc(&self) -> bool {
         self.kind == ZoneKind::Iana
-            && ["UTC", "Etc/UTC", "Zulu", "Etc/Zulu", "Z"].contains(&self.id.as_str())
+            && [
+                "UTC",
+                "Etc/UTC",
+                "Zulu",
+                "Etc/Zulu",
+                "Z",
+                "UCT",
+                "Etc/UCT",
+                "Universal",
+                "Etc/Universal",
+            ]
+            .contains(&self.id.as_str())
     }
 
     /// A custom zone: starts with `/` and has at least one more character, no space or control character.

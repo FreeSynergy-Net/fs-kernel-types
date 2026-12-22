@@ -11,7 +11,17 @@ fn utc_is_the_canonical_iana_name_and_equals_iana_etc_utc() {
 
 #[test]
 fn every_utc_spelling_answers_is_utc_and_other_zones_do_not() {
-    for id in ["UTC", "Etc/UTC", "Zulu", "Etc/Zulu", "Z"] {
+    for id in [
+        "UTC",
+        "Etc/UTC",
+        "Zulu",
+        "Etc/Zulu",
+        "Z",
+        "UCT",
+        "Etc/UCT",
+        "Universal",
+        "Etc/Universal",
+    ] {
         assert!(Zone::iana(id).unwrap().is_utc(), "{id}");
     }
     assert!(Zone::utc().is_utc());

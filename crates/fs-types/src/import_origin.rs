@@ -34,7 +34,12 @@ impl OriginChannel {
     pub fn origin(self) -> Origin {
         match self {
             Self::File => Origin::File,
-            _ => Origin::Connection,
+            Self::CalDav
+            | Self::Google
+            | Self::Outlook
+            | Self::Itip
+            | Self::Hub
+            | Self::Subscription => Origin::Connection,
         }
     }
 }
