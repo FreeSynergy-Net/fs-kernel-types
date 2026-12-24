@@ -4,8 +4,8 @@ use std::collections::BTreeMap;
 
 use fs_kernel_types::contract_name::CheckedName;
 use fs_kernel_types::kernel_object::{
-    Anchor, FINGERPRINT_LEN, Fingerprint, FloorFact, FloorList, HighEntry, HighWater, KernelName,
-    Rollback, floor_encoding, reserves, same_name_folded,
+    Anchor, ContentDigest, FINGERPRINT_LEN, Fingerprint, FloorFact, FloorList, HighEntry,
+    HighWater, KernelName, Rollback, floor_encoding, reserves, same_name_folded,
 };
 use fs_kernel_types::{TypeProblem, floor_facts};
 
@@ -21,12 +21,12 @@ fn mark(entries: &[(&str, &str, u8)], set: u8) -> HighWater {
             .map(|(n, v, d)| {
                 let entry = HighEntry {
                     version: v.parse().unwrap(),
-                    digest: fp(*d),
+                    digest: ContentDigest::from_bytes([*d; 32]),
                 };
                 (KernelName::parse(n).unwrap(), entry)
             })
             .collect::<BTreeMap<_, _>>(),
-        set_digest: fp(set),
+        set_digest: ContentDigest::from_bytes([set; 32]),
     }
 }
 
@@ -89,11 +89,11 @@ fn a_prefix_reserves_by_whole_segment() {
 
 #[test]
 fn only_the_primary_signs_entries() {
-    let none = Anchor::new(fp(0xaa), None);
+    let none = Anchor::new(fp(0xaa), None).unwrap();
     assert!(none.is_primary(&fp(0xaa)));
     assert!(!none.is_primary(&fp(0xbb)));
     assert!(none.second_key().is_none());
-    let two = Anchor::new(fp(0xaa), Some(fp(0xbb)));
+    let two = Anchor::new(fp(0xaa), Some(fp(0xbb))).unwrap();
     assert!(two.is_primary(&fp(0xaa)));
     assert!(
         !two.is_primary(&fp(0xbb)),
@@ -104,12 +104,12 @@ fn only_the_primary_signs_entries() {
 
 #[test]
 fn a_handover_needs_both_keys_and_a_second_key_none_never() {
-    let none = Anchor::new(fp(0xaa), None);
+    let none = Anchor::new(fp(0xaa), None).unwrap();
     let (a, b) = (fp(0xaa), fp(0xbb));
     assert!(!none.handover_signers_ok(Some(&a), Some(&b)));
     assert!(!none.handover_signers_ok(Some(&a), Some(&a)));
     assert!(!none.handover_signers_ok(None, None));
-    let two = Anchor::new(fp(0xaa), Some(fp(0xbb)));
+    let two = Anchor::new(fp(0xaa), Some(fp(0xbb))).unwrap();
     assert!(two.handover_signers_ok(Some(&a), Some(&b)));
     assert!(two.handover_signers_ok(Some(&b), Some(&a)));
     assert!(!two.handover_signers_ok(Some(&a), None));
@@ -270,4 +270,22 @@ fn the_problem_words_are_stable() {
     for (problem, code) in words {
         assert_eq!(problem.code(), code);
     }
+}
+
+#[test]
+fn an_anchor_refuses_a_second_key_equal_to_the_primary() {
+    assert_eq!(
+        Anchor::new(fp(0xaa), Some(fp(0xaa))).unwrap_err(),
+        TypeProblem::KernelBadFingerprint,
+        "so handover_signers_ok(p, p) can never be true: such an anchor does not exist"
+    );
+}
+
+#[test]
+fn a_content_digest_is_32_bytes_hex_and_not_a_fingerprint() {
+    let d = ContentDigest::from_bytes([0x0a; 32]);
+    assert_eq!(d.to_string(), "0a".repeat(32));
+    assert_eq!(d.as_bytes(), &[0x0a; 32]);
+    assert_eq!(format!("{d:?}"), format!("ContentDigest({d})"));
+    assert_ne!(d, ContentDigest::from_bytes([0x0b; 32]));
 }

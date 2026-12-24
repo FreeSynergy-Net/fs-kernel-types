@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 
 use semver::Version;
 
-use super::{Fingerprint, KernelName};
+use super::{ContentDigest, KernelName};
 use crate::TypeProblem;
 
 /// Pattern: Value Object - the highest state accepted of ONE kernel object: its version and the digest of its content.
@@ -15,7 +15,7 @@ pub struct HighEntry {
     /// The highest accepted version.
     pub version: Version,
     /// The digest of the content at that version.
-    pub digest: Fingerprint,
+    pub digest: ContentDigest,
 }
 
 /// Pattern: Value Object - the highest state ever accepted: version and digest per kernel name, plus the digest of the
@@ -25,7 +25,7 @@ pub struct HighWater {
     /// The highest accepted state per kernel name.
     pub entries: BTreeMap<KernelName, HighEntry>,
     /// The digest of the whole set at that state.
-    pub set_digest: Fingerprint,
+    pub set_digest: ContentDigest,
 }
 
 /// Why a state is below the mark. The problem word is `kernel-object.rollback` in every case.

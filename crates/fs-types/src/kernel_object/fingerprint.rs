@@ -63,12 +63,18 @@ pub struct Anchor {
 
 impl Anchor {
     /// The anchor of `primary` and an optional second offline key.
-    #[must_use]
-    pub fn new(primary: Fingerprint, second_key: Option<Fingerprint>) -> Self {
-        Self {
+    ///
+    /// # Errors
+    /// `KernelBadFingerprint` (`kernel-object.bad-fingerprint`): the second key equals the primary one. Two equal keys
+    /// are one key; it must never pass as a second offline key.
+    pub fn new(primary: Fingerprint, second_key: Option<Fingerprint>) -> Result<Self, TypeProblem> {
+        if second_key.as_ref() == Some(&primary) {
+            return Err(TypeProblem::KernelBadFingerprint);
+        }
+        Ok(Self {
             primary,
             second_key,
-        }
+        })
     }
 
     /// The kernel publisher's key fingerprint.
