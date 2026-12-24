@@ -1,0 +1,170 @@
+# E-mail address (fs-kernel-types EmailAddress via ContactValue::parse). canonical = as_str, canonical_ascii = ascii().
+
+[[case]]
+input = "ada@example.org"
+verdict = "accept"
+canonical = "ada@example.org"
+canonical_ascii = "ada@example.org"
+
+[[case]]
+input = "a.b+tag@mail.example.co.uk"
+verdict = "accept"
+canonical = "a.b+tag@mail.example.co.uk"
+canonical_ascii = "a.b+tag@mail.example.co.uk"
+
+[[case]]
+input = " x_y@a-b.de "
+verdict = "accept"
+canonical = "x_y@a-b.de"
+canonical_ascii = "x_y@a-b.de"
+note = "spaces around are trimmed"
+
+[[case]]
+input = "ada@Example.ORG"
+verdict = "accept"
+canonical = "ada@example.org"
+canonical_ascii = "ada@example.org"
+note = "domain case is folded"
+
+[[case]]
+input = "Ada@example.org"
+verdict = "accept"
+canonical = "Ada@example.org"
+canonical_ascii = "Ada@example.org"
+note = "local part is NOT folded"
+
+[[case]]
+input = "ada@bücher.example"
+verdict = "accept"
+canonical = "ada@bücher.example"
+canonical_ascii = "ada@xn--bcher-kva.example"
+
+[[case]]
+input = "ada@xn--bcher-kva.example"
+verdict = "accept"
+canonical = "ada@bücher.example"
+canonical_ascii = "ada@xn--bcher-kva.example"
+note = "punycode in, Unicode out"
+
+[[case]]
+input = "ada@BÜCHER.example"
+verdict = "accept"
+canonical = "ada@bücher.example"
+canonical_ascii = "ada@xn--bcher-kva.example"
+
+[[case]]
+input = "ada@exam\u00ADple.org"
+verdict = "accept"
+canonical = "ada@example.org"
+canonical_ascii = "ada@example.org"
+note = "soft hyphen dropped"
+
+[[case]]
+input = "ada@ｅｘａｍｐｌｅ.org"
+verdict = "accept"
+canonical = "ada@example.org"
+canonical_ascii = "ada@example.org"
+note = "wide forms folded"
+
+[[case]]
+input = "x@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.org"
+verdict = "accept"
+canonical = "x@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.org"
+canonical_ascii = "x@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.org"
+note = "label of 63 is the edge"
+
+[[case]]
+input = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.org"
+verdict = "accept"
+canonical = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.org"
+canonical_ascii = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.org"
+note = "local part of 64 is the edge"
+
+[[case]]
+input = "a@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+verdict = "accept"
+canonical = "a@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+canonical_ascii = "a@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+note = "address of 253 characters is fine"
+
+[[case]]
+input = ""
+verdict = "refuse"
+reason = "Empty"
+
+[[case]]
+input = "ada"
+verdict = "refuse"
+reason = "MissingAt"
+
+[[case]]
+input = "a@b@c.de"
+verdict = "refuse"
+reason = "ManyAt"
+
+[[case]]
+input = "@example.org"
+verdict = "refuse"
+reason = "EmptyLocal"
+
+[[case]]
+input = "ada@"
+verdict = "refuse"
+reason = "EmptyDomain"
+
+[[case]]
+input = "a b@example.org"
+verdict = "refuse"
+reason = "LocalCharacter"
+
+[[case]]
+input = ".a@example.org"
+verdict = "refuse"
+reason = "LocalCharacter"
+
+[[case]]
+input = "a.@example.org"
+verdict = "refuse"
+reason = "LocalCharacter"
+
+[[case]]
+input = "a..b@example.org"
+verdict = "refuse"
+reason = "LocalCharacter"
+
+[[case]]
+input = "ada@localhost"
+verdict = "refuse"
+reason = "DomainWithoutDot"
+
+[[case]]
+input = "ada@-bad.example"
+verdict = "refuse"
+reason = "BadDomain"
+
+[[case]]
+input = "ada@exa mple.org"
+verdict = "refuse"
+reason = "BadDomain"
+
+[[case]]
+input = "x@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.org"
+verdict = "refuse"
+reason = "BadDomain"
+note = "label of 64 is one too long"
+
+[[case]]
+input = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.org"
+verdict = "refuse"
+reason = "LocalTooLong"
+
+[[case]]
+input = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+verdict = "refuse"
+reason = "AddressTooLong"
+
+[[case]]
+input = "a@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+verdict = "refuse"
+reason = "AddressTooLong"
+note = "254 is the limit, 255 refused"

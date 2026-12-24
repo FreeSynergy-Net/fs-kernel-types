@@ -11,7 +11,8 @@
 
 use crate::{BasicValue, Reference, TypeProblem, UcumCode};
 
-/// An ISO 4217 alphabetic currency code; only [`UnitRef::currency`] builds one, so it is always three capital letters.
+/// An ISO 4217 alphabetic currency code; only [`UnitRef::currency`] builds one, so it is always a code of the shipped list
+/// (`data/iso4217.toml`, versioned data; `XXX`, "no currency involved", is one of them).
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct CurrencyCode(String);
 
@@ -51,6 +52,27 @@ pub enum UnitRef {
 }
 
 const CURRENCY: &str = "iso4217:";
+
+/// The ISO 4217 list as shipped data (a new edition is a new version of the file).
+const ISO_4217: &str = include_str!("../data/iso4217.toml");
+
+fn currency_codes() -> &'static std::collections::HashSet<String> {
+    static CODES: std::sync::OnceLock<std::collections::HashSet<String>> =
+        std::sync::OnceLock::new();
+    CODES.get_or_init(|| {
+        let table: toml::Table = ISO_4217.parse().unwrap_or_default();
+        table
+            .get("codes")
+            .and_then(toml::Value::as_array)
+            .map(|codes| {
+                codes
+                    .iter()
+                    .filter_map(|c| c.as_str().map(str::to_owned))
+                    .collect()
+            })
+            .unwrap_or_default()
+    })
+}
 const ECE: &str = "rec20:";
 const UCUM: &str = "ucum:";
 
@@ -58,9 +80,10 @@ impl UnitRef {
     /// A currency from its ISO 4217 alphabetic code.
     ///
     /// # Errors
-    /// [`TypeProblem::BadUnit`] unless it is three capital ASCII letters.
+    /// [`TypeProblem::BadUnit`] unless it is a code of the shipped ISO 4217 list (`data/iso4217.toml`): three capital
+    /// letters is the form, the list says whether the code exists (`ZZZ` does not).
     pub fn currency(code: &str) -> Result<Self, TypeProblem> {
-        let ok = code.len() == 3 && code.bytes().all(|c| c.is_ascii_uppercase());
+        let ok = currency_codes().contains(code);
         ok.then(|| Self::Currency(CurrencyCode(code.to_owned())))
             .ok_or(TypeProblem::BadUnit)
     }

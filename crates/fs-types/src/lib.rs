@@ -65,6 +65,8 @@ pub const SCHEMA_DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/schema");
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic, unused_parens, dead_code, missing_docs)]
 pub mod types_capnp;
+#[cfg(feature = "check-cases")]
+pub mod check_cases;
 pub mod coded;
 pub mod contract_name;
 pub mod interface;

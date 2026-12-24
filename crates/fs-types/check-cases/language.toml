@@ -1,0 +1,102 @@
+# Language (BCP 47 / RFC 5646 well-formed, case normalised), BasicValue; registration at IANA is NOT checked
+
+[[case]]
+input = "de"
+verdict = "accept"
+canonical = "de"
+
+[[case]]
+input = "pt-BR"
+verdict = "accept"
+canonical = "pt-BR"
+
+[[case]]
+input = "zh-Hant-TW"
+verdict = "accept"
+canonical = "zh-Hant-TW"
+
+[[case]]
+input = "DE"
+verdict = "accept"
+canonical = "de"
+note = "case normalised"
+
+[[case]]
+input = "pt-br"
+verdict = "accept"
+canonical = "pt-BR"
+
+[[case]]
+input = "zh-hant-tw"
+verdict = "accept"
+canonical = "zh-Hant-TW"
+
+[[case]]
+input = " en-GB "
+verdict = "accept"
+canonical = "en-GB"
+note = "trimmed"
+
+[[case]]
+input = "und"
+verdict = "accept"
+canonical = "und"
+
+[[case]]
+input = "de-CH-1996"
+verdict = "accept"
+canonical = "de-CH-1996"
+note = "variant"
+
+[[case]]
+input = "en-u-ca-gregory"
+verdict = "accept"
+canonical = "en-u-ca-gregory"
+note = "extension"
+
+[[case]]
+input = "x-private"
+verdict = "accept"
+canonical = "x-private"
+note = "private use only"
+
+[[case]]
+input = ""
+verdict = "refuse"
+reason = "Empty"
+
+[[case]]
+input = "d"
+verdict = "refuse"
+reason = "BadLanguage"
+
+[[case]]
+input = "de_DE"
+verdict = "refuse"
+reason = "BadLanguage"
+note = "underscore"
+
+[[case]]
+input = "de-"
+verdict = "refuse"
+reason = "BadLanguage"
+
+[[case]]
+input = "de--CH"
+verdict = "refuse"
+reason = "BadLanguage"
+
+[[case]]
+input = "toolongsubtag-x"
+verdict = "refuse"
+reason = "BadLanguage"
+
+[[case]]
+input = "de CH"
+verdict = "refuse"
+reason = "BadLanguage"
+
+[[case]]
+input = "12"
+verdict = "refuse"
+reason = "BadLanguage"

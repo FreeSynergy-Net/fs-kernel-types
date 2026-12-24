@@ -1,0 +1,133 @@
+# Decimal (xsd:decimal text form, 64-bit mantissa, at most 18 places); parse + Display
+
+[[case]]
+input = "0"
+verdict = "accept"
+canonical = "0"
+
+[[case]]
+input = "12"
+verdict = "accept"
+canonical = "12"
+
+[[case]]
+input = "-12"
+verdict = "accept"
+canonical = "-12"
+
+[[case]]
+input = "+12"
+verdict = "accept"
+canonical = "12"
+note = "plus sign dropped"
+
+[[case]]
+input = "1.5"
+verdict = "accept"
+canonical = "1.5"
+
+[[case]]
+input = "1.50"
+verdict = "accept"
+canonical = "1.50"
+note = "trailing zeros are kept (scale is part of the value)"
+
+[[case]]
+input = ".5"
+verdict = "accept"
+canonical = "0.5"
+note = "xsd:decimal allows .5"
+
+[[case]]
+input = "5."
+verdict = "accept"
+canonical = "5"
+note = "xsd:decimal allows 5."
+
+[[case]]
+input = "-.5"
+verdict = "accept"
+canonical = "-0.5"
+
+[[case]]
+input = " 3.14 "
+verdict = "accept"
+canonical = "3.14"
+note = "trimmed"
+
+[[case]]
+input = "007"
+verdict = "accept"
+canonical = "7"
+note = "leading zeros dropped"
+
+[[case]]
+input = "0.000000000000000001"
+verdict = "accept"
+canonical = "0.000000000000000001"
+note = "18 places is the maximum"
+
+[[case]]
+input = "9223372036854775807"
+verdict = "accept"
+canonical = "9223372036854775807"
+note = "i64 mantissa edge"
+
+[[case]]
+input = ""
+verdict = "refuse"
+reason = "Empty"
+
+[[case]]
+input = "."
+verdict = "refuse"
+reason = "BadDecimal"
+
+[[case]]
+input = "-"
+verdict = "refuse"
+reason = "BadDecimal"
+
+[[case]]
+input = "abc"
+verdict = "refuse"
+reason = "BadDecimal"
+
+[[case]]
+input = "1,5"
+verdict = "refuse"
+reason = "BadDecimal"
+note = "comma is not the text form"
+
+[[case]]
+input = "1e3"
+verdict = "refuse"
+reason = "BadDecimal"
+note = "no exponent"
+
+[[case]]
+input = "1 000"
+verdict = "refuse"
+reason = "BadDecimal"
+
+[[case]]
+input = "--1"
+verdict = "refuse"
+reason = "BadDecimal"
+
+[[case]]
+input = "1.2.3"
+verdict = "refuse"
+reason = "BadDecimal"
+
+[[case]]
+input = "0.0000000000000000001"
+verdict = "refuse"
+reason = "OutOfRange"
+note = "19 places"
+
+[[case]]
+input = "9223372036854775808"
+verdict = "refuse"
+reason = "OutOfRange"
+note = "more than 64 bit"

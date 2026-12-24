@@ -1,0 +1,154 @@
+# UnitRef (money is a Measure whose unit is iso4217:<CODE>); parse + canonical
+
+[[case]]
+input = "iso4217:EUR"
+verdict = "accept"
+canonical = "iso4217:EUR"
+note = "money: a currency unit of a Measure"
+
+[[case]]
+input = "iso4217:USD"
+verdict = "accept"
+canonical = "iso4217:USD"
+
+[[case]]
+input = " iso4217:CHF "
+verdict = "accept"
+canonical = "iso4217:CHF"
+note = "trimmed"
+
+[[case]]
+input = "iso4217:ZZZ"
+verdict = "refuse"
+reason = "BadUnit"
+note = "three capital letters but not in the ISO 4217 list (data/iso4217.toml)"
+
+[[case]]
+input = "iso4217:XXX"
+verdict = "accept"
+canonical = "iso4217:XXX"
+note = "XXX is the ISO code for no currency involved"
+
+[[case]]
+input = "iso4217:XTS"
+verdict = "accept"
+canonical = "iso4217:XTS"
+note = "XTS is reserved for testing and is in the list"
+
+[[case]]
+input = "iso4217:eur"
+verdict = "refuse"
+reason = "BadUnit"
+note = "capitals only"
+
+[[case]]
+input = "iso4217:EU"
+verdict = "refuse"
+reason = "BadUnit"
+
+[[case]]
+input = "iso4217:EURO"
+verdict = "refuse"
+reason = "BadUnit"
+
+[[case]]
+input = "iso4217:"
+verdict = "refuse"
+reason = "BadUnit"
+
+[[case]]
+input = "iso4217:E1R"
+verdict = "refuse"
+reason = "BadUnit"
+
+[[case]]
+input = "rec20:KGM"
+verdict = "accept"
+canonical = "rec20:KGM"
+
+[[case]]
+input = "rec20:C62"
+verdict = "accept"
+canonical = "rec20:C62"
+
+[[case]]
+input = "rec20:H"
+verdict = "accept"
+canonical = "rec20:H"
+note = "one character is the lower edge"
+
+[[case]]
+input = "rec20:"
+verdict = "refuse"
+reason = "BadUnit"
+
+[[case]]
+input = "rec20:kgm"
+verdict = "refuse"
+reason = "BadUnit"
+
+[[case]]
+input = "rec20:ABCD"
+verdict = "refuse"
+reason = "BadUnit"
+note = "four characters"
+
+[[case]]
+input = "ucum:kg"
+verdict = "accept"
+canonical = "ucum:kg"
+
+[[case]]
+input = "ucum:[lb_av]"
+verdict = "accept"
+canonical = "ucum:[lb_av]"
+
+[[case]]
+input = "ucum:Cel"
+verdict = "accept"
+canonical = "ucum:Cel"
+
+[[case]]
+input = "ucum:m/s2"
+verdict = "accept"
+canonical = "ucum:m/s2"
+note = "FORM ONLY: no unit table lookup in the code check"
+
+[[case]]
+input = "ucum:"
+verdict = "refuse"
+reason = "Empty"
+
+[[case]]
+input = "ucum:kg m"
+verdict = "refuse"
+reason = "BadUnit"
+note = "a space"
+
+[[case]]
+input = "ucum:kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+verdict = "refuse"
+reason = "TooLong"
+note = "longer than the UCUM code maximum"
+
+[[case]]
+input = ""
+verdict = "refuse"
+reason = "Empty"
+
+[[case]]
+input = "  "
+verdict = "refuse"
+reason = "Empty"
+
+[[case]]
+input = "https://example.org/units/ounce"
+verdict = "accept"
+canonical = "https://example.org/units/ounce"
+note = "a unit of our own is an absolute IRI"
+
+[[case]]
+input = "ounce"
+verdict = "refuse"
+reason = "NotAbsolute"
+note = "a bare word is not an absolute IRI"

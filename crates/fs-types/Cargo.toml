@@ -10,6 +10,9 @@ publish = ["freesynergy"]
 include = ["src/**", "schema/**", "tests/**", "examples/**", "DESIGN.md", "SHOWS.md", "data/**", "LICENSE-MIT", "LICENSE-APACHE"]
 
 [features]
+# The shared accept/refuse cases of the value checkers (`check_cases`, files in `check-cases/`): test equipment, off by default.
+# The format children that take a checker over read the SAME files as a dev-dependency, until the checker has moved (count 0).
+check-cases = []
 # The stored and wire form of `ObjectId` and `ActivityKind` (that of `uuid::Uuid`, and the word).
 serde = ["dep:serde", "uuid/serde"]
 # `ObjectId::new`: needs a clock and randomness, so a reader of ids does not pull them in.

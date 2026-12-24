@@ -1,0 +1,70 @@
+# Media type name (RFC 6838 shape, no parameters), MediaTypeName via BasicValue; canonical lower case
+
+[[case]]
+input = "text/markdown"
+verdict = "accept"
+canonical = "text/markdown"
+
+[[case]]
+input = "Text/Markdown"
+verdict = "accept"
+canonical = "text/markdown"
+note = "lower-cased"
+
+[[case]]
+input = " application/json "
+verdict = "accept"
+canonical = "application/json"
+note = "trimmed"
+
+[[case]]
+input = "application/vnd.api+json"
+verdict = "accept"
+canonical = "application/vnd.api+json"
+
+[[case]]
+input = "image/svg+xml"
+verdict = "accept"
+canonical = "image/svg+xml"
+
+[[case]]
+input = "application/x-freedesktop-appstream-component"
+verdict = "accept"
+canonical = "application/x-freedesktop-appstream-component"
+
+[[case]]
+input = ""
+verdict = "refuse"
+reason = "Empty"
+
+[[case]]
+input = "text"
+verdict = "refuse"
+reason = "BadMediaType"
+note = "no slash"
+
+[[case]]
+input = "text/"
+verdict = "refuse"
+reason = "BadMediaType"
+
+[[case]]
+input = "/markdown"
+verdict = "refuse"
+reason = "BadMediaType"
+
+[[case]]
+input = "text/markdown; charset=utf-8"
+verdict = "refuse"
+reason = "BadMediaType"
+note = "parameters are refused"
+
+[[case]]
+input = "text/mark down"
+verdict = "refuse"
+reason = "BadMediaType"
+
+[[case]]
+input = "text/markdown/extra"
+verdict = "refuse"
+reason = "BadMediaType"

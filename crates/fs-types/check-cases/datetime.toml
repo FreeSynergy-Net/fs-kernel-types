@@ -1,0 +1,85 @@
+# DateTime (RFC 3339 date-time with offset), BasicValue
+
+[[case]]
+input = "2026-12-24T10:30:00Z"
+verdict = "accept"
+canonical = "2026-12-24T10:30:00Z"
+
+[[case]]
+input = "2026-12-24T10:30:00+01:00"
+verdict = "accept"
+canonical = "2026-12-24T10:30:00+01:00"
+note = "offset kept"
+
+[[case]]
+input = "2026-12-24t10:30:00z"
+verdict = "accept"
+canonical = "2026-12-24T10:30:00Z"
+note = "lower-case t and z are RFC 3339 and are normalised"
+
+[[case]]
+input = "2026-12-24T10:30:00.5Z"
+verdict = "accept"
+canonical = "2026-12-24T10:30:00.500Z"
+note = "fraction canonical in groups of three"
+
+[[case]]
+input = "2026-12-24T10:30:00.123456Z"
+verdict = "accept"
+canonical = "2026-12-24T10:30:00.123456Z"
+
+[[case]]
+input = "2026-12-24T10:30:00+00:00"
+verdict = "accept"
+canonical = "2026-12-24T10:30:00Z"
+note = "+00:00 is written as Z"
+
+[[case]]
+input = "2026-12-24T23:59:60Z"
+verdict = "accept"
+canonical = "2026-12-24T23:59:60Z"
+note = "leap second is kept as written (measured)"
+
+[[case]]
+input = ""
+verdict = "refuse"
+reason = "Empty"
+
+[[case]]
+input = "2026-12-24"
+verdict = "refuse"
+reason = "BadDateTime"
+note = "date only"
+
+[[case]]
+input = "2026-12-24 10:30:00Z"
+verdict = "accept"
+canonical = "2026-12-24T10:30:00Z"
+note = "a space instead of T is accepted (chrono) and written with T (measured; RFC 3339 allows it by note, a looseness to keep or tighten by a row)"
+
+[[case]]
+input = "2026-12-24T10:30:00"
+verdict = "refuse"
+reason = "BadDateTime"
+note = "offset is required"
+
+[[case]]
+input = "2026-12-24T10:30:00-00:00"
+verdict = "refuse"
+reason = "BadDateTime"
+note = "unknown offset is not representable"
+
+[[case]]
+input = "2026-12-24T24:00:00Z"
+verdict = "refuse"
+reason = "BadDateTime"
+
+[[case]]
+input = "2026-13-24T10:30:00Z"
+verdict = "refuse"
+reason = "BadDateTime"
+
+[[case]]
+input = "2026-12-24T10:30Z"
+verdict = "refuse"
+reason = "BadDateTime"

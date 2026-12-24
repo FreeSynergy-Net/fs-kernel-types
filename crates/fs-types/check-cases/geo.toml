@@ -1,0 +1,100 @@
+# GeoPoint from a geo: URI (RFC 5870), canonical = to_geo_uri()
+
+[[case]]
+input = "geo:48.2,16.37"
+verdict = "accept"
+canonical = "geo:48.2,16.37"
+
+[[case]]
+input = "geo:48.2,16.37,170"
+verdict = "accept"
+canonical = "geo:48.2,16.37,170"
+note = "height"
+
+[[case]]
+input = "geo:48.2,16.37;u=20"
+verdict = "accept"
+canonical = "geo:48.2,16.37;u=20"
+note = "uncertainty"
+
+[[case]]
+input = "geo:48.201,16.3695,170.5;u=20"
+verdict = "accept"
+canonical = "geo:48.201,16.3695,170.5;u=20"
+
+[[case]]
+input = " geo:-33.8688,151.2093 "
+verdict = "accept"
+canonical = "geo:-33.8688,151.2093"
+note = "trimmed"
+
+[[case]]
+input = "geo:90,-180"
+verdict = "accept"
+canonical = "geo:90,-180"
+note = "edges: lat 90 and lon -180 are in"
+
+[[case]]
+input = "geo:0,0;crs=wgs84"
+verdict = "accept"
+canonical = "geo:0,0"
+note = "crs=wgs84 is accepted and dropped"
+
+[[case]]
+input = ""
+verdict = "refuse"
+reason = "Empty"
+
+[[case]]
+input = "  "
+verdict = "refuse"
+reason = "Empty"
+
+[[case]]
+input = "48.2,16.37"
+verdict = "refuse"
+reason = "BadPlace"
+note = "no geo: scheme"
+
+[[case]]
+input = "geo:48.2"
+verdict = "refuse"
+reason = "BadPlace"
+
+[[case]]
+input = "geo:a,b"
+verdict = "refuse"
+reason = "BadPlace"
+
+[[case]]
+input = "geo:48.2,16.37;crs=epsg:3857"
+verdict = "refuse"
+reason = "BadPlace"
+note = "other coordinate system"
+
+[[case]]
+input = "geo:91,0"
+verdict = "refuse"
+reason = "PlaceRange"
+
+[[case]]
+input = "geo:-91,0"
+verdict = "refuse"
+reason = "PlaceRange"
+
+[[case]]
+input = "geo:0,180"
+verdict = "accept"
+canonical = "geo:0,-180"
+note = "lon 180 is folded to -180 (measured)"
+
+[[case]]
+input = "geo:0,181"
+verdict = "refuse"
+reason = "PlaceRange"
+
+[[case]]
+input = "geo:48.2,16.37;u=-1"
+verdict = "refuse"
+reason = "OutOfRange"
+note = "negative uncertainty"

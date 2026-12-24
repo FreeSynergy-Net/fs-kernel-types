@@ -1,0 +1,112 @@
+# Phone number (PhoneNumber::parse, parse_in when locale is set). canonical = as_str.
+
+[[case]]
+input = "+49 30 12345678"
+verdict = "accept"
+canonical = "+493012345678"
+
+[[case]]
+input = "+1 (415) 555-2671"
+verdict = "accept"
+canonical = "+14155552671"
+
+[[case]]
+input = "+44.20/7946-0958"
+note = "separators: space hyphen dot slash brackets"
+verdict = "accept"
+canonical = "+442079460958"
+
+[[case]]
+input = "+49 (0)30 12345678"
+verdict = "accept"
+canonical = "+4903012345678"
+note = "trunk zero after the country code is kept"
+
+[[case]]
+input = " +4930123456 "
+note = "trimmed"
+verdict = "accept"
+canonical = "+4930123456"
+
+[[case]]
+input = "+1234567"
+note = "7 digits is the lower edge"
+verdict = "accept"
+canonical = "+1234567"
+
+[[case]]
+input = "+123456789012345"
+note = "15 digits is the upper edge"
+verdict = "accept"
+canonical = "+123456789012345"
+
+[[case]]
+input = ""
+verdict = "refuse"
+reason = "Empty"
+
+[[case]]
+input = "030 12345"
+note = "no + and no locale"
+verdict = "refuse"
+reason = "NoCountryCode"
+
+[[case]]
+input = "+"
+verdict = "refuse"
+reason = "NoCountryCode"
+
+[[case]]
+input = "+0301234567"
+note = "country code cannot start with 0"
+verdict = "refuse"
+reason = "NoCountryCode"
+
+[[case]]
+input = "+49 30 abc"
+verdict = "refuse"
+reason = "PhoneCharacter"
+
+[[case]]
+input = "+49-30_123456"
+verdict = "refuse"
+reason = "PhoneCharacter"
+
+[[case]]
+input = "+123456"
+note = "6 digits"
+verdict = "refuse"
+reason = "PhoneLength"
+
+[[case]]
+input = "+1234567890123456"
+note = "16 digits"
+verdict = "refuse"
+reason = "PhoneLength"
+
+[[case]]
+input = "030 12345678"
+locale = "de-DE"
+verdict = "accept"
+canonical = "+493012345678"
+note = "local number completed by the caller's region"
+
+[[case]]
+input = "030 12345678"
+locale = "de"
+verdict = "refuse"
+reason = "NoCountryCode"
+note = "locale names no region"
+
+[[case]]
+input = "030 abc"
+locale = "de-DE"
+verdict = "refuse"
+reason = "PhoneCharacter"
+
+[[case]]
+input = "+49 30 12345678"
+locale = "fr-FR"
+verdict = "accept"
+canonical = "+493012345678"
+note = "+ ignores the locale"

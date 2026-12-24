@@ -1,0 +1,125 @@
+# Gtin (GS1 GTIN-8/12/13/14, check digit via the foreign crate gtin-validate behind our type); kept as the 14-digit form, canonical = the SHORTEST of the four forms
+
+[[case]]
+input = "96385074"
+verdict = "accept"
+canonical = "96385074"
+note = "GTIN-8"
+
+[[case]]
+input = "012345678905"
+verdict = "accept"
+canonical = "012345678905"
+note = "GTIN-12 (UPC-A)"
+
+[[case]]
+input = "4006381333931"
+verdict = "accept"
+canonical = "4006381333931"
+note = "GTIN-13 (EAN-13)"
+
+[[case]]
+input = "12345678901231"
+verdict = "accept"
+canonical = "12345678901231"
+note = "GTIN-14"
+
+[[case]]
+input = " 4006381333931 "
+verdict = "accept"
+canonical = "4006381333931"
+note = "trimmed"
+
+[[case]]
+input = "0012345678905"
+verdict = "accept"
+canonical = "012345678905"
+note = "GTIN-13 with a left zero is the same value as the GTIN-12"
+
+[[case]]
+input = "00012345678905"
+verdict = "accept"
+canonical = "012345678905"
+
+[[case]]
+input = "00012345678905"
+verdict = "accept"
+canonical = "012345678905"
+note = "GTIN-12 padded to the 14-digit form"
+
+[[case]]
+input = "000096385074"
+verdict = "accept"
+canonical = "96385074"
+note = "GTIN-8 written in 12 digits"
+
+[[case]]
+input = "00000096385074"
+verdict = "accept"
+canonical = "96385074"
+note = "GTIN-8 written in 14 digits"
+
+[[case]]
+input = ""
+verdict = "refuse"
+reason = "Empty"
+
+[[case]]
+input = "4006381333930"
+verdict = "refuse"
+reason = "BadGtinCheckDigit"
+note = "wrong check digit EAN-13"
+
+[[case]]
+input = "96385075"
+verdict = "refuse"
+reason = "BadGtinCheckDigit"
+note = "wrong check digit GTIN-8"
+
+[[case]]
+input = "012345678906"
+verdict = "refuse"
+reason = "BadGtinCheckDigit"
+note = "wrong check digit GTIN-12"
+
+[[case]]
+input = "1234567"
+verdict = "refuse"
+reason = "BadGtin"
+note = "7 digits"
+
+[[case]]
+input = "123456789"
+verdict = "refuse"
+reason = "BadGtin"
+note = "9 digits"
+
+[[case]]
+input = "12345678901"
+verdict = "refuse"
+reason = "BadGtin"
+note = "11 digits"
+
+[[case]]
+input = "123456789012345"
+verdict = "refuse"
+reason = "BadGtin"
+note = "15 digits"
+
+[[case]]
+input = "40063813339X1"
+verdict = "refuse"
+reason = "BadGtin"
+note = "a letter"
+
+[[case]]
+input = "4006-3813-3393"
+verdict = "refuse"
+reason = "BadGtin"
+note = "separators are refused"
+
+[[case]]
+input = "4006381333 931"
+verdict = "refuse"
+reason = "BadGtin"
+note = "inner space"

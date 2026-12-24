@@ -1,0 +1,80 @@
+# Date (RFC 3339 full-date), BasicValue; canonical YYYY-MM-DD
+
+[[case]]
+input = "2026-12-24"
+verdict = "accept"
+canonical = "2026-12-24"
+
+[[case]]
+input = " 2026-12-24 "
+verdict = "accept"
+canonical = "2026-12-24"
+note = "trimmed"
+
+[[case]]
+input = "2024-02-29"
+verdict = "accept"
+canonical = "2024-02-29"
+note = "leap day"
+
+[[case]]
+input = "0001-01-01"
+verdict = "accept"
+canonical = "0001-01-01"
+
+[[case]]
+input = "9999-12-31"
+verdict = "accept"
+canonical = "9999-12-31"
+
+[[case]]
+input = ""
+verdict = "refuse"
+reason = "Empty"
+
+[[case]]
+input = "2026-13-01"
+verdict = "refuse"
+reason = "BadDate"
+
+[[case]]
+input = "2026-00-10"
+verdict = "refuse"
+reason = "BadDate"
+
+[[case]]
+input = "2026-02-29"
+verdict = "refuse"
+reason = "BadDate"
+note = "not a leap year"
+
+[[case]]
+input = "2026-04-31"
+verdict = "refuse"
+reason = "BadDate"
+
+[[case]]
+input = "2026-1-1"
+verdict = "refuse"
+reason = "BadDate"
+note = "shape is fixed"
+
+[[case]]
+input = "20261224"
+verdict = "refuse"
+reason = "BadDate"
+
+[[case]]
+input = "2026/12/24"
+verdict = "refuse"
+reason = "BadDate"
+
+[[case]]
+input = "+026-12-24"
+verdict = "refuse"
+reason = "BadDate"
+
+[[case]]
+input = "2026-12-24T00:00:00Z"
+verdict = "refuse"
+reason = "BadDate"

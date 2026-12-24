@@ -1,0 +1,74 @@
+# Time zone name (IANA tz database, bundled), TimeZoneName via BasicValue
+
+[[case]]
+input = "Europe/Berlin"
+verdict = "accept"
+canonical = "Europe/Berlin"
+
+[[case]]
+input = " Europe/Berlin "
+verdict = "accept"
+canonical = "Europe/Berlin"
+note = "trimmed"
+
+[[case]]
+input = "UTC"
+verdict = "accept"
+canonical = "UTC"
+
+[[case]]
+input = "America/Argentina/Buenos_Aires"
+verdict = "accept"
+canonical = "America/Argentina/Buenos_Aires"
+
+[[case]]
+input = "Etc/GMT+5"
+verdict = "accept"
+canonical = "Etc/GMT+5"
+
+[[case]]
+input = ""
+verdict = "refuse"
+reason = "Empty"
+
+[[case]]
+input = "europe/berlin"
+verdict = "refuse"
+reason = "TimeZoneSpelling"
+note = "database spelling only"
+
+[[case]]
+input = "EUROPE/BERLIN"
+verdict = "refuse"
+reason = "TimeZoneSpelling"
+
+[[case]]
+input = "Europe/Atlantis"
+verdict = "refuse"
+reason = "UnknownTimeZone"
+
+[[case]]
+input = "/Europe/Berlin"
+verdict = "refuse"
+reason = "BadTimeZone"
+
+[[case]]
+input = "Europe/Berlin!"
+verdict = "refuse"
+reason = "BadTimeZone"
+
+[[case]]
+input = "Europe Berlin"
+verdict = "refuse"
+reason = "BadTimeZone"
+
+[[case]]
+input = "Europe/Berlín"
+verdict = "refuse"
+reason = "BadTimeZone"
+
+[[case]]
+input = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+verdict = "refuse"
+reason = "BadTimeZone"
+note = "longer than the maximum name length"
