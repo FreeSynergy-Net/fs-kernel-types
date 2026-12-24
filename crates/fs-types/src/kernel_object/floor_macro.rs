@@ -7,8 +7,8 @@
 /// ```
 /// fs_kernel_types::floor_facts! {
 ///     pub const FLOOR_FACTS;
-///     pub const ROOTS = ("kernel.roots", "1.0.0", b"\x01\x02");
-///     pub const GUARD = ("kernel.guard", "1.0.0", b"\x03");
+///     pub const ROOTS = ("kernel.roots", "1.0.0", &[1; 32]);
+///     pub const GUARD = ("kernel.guard", "1.0.0", &[3; 32]);
 /// }
 /// let list = fs_kernel_types::kernel_object::FloorList::new(FLOOR_FACTS).unwrap();
 /// assert_eq!(list.facts().len(), 2);

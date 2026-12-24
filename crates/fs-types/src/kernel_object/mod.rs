@@ -5,8 +5,8 @@
 //!
 //! * [`KernelName`]: the reserved namespace word `kernel.<name>`; [`reserves`] and [`same_name_folded`] are the two
 //!   comparisons of the reuse and prefix checks.
-//! * [`Fingerprint`] and [`Anchor`]: the trust anchor as opaque bytes. There is no function that rotates it.
-//! * [`FloorFact`], [`FloorList`], [`floor_digest`] and the macro `floor_facts!` (at the crate root): the floor facts,
+//! * [`Fingerprint`] and [`Anchor`]: the trust anchor as opaque bytes. There is no function that rotates it. The sealed crate's `admit` must use the COMPILED anchor const, never an `Anchor` argument.
+//! * [`FloorFact`], [`FloorList`], [`floor_encoding`] and the macro `floor_facts!` (at the crate root): the floor facts,
 //!   each written once.
 //! * [`HighWater`] and [`Rollback`]: the rollback mark as a value; keeping it outside the store is the host's job.
 //!
@@ -18,7 +18,7 @@ mod floor_macro;
 mod high_water;
 mod name;
 
-pub use fingerprint::{Anchor, Fingerprint};
-pub use floor::{FloorFact, FloorList, floor_digest};
-pub use high_water::{HighWater, Rollback};
+pub use fingerprint::{Anchor, FINGERPRINT_LEN, Fingerprint};
+pub use floor::{FloorEncoding, FloorFact, FloorList, floor_encoding};
+pub use high_water::{HighEntry, HighWater, Rollback};
 pub use name::{KERNEL_NAME_MAX, KERNEL_NAMESPACE, KernelName, reserves, same_name_folded};

@@ -107,6 +107,8 @@ pub enum TypeProblem {
     KernelRollback,
     /// A catalog that refers to a kernel object at another version than the installed one.
     KernelVersionSkew,
+    /// A kernel fingerprint or digest that is not exactly 32 bytes.
+    KernelBadFingerprint,
 }
 
 impl TypeProblem {
@@ -158,6 +160,7 @@ impl TypeProblem {
             Self::KernelThirdParty => "kernel-object.third-party",
             Self::KernelRollback => "kernel-object.rollback",
             Self::KernelVersionSkew => "kernel-object.version-skew",
+            Self::KernelBadFingerprint => "kernel-object.bad-fingerprint",
         }
     }
 }

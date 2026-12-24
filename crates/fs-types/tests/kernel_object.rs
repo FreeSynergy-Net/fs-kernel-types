@@ -4,30 +4,37 @@ use std::collections::BTreeMap;
 
 use fs_kernel_types::contract_name::CheckedName;
 use fs_kernel_types::kernel_object::{
-    Anchor, Fingerprint, FloorFact, FloorList, HighWater, KernelName, Rollback, floor_digest,
-    reserves, same_name_folded,
+    Anchor, FINGERPRINT_LEN, Fingerprint, FloorFact, FloorList, HighEntry, HighWater, KernelName,
+    Rollback, floor_encoding, reserves, same_name_folded,
 };
 use fs_kernel_types::{TypeProblem, floor_facts};
 
-fn fp(b: &[u8]) -> Fingerprint {
-    Fingerprint::new(b).unwrap()
+fn fp(n: u8) -> Fingerprint {
+    Fingerprint::new(&[n; FINGERPRINT_LEN]).unwrap()
 }
 
-fn mark(entries: &[(&str, &str)], digest: u8) -> HighWater {
+/// (name, version, digest byte) per entry.
+fn mark(entries: &[(&str, &str, u8)], set: u8) -> HighWater {
     HighWater {
-        versions: entries
+        entries: entries
             .iter()
-            .map(|(n, v)| (KernelName::parse(n).unwrap(), v.parse().unwrap()))
+            .map(|(n, v, d)| {
+                let entry = HighEntry {
+                    version: v.parse().unwrap(),
+                    digest: fp(*d),
+                };
+                (KernelName::parse(n).unwrap(), entry)
+            })
             .collect::<BTreeMap<_, _>>(),
-        set_digest: fp(&[digest]),
+        set_digest: fp(set),
     }
 }
 
 floor_facts! {
     pub const FACTS;
-    const ROOTS = ("kernel.roots", "1.0.0", b"\x01");
-    const GUARD = ("kernel.guard", "1.2.0", b"\x02");
-    const ACTORS = ("kernel.actors-floor", "1.0.0", b"\x03");
+    const ROOTS = ("kernel.roots", "1.0.0", &[1; 32]);
+    const GUARD = ("kernel.guard", "1.2.0", &[2; 32]);
+    const ACTORS = ("kernel.actors-floor", "1.0.0", &[3; 32]);
 }
 
 #[test]
@@ -81,25 +88,46 @@ fn a_prefix_reserves_by_whole_segment() {
 }
 
 #[test]
-fn second_key_none_is_not_any_key() {
-    let anchor = Anchor {
-        primary: fp(b"\xaa"),
-        second_key: None,
-    };
-    assert!(anchor.is_anchor_key(&fp(b"\xaa")));
-    assert!(!anchor.is_anchor_key(&fp(b"\xbb")));
-    assert!(!anchor.has_second_key());
-    let two = Anchor {
-        second_key: Some(fp(b"\xbb")),
-        ..anchor
-    };
-    assert!(two.is_anchor_key(&fp(b"\xbb")) && !two.is_anchor_key(&fp(b"\xcc")));
+fn only_the_primary_signs_entries() {
+    let none = Anchor::new(fp(0xaa), None);
+    assert!(none.is_primary(&fp(0xaa)));
+    assert!(!none.is_primary(&fp(0xbb)));
+    assert!(none.second_key().is_none());
+    let two = Anchor::new(fp(0xaa), Some(fp(0xbb)));
+    assert!(two.is_primary(&fp(0xaa)));
+    assert!(
+        !two.is_primary(&fp(0xbb)),
+        "the second key never signs entries"
+    );
+    assert_eq!(two.primary(), &fp(0xaa));
 }
 
 #[test]
-fn fingerprint_is_hex_and_never_empty() {
-    assert_eq!(fp(&[0x0a, 0xff]).to_string(), "0aff");
-    assert_eq!(Fingerprint::new(&[]).unwrap_err(), TypeProblem::Empty);
+fn a_handover_needs_both_keys_and_a_second_key_none_never() {
+    let none = Anchor::new(fp(0xaa), None);
+    let (a, b) = (fp(0xaa), fp(0xbb));
+    assert!(!none.handover_signers_ok(Some(&a), Some(&b)));
+    assert!(!none.handover_signers_ok(Some(&a), Some(&a)));
+    assert!(!none.handover_signers_ok(None, None));
+    let two = Anchor::new(fp(0xaa), Some(fp(0xbb)));
+    assert!(two.handover_signers_ok(Some(&a), Some(&b)));
+    assert!(two.handover_signers_ok(Some(&b), Some(&a)));
+    assert!(!two.handover_signers_ok(Some(&a), None));
+    assert!(!two.handover_signers_ok(None, Some(&b)));
+    assert!(!two.handover_signers_ok(Some(&a), Some(&a)));
+    assert!(!two.handover_signers_ok(Some(&b), Some(&b)));
+    assert!(!two.handover_signers_ok(Some(&a), Some(&fp(0xcc))));
+}
+
+#[test]
+fn fingerprint_is_hex_and_exactly_32_bytes() {
+    assert_eq!(fp(0x0a).to_string(), "0a".repeat(32));
+    for n in [0, 1, 31, 33, 64] {
+        assert_eq!(
+            Fingerprint::new(&vec![1; n]).unwrap_err(),
+            TypeProblem::KernelBadFingerprint
+        );
+    }
 }
 
 #[test]
@@ -118,21 +146,24 @@ fn the_list_is_the_facts_row_of_the_macro() {
 #[test]
 fn floor_names_clash_case_folded_and_facts_are_checked() {
     let mut twice = FACTS.to_vec();
-    twice.push(FloorFact::new("kernel.roots", "2.0.0", b"\x09"));
+    twice.push(FloorFact::new("kernel.roots", "2.0.0", &[9; 32]));
     assert_eq!(
         FloorList::new(&twice).unwrap_err(),
         TypeProblem::KernelFloorName
     );
     let bad = [
         (
-            FloorFact::new("roots", "1.0.0", b"\x01"),
+            FloorFact::new("roots", "1.0.0", &[1; 32]),
             TypeProblem::KernelBadName,
         ),
         (
-            FloorFact::new("kernel.a", "one", b"\x01"),
+            FloorFact::new("kernel.a", "one", &[1; 32]),
             TypeProblem::BadVersion,
         ),
-        (FloorFact::new("kernel.a", "1.0.0", b""), TypeProblem::Empty),
+        (
+            FloorFact::new("kernel.a", "1.0.0", b"short"),
+            TypeProblem::KernelBadFingerprint,
+        ),
     ];
     for (fact, problem) in bad {
         assert_eq!(FloorList::new(&[fact]).unwrap_err(), problem);
@@ -140,63 +171,85 @@ fn floor_names_clash_case_folded_and_facts_are_checked() {
 }
 
 #[test]
-fn the_digest_is_stable_order_free_and_changes_with_every_fact() {
-    let base = FloorList::new(FACTS).unwrap().digest();
-    assert_eq!(base, floor_digest(FACTS));
+fn the_encoding_is_stable_order_free_and_changes_with_every_fact() {
+    let base = FloorList::new(FACTS).unwrap().encoding();
+    assert_eq!(base, floor_encoding(FACTS));
     let reversed: Vec<_> = FACTS.iter().rev().copied().collect();
-    assert_eq!(base, floor_digest(&reversed));
+    assert_eq!(base, floor_encoding(&reversed));
     // the encoding is fixed: domain tag first
     assert!(base.as_bytes().starts_with(&[0, 0, 0, 0, 0, 0, 0, 18]));
     assert_eq!(&base.as_bytes()[8..26], b"fs-kernel-floor-v1");
     let changed = [
         [
-            FloorFact::new("kernel.roots", "1.0.1", b"\x01"),
+            FloorFact::new("kernel.roots", "1.0.1", &[1; 32]),
             GUARD,
             ACTORS,
         ],
         [
-            FloorFact::new("kernel.roots", "1.0.0", b"\x7f"),
+            FloorFact::new("kernel.roots", "1.0.0", &[0x7f; 32]),
             GUARD,
             ACTORS,
         ],
         [
-            FloorFact::new("kernel.rootz", "1.0.0", b"\x01"),
+            FloorFact::new("kernel.rootz", "1.0.0", &[1; 32]),
             GUARD,
             ACTORS,
         ],
     ];
     for facts in changed {
-        assert_ne!(base, floor_digest(&facts));
+        assert_ne!(base, floor_encoding(&facts));
     }
-    assert_ne!(base, floor_digest(&FACTS[..2]));
+    assert_ne!(base, floor_encoding(&FACTS[..2]));
     // length prefixes: moving a byte between fields gives another digest
-    let a = [FloorFact::new("kernel.ab", "1.0.0", b"c")];
-    let b = [FloorFact::new("kernel.a", "1.0.0", b"bc")];
-    assert_ne!(floor_digest(&a), floor_digest(&b));
+    let a = [FloorFact::new("kernel.ab", "1.0.0", &[7; 32])];
+    let b = [FloorFact::new("kernel.a", "b1.0.0", &[7; 32])];
+    assert_ne!(floor_encoding(&a), floor_encoding(&b));
 }
 
 #[test]
 fn high_water_refuses_down_and_accepts_up() {
-    let high = mark(&[("kernel.a", "1.2.0"), ("kernel.b", "2.0.0")], 1);
+    let high = mark(&[("kernel.a", "1.2.0", 1), ("kernel.b", "2.0.0", 2)], 1);
     assert_eq!(high.check(&high), Ok(()));
     let newer = mark(
         &[
-            ("kernel.a", "1.3.0"),
-            ("kernel.b", "2.0.0"),
-            ("kernel.c", "0.1.0"),
+            ("kernel.a", "1.3.0", 7),
+            ("kernel.b", "2.0.0", 2),
+            ("kernel.c", "0.1.0", 3),
         ],
         2,
     );
     assert_eq!(high.check(&newer), Ok(()));
-    let older = mark(&[("kernel.a", "1.1.9"), ("kernel.b", "2.0.0")], 3);
-    let name = KernelName::parse("kernel.a").unwrap();
-    assert_eq!(high.check(&older), Err(Rollback::Lower(name)));
-    let lower_set = mark(&[("kernel.a", "1.2.0")], 4);
-    let gone = KernelName::parse("kernel.b").unwrap();
-    assert_eq!(high.check(&lower_set), Err(Rollback::Missing(gone)));
-    let swapped = mark(&[("kernel.a", "1.2.0"), ("kernel.b", "2.0.0")], 9);
-    assert_eq!(high.check(&swapped), Err(Rollback::Changed));
-    assert_eq!(Rollback::Changed.problem().code(), "kernel-object.rollback");
+    let name = |n| KernelName::parse(n).unwrap();
+    let older = mark(&[("kernel.a", "1.1.9", 1), ("kernel.b", "2.0.0", 2)], 3);
+    assert_eq!(high.check(&older), Err(Rollback::Lower(name("kernel.a"))));
+    let lower_set = mark(&[("kernel.a", "1.2.0", 1)], 4);
+    assert_eq!(
+        high.check(&lower_set),
+        Err(Rollback::Missing(name("kernel.b")))
+    );
+    let swapped = mark(&[("kernel.a", "1.2.0", 1), ("kernel.b", "2.0.0", 2)], 9);
+    assert_eq!(high.check(&swapped), Err(Rollback::SetChanged));
+    assert_eq!(
+        Rollback::SetChanged.problem().code(),
+        "kernel-object.rollback"
+    );
+}
+
+#[test]
+fn a_same_version_swap_is_caught_per_entry_even_when_another_goes_up() {
+    let high = mark(&[("kernel.a", "1.2.0", 1), ("kernel.b", "2.0.0", 2)], 1);
+    // a goes UP; b keeps its version but its content (digest) is swapped
+    let now = mark(&[("kernel.a", "1.3.0", 5), ("kernel.b", "2.0.0", 8)], 2);
+    assert_eq!(
+        high.check(&now),
+        Err(Rollback::Changed(KernelName::parse("kernel.b").unwrap()))
+    );
+    // a same-version swap alone is caught too, with the set digest unchanged
+    let alone = mark(&[("kernel.a", "1.2.0", 6), ("kernel.b", "2.0.0", 2)], 1);
+    assert_eq!(
+        high.check(&alone),
+        Err(Rollback::Changed(KernelName::parse("kernel.a").unwrap()))
+    );
 }
 
 #[test]
@@ -209,6 +262,10 @@ fn the_problem_words_are_stable() {
         (TypeProblem::KernelRollback, "kernel-object.rollback"),
         (TypeProblem::KernelVersionSkew, "kernel-object.version-skew"),
         (TypeProblem::KernelBadName, "kernel-object.bad-name"),
+        (
+            TypeProblem::KernelBadFingerprint,
+            "kernel-object.bad-fingerprint",
+        ),
     ];
     for (problem, code) in words {
         assert_eq!(problem.code(), code);
