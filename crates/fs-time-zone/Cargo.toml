@@ -10,7 +10,7 @@ publish = ["freesynergy"]
 readme = "README.md"
 
 [dependencies]
-fs-kernel-types = { path = "../fs-types", version = "0.2.6", registry = "freesynergy" }
+fs-kernel-types = { path = "../fs-types", version = "0.2.7", registry = "freesynergy" }
 # The one zone arithmetic (Unlicense OR MIT), as fs-jscalendar uses it (ADR 0026): the bundled copy is the fallback source.
 jiff = { version = "0.2", default-features = false, features = ["std", "tzdb-bundle-always"] }
 jiff-tzdb = "0.1"
