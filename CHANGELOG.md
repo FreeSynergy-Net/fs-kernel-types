@@ -5,7 +5,7 @@ Version = tag.
 ## Unreleased
 
 - Added (additive; AI-written, Claude Sonnet 5.5, c16; A1 ruling 24.12.): the test-only feature `check-cases` (`check_cases::ALL`, `check_cases::of`): 11 files of shared accept/refuse cases of the value checkers (e-mail, phone, date, date-time, zone, language, media type, geo, decimal, unit and money, GTIN), 215 cases, in `crates/fs-types/check-cases/`; `tests/shared_cases.rs` runs them against this crate's checkers. The checker that takes a value type over reads the SAME files until the count is 0.
-- Changed (BEHAVIOUR, checker fix; A1 ruling 24.12.): `UnitRef::currency` (and so `UnitRef::parse` of `iso4217:..`) now accepts only the codes of the ISO 4217 list shipped as versioned data (`data/iso4217.toml`, from iso-codes 4.20.1; `XXX` passes); `iso4217:ZZZ` and other well-formed non-codes are refused with `BadUnit`. Before, any three capital letters passed.
+- Changed (BEHAVIOUR, checker fix; A1 ruling 24.12.): `UnitRef::currency` (and so `UnitRef::parse` of `iso4217:..`) now accepts only the codes of the ISO 4217 list shipped as versioned data (`data/iso4217.toml`, from iso-codes 4.20.1; `XXX` passes); `iso4217:ZZZ` and other well-formed non-codes are refused with `BadUnit`. Before, any three capital letters passed. WITHDRAWN codes (for example HRK, SLL, VEF, BYR) are refused too: a stored record or catalog that still holds one fails to read, so the answer for such data (convert at the edge, or keep a list of withdrawn codes) is named before the release (A4 card K1).
 
 ## 0.2.6
 
