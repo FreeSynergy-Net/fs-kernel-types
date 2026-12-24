@@ -13,6 +13,7 @@ publish = ["freesynergy"]
 fs-kernel-types = { path = "../../../crates/fs-types", version = "0.2.6", registry = "freesynergy" }
 
 [features]
+check-cases = ["fs-kernel-types/check-cases"]
 conformance = ["fs-kernel-types/conformance"]
 serde = ["fs-kernel-types/serde"]
 ucum = ["fs-kernel-types/ucum"]
