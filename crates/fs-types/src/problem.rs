@@ -93,6 +93,20 @@ pub enum TypeProblem {
     BadUnit,
     /// A value kind with parts has no text of its own to check: its parts check themselves.
     NotALeaf,
+    /// Not a kernel name: `kernel.<segment>[.<segment>]`, lower-case ASCII letters, digits and `-`, a letter first.
+    KernelBadName,
+    /// A kernel object without the signature of the kernel publisher.
+    KernelUnsigned,
+    /// A signature over one kernel name and version that is presented as another.
+    KernelRelabelled,
+    /// Signed data that carries the name of a floor fact (the floor is code, never data).
+    KernelFloorName,
+    /// A kernel object signed by anyone but the kernel publisher.
+    KernelThirdParty,
+    /// A kernel object set that is older than the high-water mark.
+    KernelRollback,
+    /// A catalog that refers to a kernel object at another version than the installed one.
+    KernelVersionSkew,
 }
 
 impl TypeProblem {
@@ -137,6 +151,13 @@ impl TypeProblem {
             Self::BadDecimal => "decimal.bad",
             Self::BadUnit => "unit.bad",
             Self::NotALeaf => "value-kind.not-a-leaf",
+            Self::KernelBadName => "kernel-object.bad-name",
+            Self::KernelUnsigned => "kernel-object.unsigned",
+            Self::KernelRelabelled => "kernel-object.relabelled",
+            Self::KernelFloorName => "kernel-object.floor-name",
+            Self::KernelThirdParty => "kernel-object.third-party",
+            Self::KernelRollback => "kernel-object.rollback",
+            Self::KernelVersionSkew => "kernel-object.version-skew",
         }
     }
 }

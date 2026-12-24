@@ -70,6 +70,7 @@ pub mod check_cases;
 pub mod coded;
 pub mod contract_name;
 pub mod interface;
+pub mod kernel_object;
 pub mod values;
 
 mod address;
